@@ -54,7 +54,7 @@ export default function MapExperience() {
       pitch: 58,
       bearing: -18,
       maxPitch: 75,
-      maxZoom: 19,
+      maxZoom: 18,
       minZoom: 3,
       attributionControl: true,
       renderWorldCopies: false,
@@ -69,7 +69,7 @@ export default function MapExperience() {
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
         attribution: "Imagery © Esri and its imagery providers",
-        maxzoom: 19,
+        maxzoom: 18,
       });
       const firstSymbolLayer = map.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
       const satelliteLayer = {

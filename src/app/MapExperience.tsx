@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import { LocateFixed, MapPin, Search, Store, X, Box, Layers } from "lucide-react";
+import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
 
 type Shop = {
   id: number;
@@ -35,7 +35,7 @@ export default function MapExperience() {
   const [locationMessage, setLocationMessage] = useState("");
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
   const [is3D, setIs3D] = useState(true);
-  const [isSatellite, setIsSatellite] = useState(false);
+  const [isSatellite, setIsSatellite] = useState(false);\n  const [showWelcome, setShowWelcome] = useState(true);\n  const [leadName, setLeadName] = useState("");\n  const [leadPhone, setLeadPhone] = useState("");\n  const [marketingConsent, setMarketingConsent] = useState(false);\n  const [leadStatus, setLeadStatus] = useState("");\n  const [savingLead, setSavingLead] = useState(false);
 
   const filteredShops = useMemo(() => shops.filter((shop) => {
     const categoryMatch = activeCategory === "All" || shop.category === activeCategory;
@@ -180,13 +180,13 @@ export default function MapExperience() {
     );
   };
 
-  const focusShop = (shop: Shop) => {
+  const submitLead = async (event: React.FormEvent<HTMLFormElement>) => {\n    event.preventDefault();\n    if (!marketingConsent) { setLeadStatus("Marketing updates ke liye pehle consent checkbox tick karein. Aap bina consent ke bhi website dekh sakte hain."); return; }\n    setSavingLead(true); setLeadStatus("");\n    try {\n      const response = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: leadName.trim(), phone: leadPhone.trim(), consent: marketingConsent, channel: "whatsapp" }) });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "Lead save nahi ho payi.");\n      setLeadStatus("Shukriya! Aapki request save ho gayi. Hum WhatsApp par update bhej sakte hain.");\n      setLeadName(""); setLeadPhone("");\n    } catch (error) { setLeadStatus(error instanceof Error ? error.message : "Abhi request save nahi ho payi. Thodi der baad try karein."); }\n    finally { setSavingLead(false); }\n  };\n\n  const focusShop = (shop: Shop) => {
     setSelectedShop(shop);
     mapRef.current?.flyTo({ center: shop.position, zoom: 17, pitch: is3D ? 58 : 0, duration: 900 });
   };
 
   return (
-    <main className="market-shell">
+    <main className="market-shell">\n      {showWelcome && <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div className="welcome-card"><div className="welcome-icon"><ShieldCheck size={25} /></div><p className="eyebrow">WELCOME TO YOUR LOCAL MARKET</p><h2 id="welcome-title">TownMarket mein aapka swagat hai!</h2><p className="welcome-description">Aap bina kisi permission ke market explore kar sakte hain. Agar aap offers aur naye shop updates WhatsApp par paana chahte hain, to neeche apni marzi se consent dein.</p><form onSubmit={submitLead} className="lead-form"><label>Aapka naam<input value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Naam" maxLength={80} /></label><label>WhatsApp mobile number<input value={leadPhone} onChange={e => setLeadPhone(e.target.value)} placeholder="10 digit mobile number" inputMode="numeric" pattern="[6-9][0-9]{9}" required /></label><label className="consent-check"><input type="checkbox" checked={marketingConsent} onChange={e => setMarketingConsent(e.target.checked)} /><span>Main TownMarket ke offers, local shop updates aur marketing messages WhatsApp par paane ke liye sahmati deta/deti hoon. Main kabhi bhi mana kar sakta/sakti hoon.</span></label><button className="lead-submit" type="submit" disabled={savingLead}>{savingLead ? "Saving..." : "Consent dein aur updates paayein"} <ArrowRight size={17} /></button></form>{leadStatus && <p className="lead-status" role="status">{leadStatus}</p>}<button className="continue-button" onClick={() => setShowWelcome(false)}>Abhi nahi, website explore karein</button><small className="privacy-note">Aapki location bina button dabaye access nahi ki jayegi. Marketing consent optional hai.</small></div></div>}
       <header className="market-header">
         <a className="brand" href="#"><span className="brand-mark"><Store size={22} /></span><span>Town<span className="brand-accent">Market</span><small>Your town, all in one place</small></span></a>
         <span className="header-pill"><span className="live-dot" /> Kherli, Rajasthan</span>
@@ -229,7 +229,7 @@ export default function MapExperience() {
         </div>
         {selectedShop && <div className="selected-shop"><div><strong>{selectedShop.emoji} {selectedShop.name}</strong><p>{selectedShop.description}</p><small>{selectedShop.address}</small></div><button onClick={() => setSelectedShop(null)} aria-label="Close shop details"><X size={18} /></button></div>}
       </section>
-      <footer className="market-footer">TownMarket <span>·</span> Supporting local businesses in your town</footer>
+      <section className="join-banner"><div><p className="eyebrow">LOCAL BUSINESS GROWTH</p><h2>Apni dukaan ko TownMarket par laayein</h2><p>Local customers tak pahunchne ke liye apni shop details register karein.</p></div><button onClick={() => { setShowWelcome(true); setLeadStatus(""); }}><MessageCircle size={18} /> Updates / Register interest</button></section>\n      <footer className="market-footer">TownMarket <span>·</span> Supporting local businesses in your town</footer>
     </main>
   );
 }

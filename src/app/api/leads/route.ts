@@ -4,6 +4,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
+
   try {
     body = await request.json();
   } catch {
@@ -39,11 +40,11 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(\`\${supabaseUrl}/rest/v1/marketing_leads\`, {
+    const response = await fetch(`${supabaseUrl}/rest/v1/marketing_leads`, {
       method: "POST",
       headers: {
         apikey: supabaseKey,
-        Authorization: \`Bearer \${supabaseKey}\`,
+        Authorization: `Bearer ${supabaseKey}`,
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       },
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
         if (details) message = details.slice(0, 240);
       }
       return NextResponse.json(
-        { error: \`Supabase error (\${response.status}): \${message}\` },
+        { error: `Supabase error (${response.status}): ${message}` },
         { status: 502 }
       );
     }

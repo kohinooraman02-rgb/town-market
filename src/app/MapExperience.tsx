@@ -123,34 +123,7 @@ export default function MapExperience() {
       } else {
         map.addLayer(satelliteLayer);
       }
-      try {
-        map.addSource("town-market-buildings", {
-          type: "vector",
-          url: "https://tiles.openfreemap.org/planet",
-        });
-        map.addLayer({
-          id: "town-market-3d-buildings",
-          source: "town-market-buildings",
-          "source-layer": "building",
-          type: "fill-extrusion",
-          minzoom: 14,
-          filter: ["!=", ["get", "hide_3d"], true],
-          paint: {
-            "fill-extrusion-color": "#c8d2c8",
-            "fill-extrusion-opacity": 0.88,
-            "fill-extrusion-height": [
-              "interpolate", ["linear"], ["zoom"], 14, 0,
-              16, ["coalesce", ["get", "render_height"], 6]
-            ],
-            "fill-extrusion-base": [
-              "interpolate", ["linear"], ["zoom"], 14, 0,
-              16, ["coalesce", ["get", "render_min_height"], 0]
-            ],
-          },
-        });
-      } catch (error) {
-        console.warn("3D building layer could not be added:", error);
-      }
+      // Disabled the optional OpenFreeMap 3D buildings source to prevent its missing-data tiles from affecting the map experience.
       setMapReady(true);
     });
 

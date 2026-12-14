@@ -180,7 +180,7 @@ export default function MapExperience() {
       (position) => {
         const coords: [number, number] = [position.coords.longitude, position.coords.latitude];
         mapRef.current?.flyTo({ center: coords, zoom: 16, pitch: is3D ? 58 : 0, essential: true });
-        new maplibregl.Marker({ color: "#2563eb" }).setLngLat(coords).setPopup(new maplibregl.Popup().setText("You are here")).addTo(mapRef.current!);
+        if (mapRef.current) new maplibregl.Marker({ color: "#2563eb" }).setLngLat(coords).setPopup(new maplibregl.Popup().setText("You are here")).addTo(mapRef.current);
         setLocating(false);
         setLocationMessage("Your location found.");
       },
@@ -212,6 +212,7 @@ export default function MapExperience() {
     try {
       if (navigator.share) await navigator.share(shareData);
       else if (navigator.clipboard) { await navigator.clipboard.writeText(shareData.url); setSiteNotice("Website link copy ho gaya. Ab WhatsApp par share karein!"); }
+      else setSiteNotice("Is browser mein share option available nahi hai.");
     } catch { /* User cancelled the share sheet. */ }
   };
 
@@ -262,11 +263,11 @@ export default function MapExperience() {
         <div className="explore-top">
           <div><h2>Explore nearby shops</h2><p>Map par kisi pin ko tap karke dukaan ki details dekhein.</p></div>
           <div className="map-actions">
-            <button className="locate-button" onClick={goToMarket}><Compass size={17} />Market center</button>
-            <button className="locate-button" onClick={() => setIsSatellite((value) => !value)}><Layers size={17} />{isSatellite ? "Map View" : "Satellite View"}</button>
-            <button className="locate-button" onClick={() => setIs3D((value) => !value)}><Box size={17} />{is3D ? "2D View" : "3D View"}</button>
-            <button className="locate-button street-view-button" onClick={() => window.open("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.2027%2C77.0331", "_blank", "noopener,noreferrer")}><Camera size={17} />Street View</button>
-            <button className="locate-button" onClick={locateMe} disabled={locating}><LocateFixed size={17} />{locating ? "Locating..." : "My location"}</button>
+            <button type="button" className="locate-button" onClick={goToMarket}><Compass size={17} />Market center</button>
+            <button type="button" className="locate-button" aria-pressed={isSatellite} onClick={() => setIsSatellite((value) => !value)}><Layers size={17} />{isSatellite ? "Map View" : "Satellite View"}</button>
+            <button type="button" className="locate-button" aria-pressed={is3D} onClick={() => setIs3D((value) => !value)}><Box size={17} />{is3D ? "Flat View" : "Tilt View"}</button>
+            <button type="button" className="locate-button street-view-button" onClick={() => window.open("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.2027%2C77.0331", "_blank", "noopener,noreferrer")}><Camera size={17} />Street View</button>
+            <button type="button" className="locate-button" onClick={locateMe} disabled={locating}><LocateFixed size={17} />{locating ? "Locating..." : "My location"}</button>
           </div>
         </div>
         <label className="search-box"><Search size={19} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Dukaan ya category search karein..." />{search && <button onClick={() => setSearch("")} aria-label="Clear search"><X size={17} /></button>}</label>
@@ -279,7 +280,7 @@ export default function MapExperience() {
           <div className="map-frame" id="map">
             <div ref={mapContainer} className="town-map" />
             {!mapReady && <div className="map-loading"><span className="map-loading-dot" /> Loading Kherli 3D map...</div>}
-            <div className="map-caption"><MapPin size={14} /> {isSatellite ? "Esri Satellite Imagery" : "OpenFreeMap"} · imagery detail depends on local coverage</div>
+            <div className="map-caption"><MapPin size={14} /> {isSatellite ? "Esri Satellite Imagery" : "OpenStreetMap"} · imagery detail depends on local coverage</div>
           </div>
           <aside className="shop-list" id="shops">
             <div className="list-heading"><h3>Shops near you</h3><span>{filteredShops.length} found</span></div>

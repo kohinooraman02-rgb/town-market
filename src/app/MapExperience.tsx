@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus } from "lucide-react";
+import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus, Camera } from "lucide-react";
 
 type Shop = {
   id: number;
@@ -71,7 +71,7 @@ export default function MapExperience() {
       pitch: 58,
       bearing: -18,
       maxPitch: 75,
-      maxZoom: 20,
+      maxZoom: 19,
       minZoom: 3,
       attributionControl: true,
       renderWorldCopies: false,
@@ -83,10 +83,10 @@ export default function MapExperience() {
     map.on("load", () => {
       map.addSource("town-market-satellite", {
         type: "raster",
-        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+        tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
         attribution: "Imagery © Esri and its imagery providers",
-        maxzoom: 18,
+        maxzoom: 19,
       });
       const firstSymbolLayer = map.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
       const satelliteLayer = {
@@ -245,6 +245,23 @@ export default function MapExperience() {
         </div>
         <div className="shop-count"><strong>{filteredShops.length}</strong><span>sample shops<br />on the map</span></div>
       </section>
+      <section className="visual-discovery" aria-label="Discover local categories">
+        <div className="visual-discovery-heading"><div><p className="eyebrow">DISCOVER YOUR NEIGHBOURHOOD</p><h2>Kherli ka bazaar, ek nazar mein</h2></div><span>Tap a card to explore</span></div>
+        <div className="visual-category-grid">
+          <button className="visual-category-card" onClick={() => { setActiveCategory("Grocery"); setVisitedCategories(current => current.includes("Grocery") ? current : [...current, "Grocery"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=85" alt="Fresh vegetables at a local market" />
+            <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Grocery & Fresh</strong><small>Rozmarra ki zaroorat</small></span><span className="visual-card-arrow">↗</span>
+          </button>
+          <button className="visual-category-card" onClick={() => { setActiveCategory("Clothing"); setVisitedCategories(current => current.includes("Clothing") ? current : [...current, "Clothing"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85" alt="Clothing and fashion shopping" />
+            <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Fashion & Style</strong><small>Apne local stores</small></span><span className="visual-card-arrow">↗</span>
+          </button>
+          <button className="visual-category-card" onClick={() => { setActiveCategory("Electronics"); setVisitedCategories(current => current.includes("Electronics") ? current : [...current, "Electronics"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <img src="https://images.unsplash.com/photo-151170切7171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85" alt="Smartphone and electronics" />
+            <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Electronics</strong><small>Mobile & accessories</small></span><span className="visual-card-arrow">↗</span>
+          </button>
+        </div>
+      </section>
 
       <section className="explore-panel" id="explore">
         <div className="explore-top">
@@ -253,6 +270,7 @@ export default function MapExperience() {
             <button className="locate-button" onClick={goToMarket}><Compass size={17} />Market center</button>
             <button className="locate-button" onClick={() => setIsSatellite((value) => !value)}><Layers size={17} />{isSatellite ? "Map View" : "Satellite View"}</button>
             <button className="locate-button" onClick={() => setIs3D((value) => !value)}><Box size={17} />{is3D ? "2D View" : "3D View"}</button>
+            <button className="locate-button street-view-button" onClick={() => window.open("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.2027%2C77.0331", "_blank", "noopener,noreferrer")}><Camera size={17} />Street View</button>
             <button className="locate-button" onClick={locateMe} disabled={locating}><LocateFixed size={17} />{locating ? "Locating..." : "My location"}</button>
           </div>
         </div>
@@ -266,7 +284,7 @@ export default function MapExperience() {
           <div className="map-frame" id="map">
             <div ref={mapContainer} className="town-map" />
             {!mapReady && <div className="map-loading"><span className="map-loading-dot" /> Loading Kherli 3D map...</div>}
-            <div className="map-caption"><MapPin size={14} /> {isSatellite ? "Esri Satellite Imagery" : "OpenFreeMap"} · 3D buildings where data exists</div>
+            <div className="map-caption"><MapPin size={14} /> {isSatellite ? "Esri Satellite Imagery" : "OpenFreeMap"} · imagery detail depends on local coverage</div>
           </div>
           <aside className="shop-list" id="shops">
             <div className="list-heading"><h3>Shops near you</h3><span>{filteredShops.length} found</span></div>

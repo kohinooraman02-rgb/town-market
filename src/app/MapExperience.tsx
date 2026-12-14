@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy } from "lucide-react";
+import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus } from "lucide-react";
 
 type Shop = {
   id: number;
@@ -231,10 +231,11 @@ export default function MapExperience() {
     <main className="market-shell">
       {siteNotice && <div className="site-toast" role="status"><span>{siteNotice}</span><button onClick={() => setSiteNotice("")} aria-label="Close message"><X size={16} /></button></div>}
       {showWelcome && <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div className="welcome-card"><div className="welcome-icon"><ShieldCheck size={25} /></div><p className="eyebrow">WELCOME TO YOUR LOCAL MARKET</p><h2 id="welcome-title">TownMarket mein aapka swagat hai!</h2><p className="welcome-description">Aap bina kisi permission ke market explore kar sakte hain. Agar aap offers aur naye shop updates WhatsApp par paana chahte hain, to neeche apni marzi se consent dein.</p><form onSubmit={submitLead} className="lead-form"><label>Aapka naam<input value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Naam" maxLength={80} /></label><label>WhatsApp mobile number<input value={leadPhone} onChange={e => setLeadPhone(e.target.value)} placeholder="10 digit mobile number" inputMode="numeric" pattern="[6-9][0-9]{9}" required /></label><label className="consent-check"><input type="checkbox" checked={marketingConsent} onChange={e => setMarketingConsent(e.target.checked)} /><span>Main TownMarket ke offers, local shop updates aur marketing messages WhatsApp par paane ke liye sahmati deta/deti hoon. Main kabhi bhi mana kar sakta/sakti hoon.</span></label><button className="lead-submit" type="submit" disabled={savingLead}>{savingLead ? "Saving..." : "Consent dein aur updates paayein"} <ArrowRight size={17} /></button></form>{leadStatus && <p className="lead-status" role="status">{leadStatus}</p>}<button className="continue-button" onClick={closeWelcome}>Abhi nahi, website explore karein</button><small className="privacy-note">Aapki location bina button dabaye access nahi ki jayegi. Marketing consent optional hai.</small></div></div>}
-      <header className="market-header">
+      <header className="market-header" id="top">
         <a className="brand" href="#"><span className="brand-mark"><Store size={22} /></span><span>Town<span className="brand-accent">Market</span><small>Your town, all in one place</small></span></a>
-        <span className="header-pill"><span className="live-dot" /> Kherli, Rajasthan</span>
+        <div className="header-right"><span className="header-pill"><span className="live-dot" /> Kherli, Rajasthan</span><a className="header-join" href="#join">Add your shop <ArrowRight size={15} /></a></div>
       </header>
+      <nav className="mobile-bottom-nav" aria-label="Quick navigation"><a href="#top"><Home size={18} /><span>Home</span></a><a href="#map"><MapIcon size={18} /><span>Map</span></a><a href="#shops"><List size={18} /><span>Shops</span></a><a href="#join"><UserPlus size={18} /><span>Register</span></a></nav>
 
       <section className="welcome-section">
         <div>
@@ -245,7 +246,7 @@ export default function MapExperience() {
         <div className="shop-count"><strong>{filteredShops.length}</strong><span>sample shops<br />on the map</span></div>
       </section>
 
-      <section className="explore-panel">
+      <section className="explore-panel" id="explore">
         <div className="explore-top">
           <div><h2>Explore nearby shops</h2><p>Map par kisi pin ko tap karke dukaan ki details dekhein.</p></div>
           <div className="map-actions">
@@ -262,12 +263,12 @@ export default function MapExperience() {
         <div className="explorer-progress"><div className="explorer-badge"><Trophy size={18} /></div><div className="explorer-copy"><strong>Kherli Explorer Challenge</strong><span>{visitedCategories.length} / {categories.length - 1} categories explored · Nayi local categories discover karein!</span><div className="progress-track"><i style={{ width: `${visitedCategories.length / (categories.length - 1) * 100}%` }} /></div></div><button onClick={shareTown}><Share2 size={16} />Share</button></div>
         {locationMessage && <p className="location-message">{locationMessage}</p>}
         <div className="map-layout">
-          <div className="map-frame">
+          <div className="map-frame" id="map">
             <div ref={mapContainer} className="town-map" />
             {!mapReady && <div className="map-loading"><span className="map-loading-dot" /> Loading Kherli 3D map...</div>}
             <div className="map-caption"><MapPin size={14} /> {isSatellite ? "Esri Satellite Imagery" : "OpenFreeMap"} · 3D buildings where data exists</div>
           </div>
-          <aside className="shop-list">
+          <aside className="shop-list" id="shops">
             <div className="list-heading"><h3>Shops near you</h3><span>{filteredShops.length} found</span></div>
             {filteredShops.length ? filteredShops.map((shop) => <button key={shop.id} className={selectedShop?.id === shop.id ? "shop-card selected" : "shop-card"} onClick={() => focusShop(shop)}><span className="shop-emoji">{shop.emoji}</span><span className="shop-info"><strong>{shop.name}</strong><small>{shop.category} · {shop.address}</small></span><span className="shop-arrow">›</span></button>) : <p className="empty-state">Is search mein koi dukaan nahi mili.</p>}
             <p className="demo-note">Demo data: ye dukaanen abhi sample hain. Real shop listings admin panel se add hongi.</p>
@@ -275,8 +276,8 @@ export default function MapExperience() {
         </div>
         {selectedShop && <div className="selected-shop"><div><strong>{selectedShop.emoji} {selectedShop.name}</strong><p>{selectedShop.description}</p><small>{selectedShop.address}</small></div><button onClick={() => setSelectedShop(null)} aria-label="Close shop details"><X size={18} /></button></div>}
       </section>
-      <section className="join-banner"><div><p className="eyebrow">LOCAL BUSINESS GROWTH</p><h2>Apni dukaan ko TownMarket par laayein</h2><p>Local customers tak pahunchne ke liye apni shop details register karein.</p></div><div className="join-actions"><button onClick={() => { setShowWelcome(true); setLeadStatus(""); }}><MessageCircle size={18} /> Updates / Register interest</button><button className="share-town-button" onClick={shareTown}><Share2 size={17} /> Share TownMarket</button></div></section>
-      <footer className="market-footer">TownMarket <span>·</span> Supporting local businesses in your town</footer>
+      <section className="join-banner" id="join"><div><p className="eyebrow">LOCAL BUSINESS GROWTH</p><h2>Apni dukaan ko TownMarket par laayein</h2><p>Local customers tak pahunchne ke liye apni shop details register karein.</p></div><div className="join-actions"><button onClick={() => { setShowWelcome(true); setLeadStatus(""); }}><MessageCircle size={18} /> Updates / Register interest</button><button className="share-town-button" onClick={shareTown}><Share2 size={17} /> Share TownMarket</button></div></section>
+      <footer className="market-footer"><div className="footer-brand"><span className="footer-mark"><Store size={19} /></span><strong>Town<span>Market</span></strong></div><p>Apne shehar ki dukaan, ab aapke paas.</p><div className="footer-links"><a href="#top">Home</a><a href="#explore">Explore</a><a href="#join">Apni dukaan jodein</a><button onClick={shareTown}>Share website</button></div><small>© {new Date().getFullYear()} TownMarket · Kherli, Rajasthan</small></footer>
     </main>
   );
 }

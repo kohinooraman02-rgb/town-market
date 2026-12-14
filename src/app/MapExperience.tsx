@@ -60,7 +60,7 @@ export default function MapExperience() {
       pitch: 58,
       bearing: -18,
       maxPitch: 75,
-      maxZoom: 18,
+      maxZoom: 20,
       minZoom: 3,
       attributionControl: true,
       renderWorldCopies: false,

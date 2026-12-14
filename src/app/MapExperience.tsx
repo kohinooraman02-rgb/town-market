@@ -54,7 +54,10 @@ export default function MapExperience() {
       pitch: 58,
       bearing: -18,
       maxPitch: 75,
+      maxZoom: 19,
+      minZoom: 3,
       attributionControl: true,
+      renderWorldCopies: false,
     });
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
@@ -74,7 +77,7 @@ export default function MapExperience() {
         type: "raster" as const,
         source: "town-market-satellite",
         layout: { visibility: "none" as const },
-        paint: { "raster-opacity": 1 },
+        paint: { "raster-opacity": 1, "raster-fade-duration": 0, "raster-resampling": "linear" },
       };
       if (firstSymbolLayer) {
         map.addLayer(satelliteLayer, firstSymbolLayer);

@@ -68,14 +68,19 @@ export default function MapExperience() {
         attribution: "Imagery © Esri and its imagery providers",
         maxzoom: 19,
       });
-      const firstStyleLayer = map.getStyle().layers?.[0]?.id;
-      map.addLayer({
+      const firstSymbolLayer = map.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
+      const satelliteLayer = {
         id: "town-market-satellite-layer",
-        type: "raster",
+        type: "raster" as const,
         source: "town-market-satellite",
-        layout: { visibility: "none" },
+        layout: { visibility: "none" as const },
         paint: { "raster-opacity": 1 },
-      }, firstStyleLayer);
+      };
+      if (firstSymbolLayer) {
+        map.addLayer(satelliteLayer, firstSymbolLayer);
+      } else {
+        map.addLayer(satelliteLayer);
+      }
       try {
         map.addSource("town-market-buildings", {
           type: "vector",

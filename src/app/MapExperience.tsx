@@ -65,7 +65,26 @@ export default function MapExperience() {
 
     const map = new maplibregl.Map({
       container: mapContainer.current,
-      style: "https://tiles.openfreemap.org/styles/liberty",
+      style: {
+        version: 8,
+        sources: {
+          "town-market-streets": {
+            type: "raster",
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            maxzoom: 19,
+            attribution: "© OpenStreetMap contributors",
+          },
+        },
+        layers: [
+          {
+            id: "town-market-streets-layer",
+            type: "raster",
+            source: "town-market-streets",
+            paint: { "raster-fade-duration": 150 },
+          },
+        ],
+      },
       center: [77.0331, 27.2027],
       zoom: 15.3,
       pitch: 58,

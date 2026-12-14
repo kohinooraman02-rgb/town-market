@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from "react-leaflet";
-import L from "leaflet";
-import { LocateFixed, MapPin, Search, Store, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import maplibregl from "maplibre-gl";
+import { LocateFixed, MapPin, Search, Store, X, Box, Layers } from "lucide-react";
 
 type Shop = {
   id: number;
@@ -16,43 +15,117 @@ type Shop = {
 };
 
 const shops: Shop[] = [
-  { id: 1, name: "Sharma Kirana Store", category: "Grocery", description: "Daily grocery, snacks and household items.", address: "Main Bazaar, Kherli", position: [27.2029, 77.0342], emoji: "🛒" },
-  { id: 2, name: "Kherli Medical Store", category: "Medical", description: "Everyday medicines and basic health supplies.", address: "Hospital Road, Kherli", position: [27.2041, 77.0318], emoji: "💊" },
-  { id: 3, name: "Raju Mobile & Repair", category: "Electronics", description: "Mobile accessories and phone repairs.", address: "Bus Stand Road, Kherli", position: [27.2009, 77.0361], emoji: "📱" },
-  { id: 4, name: "Gupta Garments", category: "Clothing", description: "Clothing for men, women and children.", address: "Main Market, Kherli", position: [27.2018, 77.0299], emoji: "👕" },
-  { id: 5, name: "Fresh Fruit Corner", category: "Grocery", description: "Seasonal fruits and fresh vegetables.", address: "Sabzi Mandi, Kherli", position: [27.2061, 77.0351], emoji: "🍎" },
+  { id: 1, name: "Sharma Kirana Store", category: "Grocery", description: "Daily grocery, snacks and household items.", address: "Main Bazaar, Kherli", position: [77.0342, 27.2029], emoji: "🛒" },
+  { id: 2, name: "Kherli Medical Store", category: "Medical", description: "Everyday medicines and basic health supplies.", address: "Hospital Road, Kherli", position: [77.0318, 27.2041], emoji: "💊" },
+  { id: 3, name: "Raju Mobile & Repair", category: "Electronics", description: "Mobile accessories and phone repairs.", address: "Bus Stand Road, Kherli", position: [77.0361, 27.2009], emoji: "📱" },
+  { id: 4, name: "Gupta Garments", category: "Clothing", description: "Clothing for men, women and children.", address: "Main Market, Kherli", position: [77.0299, 27.2018], emoji: "👕" },
+  { id: 5, name: "Fresh Fruit Corner", category: "Grocery", description: "Seasonal fruits and fresh vegetables.", address: "Sabzi Mandi, Kherli", position: [77.0351, 27.2061], emoji: "🍎" },
 ];
 
 const categories = ["All", "Grocery", "Medical", "Electronics", "Clothing"];
 
-function makeShopIcon(emoji: string) {
-  return L.divIcon({
-    className: "shop-map-icon",
-    html: `<div class="shop-pin">${emoji}</div>`,
-    iconSize: [42, 42],
-    iconAnchor: [21, 21],
-  });
-}
-
-function RecenterMap({ position }: { position: [number, number] }) {
-  const map = useMap();
-  map.setView(position, 15, { animate: true });
-  return null;
-}
-
 export default function MapExperience() {
+  const mapContainer = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
+  const [mapReady, setMapReady] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
-  const [userPosition, setUserPosition] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
+  const [is3D, setIs3D] = useState(true);
 
   const filteredShops = useMemo(() => shops.filter((shop) => {
     const categoryMatch = activeCategory === "All" || shop.category === activeCategory;
     const searchMatch = `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(search.toLowerCase());
     return categoryMatch && searchMatch;
   }), [activeCategory, search]);
+
+  useEffect(() => {
+    if (!mapContainer.current || mapRef.current) return;
+
+    const map = new maplibregl.Map({
+      container: mapContainer.current,
+      style: "https://tiles.openfreemap.org/styles/liberty",
+      center: [77.0331, 27.2027],
+      zoom: 15.3,
+      pitch: 58,
+      bearing: -18,
+      maxPitch: 75,
+      attributionControl: true,
+    });
+    mapRef.current = map;
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+
+    map.on("load", () => {
+      try {
+        map.addSource("town-market-buildings", {
+          type: "vector",
+          url: "https://tiles.openfreemap.org/planet",
+        });
+        map.addLayer({
+          id: "town-market-3d-buildings",
+          source: "town-market-buildings",
+          "source-layer": "building",
+          type: "fill-extrusion",
+          minzoom: 14,
+          filter: ["!=", ["get", "hide_3d"], true],
+          paint: {
+            "fill-extrusion-color": "#c8d2c8",
+            "fill-extrusion-opacity": 0.88,
+            "fill-extrusion-height": [
+              "interpolate", ["linear"], ["zoom"], 14, 0,
+              16, ["coalesce", ["get", "render_height"], 6]
+            ],
+            "fill-extrusion-base": [
+              "interpolate", ["linear"], ["zoom"], 14, 0,
+              16, ["coalesce", ["get", "render_min_height"], 0]
+            ],
+          },
+        });
+      } catch (error) {
+        console.warn("3D building layer could not be added:", error);
+      }
+      setMapReady(true);
+    });
+
+    return () => {
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current = [];
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    markersRef.current.forEach((marker) => marker.remove());
+    markersRef.current = filteredShops.map((shop) => {
+      const element = document.createElement("button");
+      element.type = "button";
+      element.className = "town-map-marker";
+      element.setAttribute("aria-label", shop.name);
+      element.innerHTML = `<span>${shop.emoji}</span>`;
+      element.addEventListener("click", () => setSelectedShop(shop));
+      const popup = new maplibregl.Popup({ offset: 28, closeButton: false }).setHTML(
+        `<strong>${shop.name}</strong><br/><span>${shop.category} · ${shop.address}</span>`
+      );
+      return new maplibregl.Marker({ element, anchor: "bottom" })
+        .setLngLat(shop.position)
+        .setPopup(popup)
+        .addTo(map);
+    });
+  }, [filteredShops, mapReady]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    map.easeTo({ pitch: is3D ? 58 : 0, bearing: is3D ? -18 : 0, duration: 800 });
+  }, [is3D, mapReady]);
 
   const locateMe = () => {
     if (!navigator.geolocation) {
@@ -63,7 +136,9 @@ export default function MapExperience() {
     setLocationMessage("");
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setUserPosition([position.coords.latitude, position.coords.longitude]);
+        const coords: [number, number] = [position.coords.longitude, position.coords.latitude];
+        mapRef.current?.flyTo({ center: coords, zoom: 16, pitch: is3D ? 58 : 0, essential: true });
+        new maplibregl.Marker({ color: "#2563eb" }).setLngLat(coords).setPopup(new maplibregl.Popup().setText("You are here")).addTo(mapRef.current!);
         setLocating(false);
         setLocationMessage("Your location found.");
       },
@@ -73,6 +148,11 @@ export default function MapExperience() {
       },
       { enableHighAccuracy: true, timeout: 12000 }
     );
+  };
+
+  const focusShop = (shop: Shop) => {
+    setSelectedShop(shop);
+    mapRef.current?.flyTo({ center: shop.position, zoom: 17, pitch: is3D ? 58 : 0, duration: 900 });
   };
 
   return (
@@ -94,7 +174,10 @@ export default function MapExperience() {
       <section className="explore-panel">
         <div className="explore-top">
           <div><h2>Explore nearby shops</h2><p>Map par kisi pin ko tap karke dukaan ki details dekhein.</p></div>
-          <button className="locate-button" onClick={locateMe} disabled={locating}><LocateFixed size={17} />{locating ? "Locating..." : "My location"}</button>
+          <div className="map-actions">
+            <button className="locate-button" onClick={() => setIs3D((value) => !value)}><Box size={17} />{is3D ? "2D View" : "3D View"}</button>
+            <button className="locate-button" onClick={locateMe} disabled={locating}><LocateFixed size={17} />{locating ? "Locating..." : "My location"}</button>
+          </div>
         </div>
         <label className="search-box"><Search size={19} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Dukaan ya category search karein..." />{search && <button onClick={() => setSearch("")} aria-label="Clear search"><X size={17} /></button>}</label>
         <div className="category-row" aria-label="Shop categories">
@@ -103,16 +186,13 @@ export default function MapExperience() {
         {locationMessage && <p className="location-message">{locationMessage}</p>}
         <div className="map-layout">
           <div className="map-frame">
-            <MapContainer center={[27.2027, 77.0331]} zoom={15} scrollWheelZoom={true} className="town-map">
-              <TileLayer attribution='Tiles &copy; Esri — Sources: Esri, HERE, Garmin, OpenStreetMap contributors' url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}" />
-              {filteredShops.map((shop) => <Marker key={shop.id} position={shop.position} icon={makeShopIcon(shop.emoji)} eventHandlers={{ click: () => setSelectedShop(shop) }}><Popup><strong>{shop.name}</strong><br />{shop.category}<br />{shop.address}</Popup></Marker>)}
-              {userPosition && <><RecenterMap position={userPosition} /><CircleMarker center={userPosition} radius={9} pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }}><Popup>You are here</Popup></CircleMarker></>}
-            </MapContainer>
-            <div className="map-caption"><MapPin size={14} /> Showing sample shops around Kherli</div>
+            <div ref={mapContainer} className="town-map" />
+            {!mapReady && <div className="map-loading"><span className="map-loading-dot" /> Loading Kherli 3D map...</div>}
+            <div className="map-caption"><MapPin size={14} /> OpenFreeMap · 3D buildings where data exists</div>
           </div>
           <aside className="shop-list">
             <div className="list-heading"><h3>Shops near you</h3><span>{filteredShops.length} found</span></div>
-            {filteredShops.length ? filteredShops.map((shop) => <button key={shop.id} className={selectedShop?.id === shop.id ? "shop-card selected" : "shop-card"} onClick={() => setSelectedShop(shop)}><span className="shop-emoji">{shop.emoji}</span><span className="shop-info"><strong>{shop.name}</strong><small>{shop.category} · {shop.address}</small></span><span className="shop-arrow">›</span></button>) : <p className="empty-state">Is search mein koi dukaan nahi mili.</p>}
+            {filteredShops.length ? filteredShops.map((shop) => <button key={shop.id} className={selectedShop?.id === shop.id ? "shop-card selected" : "shop-card"} onClick={() => focusShop(shop)}><span className="shop-emoji">{shop.emoji}</span><span className="shop-info"><strong>{shop.name}</strong><small>{shop.category} · {shop.address}</small></span><span className="shop-arrow">›</span></button>) : <p className="empty-state">Is search mein koi dukaan nahi mili.</p>}
             <p className="demo-note">Demo data: ye dukaanen abhi sample hain. Real shop listings admin panel se add hongi.</p>
           </aside>
         </div>

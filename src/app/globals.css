@@ -1,23 +1,66 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
-:root {
-  color-scheme: light;
-  --background: #f8fafc;
-  --foreground: #0f172a;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  min-height: 100%;
-}
-
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+:root{color-scheme:light;--background:#f5f8f5;--foreground:#15251c}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--background);color:var(--foreground);font-family:Arial,Helvetica,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.market-shell{max-width:1240px;margin:0 auto;padding:0 28px 24px}
+.market-header{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5ece6}
+.brand{display:flex;align-items:center;gap:11px;color:#173b2b;text-decoration:none;font-size:19px;font-weight:800;letter-spacing:-.5px}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:#dff2e5;color:#167347;display:grid;place-items:center}
+.brand-accent{color:#16804b}
+.brand small{display:block;font-size:10px;font-weight:500;color:#718178;letter-spacing:.1px;margin-top:3px}
+.header-pill{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #e1e9e2;border-radius:30px;background:#fff;color:#486052;font-size:12px;font-weight:700}
+.live-dot{width:8px;height:8px;background:#22a45e;border-radius:50%;box-shadow:0 0 0 4px #e4f6e9}
+.welcome-section{display:flex;align-items:end;justify-content:space-between;padding:35px 0 27px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#17804a;margin:0 0 12px}
+.welcome-section h1{font-size:clamp(30px,5vw,47px);line-height:1.1;letter-spacing:-1.8px;margin:0;color:#14291e}
+.welcome-section h1 span{color:#18834d}
+.welcome-copy{color:#6b7c71;font-size:14px;margin:13px 0 0;line-height:1.6}
+.shop-count{display:flex;align-items:center;gap:12px;background:#e7f4e9;border-radius:15px;padding:13px 18px;color:#52705d;font-size:11px;line-height:1.4}
+.shop-count strong{font-size:30px;color:#167447}
+.explore-panel{background:#fff;border:1px solid #e7eee8;border-radius:22px;padding:23px;box-shadow:0 10px 35px #193e2410}
+.explore-top{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.explore-top h2{font-size:20px;margin:0 0 5px;letter-spacing:-.5px}
+.explore-top p{font-size:12px;color:#75847a;margin:0}
+.locate-button{display:flex;align-items:center;gap:8px;background:#176d43;color:white;border:0;border-radius:10px;padding:11px 15px;font-size:12px;font-weight:700;white-space:nowrap}
+.locate-button:disabled{opacity:.65}
+.search-box{height:46px;border:1px solid #e4ebe5;border-radius:11px;display:flex;align-items:center;gap:10px;padding:0 13px;margin-top:20px;color:#829087}
+.search-box input{border:0;outline:0;flex:1;min-width:0;color:#263b2e;font-size:13px;background:transparent}
+.search-box button{border:0;background:transparent;color:#748378;padding:4px;display:grid;place-items:center}
+.category-row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 17px}
+.category-chip{border:1px solid #e4ebe5;background:#fff;color:#617166;border-radius:30px;padding:8px 14px;font-size:11px;font-weight:700}
+.category-chip.active{background:#e4f4e8;color:#147344;border-color:#cce9d4}
+.location-message{font-size:12px;color:#177347;margin:0 0 12px}
+.map-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.85fr);gap:17px}
+.map-frame{position:relative;min-width:0}
+.town-map{height:440px;width:100%;border-radius:15px;z-index:1;background:#e7eee8}
+.map-caption{position:absolute;z-index:500;bottom:12px;left:12px;background:#fff;padding:8px 11px;border-radius:8px;box-shadow:0 2px 12px #0002;display:flex;align-items:center;gap:6px;color:#516358;font-size:10px;font-weight:700}
+.shop-map-icon{background:transparent;border:0}
+.shop-pin{width:38px;height:38px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:#fff;border:2px solid #19834e;box-shadow:0 3px 9px #163d2630;display:grid;place-items:center;font-size:18px}
+.shop-pin::first-letter{transform:rotate(45deg)}
+.shop-list{border:1px solid #e9efea;border-radius:14px;padding:14px;min-height:440px;max-height:440px;overflow:auto}
+.list-heading{display:flex;justify-content:space-between;align-items:center;margin:1px 0 10px}
+.list-heading h3{font-size:14px;margin:0}
+.list-heading span{font-size:10px;color:#839087}
+.shop-card{width:100%;display:flex;align-items:center;gap:10px;padding:11px 4px;border:0;border-bottom:1px solid #edf1ed;background:#fff;text-align:left;border-radius:8px}
+.shop-card.selected{background:#f0f8f1}
+.shop-emoji{width:38px;height:38px;border-radius:11px;background:#f0f5f0;display:grid;place-items:center;font-size:19px;flex:none}
+.shop-info{min-width:0;flex:1}
+.shop-info strong{display:block;color:#25382c;font-size:11px;margin-bottom:5px}
+.shop-info small{display:block;color:#7c897f;font-size:9px;line-height:1.4}
+.shop-arrow{font-size:22px;color:#a2afa5}
+.demo-note{font-size:10px;line-height:1.5;color:#89958c;background:#f6f8f6;border-radius:8px;padding:10px;margin:13px 0 0}
+.empty-state{font-size:12px;color:#859188;padding:18px 4px}
+.selected-shop{margin-top:15px;padding:14px 16px;border:1px solid #dceee0;background:#f4fbf5;border-radius:12px;display:flex;justify-content:space-between;gap:12px}
+.selected-shop strong{font-size:13px;color:#1c5c38}
+.selected-shop p{font-size:12px;color:#607368;margin:6px 0}
+.selected-shop small{font-size:10px;color:#7b8a80}
+.selected-shop button{align-self:flex-start;border:0;background:transparent;color:#617568}
+.market-footer{text-align:center;color:#94a198;font-size:10px;padding:20px 0 0}
+.market-footer span{padding:0 5px;color:#3a9a61}
+@media(max-width:760px){.market-shell{padding:0 14px 18px}.market-header{height:66px}.brand{font-size:17px}.welcome-section{padding:27px 0 20px;align-items:center}.welcome-section h1{font-size:32px}.welcome-copy{font-size:12px;max-width:260px}.shop-count{padding:9px 11px;gap:8px}.shop-count strong{font-size:24px}.shop-count span{font-size:9px}.explore-panel{padding:15px;border-radius:17px}.explore-top h2{font-size:17px}.explore-top p{font-size:10px;max-width:220px;line-height:1.5}.locate-button{padding:10px;font-size:10px}.map-layout{grid-template-columns:1fr}.town-map{height:350px}.shop-list{min-height:0;max-height:300px}.header-pill{font-size:10px;padding:8px 10px}}
+@media(max-width:390px){.welcome-section h1{font-size:28px}.shop-count{display:none}.explore-top{align-items:flex-start}.locate-button{padding:9px 8px}}

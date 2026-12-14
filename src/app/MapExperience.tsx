@@ -205,8 +205,9 @@ export default function MapExperience() {
       const response = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: leadName.trim(), phone: leadPhone.trim(), consent: marketingConsent, channel: "whatsapp" }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Lead save nahi ho payi.");
-      setLeadStatus("Shukriya! Aapki request save ho gayi. Hum WhatsApp par update bhej sakte hain.");
       setLeadName(""); setLeadPhone("");
+      setSiteNotice("Shukriya! Aapki request save ho gayi. TownMarket mein welcome!");
+      closeWelcome();
     } catch (error) { setLeadStatus(error instanceof Error ? error.message : "Abhi request save nahi ho payi. Thodi der baad try karein."); }
     finally { setSavingLead(false); }
   };
@@ -256,8 +257,9 @@ export default function MapExperience() {
         </div>
         <label className="search-box"><Search size={19} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Dukaan ya category search karein..." />{search && <button onClick={() => setSearch("")} aria-label="Clear search"><X size={17} /></button>}</label>
         <div className="category-row" aria-label="Shop categories">
-          {categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} className={activeCategory === category ? "category-chip active" : "category-chip"}>{category}</button>)}
+          {categories.map((category) => <button key={category} onClick={() => { setActiveCategory(category); if (category !== "All") setVisitedCategories(current => current.includes(category) ? current : [...current, category]); }} className={activeCategory === category ? "category-chip active" : "category-chip"}>{category}</button>)}
         </div>
+        <div className="explorer-progress"><div className="explorer-badge"><Trophy size={18} /></div><div className="explorer-copy"><strong>Kherli Explorer Challenge</strong><span>{visitedCategories.length} / {categories.length - 1} categories explored · Nayi local categories discover karein!</span><div className="progress-track"><i style={{ width: `${visitedCategories.length / (categories.length - 1) * 100}%` }} /></div></div><button onClick={shareTown}><Share2 size={16} />Share</button></div>
         {locationMessage && <p className="location-message">{locationMessage}</p>}
         <div className="map-layout">
           <div className="map-frame">

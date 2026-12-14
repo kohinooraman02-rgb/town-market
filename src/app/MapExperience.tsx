@@ -90,7 +90,7 @@ export default function MapExperience() {
       pitch: 58,
       bearing: -18,
       maxPitch: 75,
-      maxZoom: 22,
+      maxZoom: 19,
       minZoom: 2,
       zoomRate: 1 / 100,
       bearingSnap: 7,

@@ -35,6 +35,7 @@ export default function MapExperience() {
   const [locationMessage, setLocationMessage] = useState("");
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
   const [is3D, setIs3D] = useState(true);
+  const [isSatellite, setIsSatellite] = useState(false);
 
   const filteredShops = useMemo(() => shops.filter((shop) => {
     const categoryMatch = activeCategory === "All" || shop.category === activeCategory;
@@ -60,6 +61,21 @@ export default function MapExperience() {
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
 
     map.on("load", () => {
+      map.addSource("town-market-satellite", {
+        type: "raster",
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+        tileSize: 256,
+        attribution: "Imagery © Esri and its imagery providers",
+        maxzoom: 19,
+      });
+      const firstStyleLayer = map.getStyle().layers?.[0]?.id;
+      map.addLayer({
+        id: "town-market-satellite-layer",
+        type: "raster",
+        source: "town-market-satellite",
+        layout: { visibility: "none" },
+        paint: { "raster-opacity": 1 },
+      }, firstStyleLayer);
       try {
         map.addSource("town-market-buildings", {
           type: "vector",
@@ -127,6 +143,12 @@ export default function MapExperience() {
     map.easeTo({ pitch: is3D ? 58 : 0, bearing: is3D ? -18 : 0, duration: 800 });
   }, [is3D, mapReady]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !map.getLayer("town-market-satellite-layer")) return;
+    map.setLayoutProperty("town-market-satellite-layer", "visibility", isSatellite ? "visible" : "none");
+  }, [isSatellite, mapReady]);
+
   const locateMe = () => {
     if (!navigator.geolocation) {
       setLocationMessage("Your browser does not support GPS location.");
@@ -175,6 +197,7 @@ export default function MapExperience() {
         <div className="explore-top">
           <div><h2>Explore nearby shops</h2><p>Map par kisi pin ko tap karke dukaan ki details dekhein.</p></div>
           <div className="map-actions">
+            <button className="locate-button" onClick={() => setIsSatellite((value) => !value)}><Layers size={17} />{isSatellite ? "Map View" : "Satellite View"}</button>
             <button className="locate-button" onClick={() => setIs3D((value) => !value)}><Box size={17} />{is3D ? "2D View" : "3D View"}</button>
             <button className="locate-button" onClick={locateMe} disabled={locating}><LocateFixed size={17} />{locating ? "Locating..." : "My location"}</button>
           </div>
@@ -188,7 +211,7 @@ export default function MapExperience() {
           <div className="map-frame">
             <div ref={mapContainer} className="town-map" />
             {!mapReady && <div className="map-loading"><span className="map-loading-dot" /> Loading Kherli 3D map...</div>}
-            <div className="map-caption"><MapPin size={14} /> OpenFreeMap · 3D buildings where data exists</div>
+            <div className="map-caption"><MapPin size={14} /> {isSatellite ? "Esri Satellite Imagery" : "OpenFreeMap"} · 3D buildings where data exists</div>
           </div>
           <aside className="shop-list">
             <div className="list-heading"><h3>Shops near you</h3><span>{filteredShops.length} found</span></div>

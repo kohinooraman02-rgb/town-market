@@ -104,7 +104,7 @@ export default function MapExperience() {
         <div className="map-layout">
           <div className="map-frame">
             <MapContainer center={[27.2027, 77.0331]} zoom={15} scrollWheelZoom={true} className="town-map">
-              <TileLayer attribution='&copy; OpenStreetMap contributors &copy; CARTO' url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+              <TileLayer attribution='&copy; OpenStreetMap contributors &copy; CARTO' url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${process.env.NEXT_PUBLIC_CARTO_API_KEY ?? ""}`} />
               {filteredShops.map((shop) => <Marker key={shop.id} position={shop.position} icon={makeShopIcon(shop.emoji)} eventHandlers={{ click: () => setSelectedShop(shop) }}><Popup><strong>{shop.name}</strong><br />{shop.category}<br />{shop.address}</Popup></Marker>)}
               {userPosition && <><RecenterMap position={userPosition} /><CircleMarker center={userPosition} radius={9} pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }}><Popup>You are here</Popup></CircleMarker></>}
             </MapContainer>

@@ -81,7 +81,7 @@ export default function MapExperience() {
             id: "town-market-streets-layer",
             type: "raster",
             source: "town-market-streets",
-            paint: { "raster-fade-duration": 150 },
+            paint: { "raster-fade-duration": 250, "raster-resampling": "linear" },
           },
         ],
       },
@@ -90,8 +90,10 @@ export default function MapExperience() {
       pitch: 58,
       bearing: -18,
       maxPitch: 75,
-      maxZoom: 19,
-      minZoom: 3,
+      maxZoom: 22,
+      minZoom: 2,
+      zoomRate: 1 / 100,
+      bearingSnap: 7,
       attributionControl: true,
       renderWorldCopies: false,
     });
@@ -106,6 +108,7 @@ export default function MapExperience() {
         tileSize: 256,
         attribution: "Imagery © Esri and its imagery providers",
         maxzoom: 19,
+        tileSize: 256,
       });
       const firstSymbolLayer = map.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
       const satelliteLayer = {

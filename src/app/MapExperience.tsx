@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
+import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy } from "lucide-react";
 
 type Shop = {
   id: number;
@@ -42,8 +42,10 @@ export default function MapExperience() {
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [leadStatus, setLeadStatus] = useState("");
   const [savingLead, setSavingLead] = useState(false);
+  const [siteNotice, setSiteNotice] = useState("");
+  const [visitedCategories, setVisitedCategories] = useState<string[]>([]);
 
-  const filteredShops = useMemo(() => shops.filter((shop) => {
+  useEffect(() => {\n    if (sessionStorage.getItem("townmarket-welcome-seen") === "yes") setShowWelcome(false);\n  }, []);\n\n  const closeWelcome = () => {\n    sessionStorage.setItem("townmarket-welcome-seen", "yes");\n    setShowWelcome(false);\n  };\n\n  const filteredShops = useMemo(() => shops.filter((shop) => {
     const categoryMatch = activeCategory === "All" || shop.category === activeCategory;
     const searchMatch = `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(search.toLowerCase());
     return categoryMatch && searchMatch;
@@ -200,14 +202,14 @@ export default function MapExperience() {
     finally { setSavingLead(false); }
   };
 
-  const focusShop = (shop: Shop) => {
+  const shareTown = async () => {\n    const shareData = { title: "TownMarket Kherli", text: "Apne shehar ki dukaan aur local market explore karein — TownMarket!", url: window.location.href };\n    try {\n      if (navigator.share) await navigator.share(shareData);\n      else if (navigator.clipboard) { await navigator.clipboard.writeText(shareData.url); setSiteNotice("Website link copy ho gaya. Ab WhatsApp par share karein!"); }\n    } catch { /* User cancelled the share sheet. */ }\n  };\n\n  const goToMarket = () => mapRef.current?.flyTo({ center: [77.0331, 27.2027], zoom: 15.3, pitch: is3D ? 58 : 0, bearing: is3D ? -18 : 0, duration: 1200 });\n\n  const focusShop = (shop: Shop) => {
     setSelectedShop(shop);
     mapRef.current?.flyTo({ center: shop.position, zoom: 17, pitch: is3D ? 58 : 0, duration: 900 });
   };
 
   return (
     <main className="market-shell">
-      {showWelcome && <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div className="welcome-card"><div className="welcome-icon"><ShieldCheck size={25} /></div><p className="eyebrow">WELCOME TO YOUR LOCAL MARKET</p><h2 id="welcome-title">TownMarket mein aapka swagat hai!</h2><p className="welcome-description">Aap bina kisi permission ke market explore kar sakte hain. Agar aap offers aur naye shop updates WhatsApp par paana chahte hain, to neeche apni marzi se consent dein.</p><form onSubmit={submitLead} className="lead-form"><label>Aapka naam<input value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Naam" maxLength={80} /></label><label>WhatsApp mobile number<input value={leadPhone} onChange={e => setLeadPhone(e.target.value)} placeholder="10 digit mobile number" inputMode="numeric" pattern="[6-9][0-9]{9}" required /></label><label className="consent-check"><input type="checkbox" checked={marketingConsent} onChange={e => setMarketingConsent(e.target.checked)} /><span>Main TownMarket ke offers, local shop updates aur marketing messages WhatsApp par paane ke liye sahmati deta/deti hoon. Main kabhi bhi mana kar sakta/sakti hoon.</span></label><button className="lead-submit" type="submit" disabled={savingLead}>{savingLead ? "Saving..." : "Consent dein aur updates paayein"} <ArrowRight size={17} /></button></form>{leadStatus && <p className="lead-status" role="status">{leadStatus}</p>}<button className="continue-button" onClick={() => setShowWelcome(false)}>Abhi nahi, website explore karein</button><small className="privacy-note">Aapki location bina button dabaye access nahi ki jayegi. Marketing consent optional hai.</small></div></div>}
+      {siteNotice && <div className="site-toast" role="status"><span>{siteNotice}</span><button onClick={() => setSiteNotice("")} aria-label="Close message"><X size={16} /></button></div>}\n      {showWelcome && <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div className="welcome-card"><div className="welcome-icon"><ShieldCheck size={25} /></div><p className="eyebrow">WELCOME TO YOUR LOCAL MARKET</p><h2 id="welcome-title">TownMarket mein aapka swagat hai!</h2><p className="welcome-description">Aap bina kisi permission ke market explore kar sakte hain. Agar aap offers aur naye shop updates WhatsApp par paana chahte hain, to neeche apni marzi se consent dein.</p><form onSubmit={submitLead} className="lead-form"><label>Aapka naam<input value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Naam" maxLength={80} /></label><label>WhatsApp mobile number<input value={leadPhone} onChange={e => setLeadPhone(e.target.value)} placeholder="10 digit mobile number" inputMode="numeric" pattern="[6-9][0-9]{9}" required /></label><label className="consent-check"><input type="checkbox" checked={marketingConsent} onChange={e => setMarketingConsent(e.target.checked)} /><span>Main TownMarket ke offers, local shop updates aur marketing messages WhatsApp par paane ke liye sahmati deta/deti hoon. Main kabhi bhi mana kar sakta/sakti hoon.</span></label><button className="lead-submit" type="submit" disabled={savingLead}>{savingLead ? "Saving..." : "Consent dein aur updates paayein"} <ArrowRight size={17} /></button></form>{leadStatus && <p className="lead-status" role="status">{leadStatus}</p>}<button className="continue-button" onClick={closeWelcome}>Abhi nahi, website explore karein</button><small className="privacy-note">Aapki location bina button dabaye access nahi ki jayegi. Marketing consent optional hai.</small></div></div>}
       <header className="market-header">
         <a className="brand" href="#"><span className="brand-mark"><Store size={22} /></span><span>Town<span className="brand-accent">Market</span><small>Your town, all in one place</small></span></a>
         <span className="header-pill"><span className="live-dot" /> Kherli, Rajasthan</span>
@@ -226,7 +228,7 @@ export default function MapExperience() {
         <div className="explore-top">
           <div><h2>Explore nearby shops</h2><p>Map par kisi pin ko tap karke dukaan ki details dekhein.</p></div>
           <div className="map-actions">
-            <button className="locate-button" onClick={() => setIsSatellite((value) => !value)}><Layers size={17} />{isSatellite ? "Map View" : "Satellite View"}</button>
+            <button className="locate-button" onClick={goToMarket}><Compass size={17} />Market center</button>\n            <button className="locate-button" onClick={() => setIsSatellite((value) => !value)}><Layers size={17} />{isSatellite ? "Map View" : "Satellite View"}</button>
             <button className="locate-button" onClick={() => setIs3D((value) => !value)}><Box size={17} />{is3D ? "2D View" : "3D View"}</button>
             <button className="locate-button" onClick={locateMe} disabled={locating}><LocateFixed size={17} />{locating ? "Locating..." : "My location"}</button>
           </div>
@@ -250,7 +252,7 @@ export default function MapExperience() {
         </div>
         {selectedShop && <div className="selected-shop"><div><strong>{selectedShop.emoji} {selectedShop.name}</strong><p>{selectedShop.description}</p><small>{selectedShop.address}</small></div><button onClick={() => setSelectedShop(null)} aria-label="Close shop details"><X size={18} /></button></div>}
       </section>
-      <section className="join-banner"><div><p className="eyebrow">LOCAL BUSINESS GROWTH</p><h2>Apni dukaan ko TownMarket par laayein</h2><p>Local customers tak pahunchne ke liye apni shop details register karein.</p></div><button onClick={() => { setShowWelcome(true); setLeadStatus(""); }}><MessageCircle size={18} /> Updates / Register interest</button></section>
+      <section className="join-banner"><div><p className="eyebrow">LOCAL BUSINESS GROWTH</p><h2>Apni dukaan ko TownMarket par laayein</h2><p>Local customers tak pahunchne ke liye apni shop details register karein.</p></div><div className="join-actions"><button onClick={() => { setShowWelcome(true); setLeadStatus(""); }}><MessageCircle size={18} /> Updates / Register interest</button><button className="share-town-button" onClick={shareTown}><Share2 size={17} /> Share TownMarket</button></div></section>
       <footer className="market-footer">TownMarket <span>·</span> Supporting local businesses in your town</footer>
     </main>
   );

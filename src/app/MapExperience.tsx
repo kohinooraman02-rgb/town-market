@@ -49,6 +49,20 @@ export default function MapExperience() {
     if (sessionStorage.getItem("townmarket-welcome-seen") === "yes") setShowWelcome(false);
   }, []);
 
+  useEffect(() => {
+    const savedNotice = sessionStorage.getItem("townmarket-toast");
+    if (savedNotice) {
+      setSiteNotice(savedNotice);
+      sessionStorage.removeItem("townmarket-toast");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!siteNotice) return;
+    const timer = window.setTimeout(() => setSiteNotice(""), 5000);
+    return () => window.clearTimeout(timer);
+  }, [siteNotice]);
+
   const closeWelcome = () => {
     sessionStorage.setItem("townmarket-welcome-seen", "yes");
     setShowWelcome(false);

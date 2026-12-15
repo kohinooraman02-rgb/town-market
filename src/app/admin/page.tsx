@@ -121,6 +121,28 @@ export default function AdminPage() {
     if (!client || rowId === null || rowId === undefined) return;
     setBusy(true);
     setMessage("");
+    if (table === "vendor_applications" && status === "approved") {
+      const { data: sessionData } = await client.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setBusy(false);
+        setMessage("Admin session expire ho gaya. Dobara login karein.");
+        return;
+      }
+      const response = await fetch("/api/admin/vendor-approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ applicationId: String(rowId) }),
+      });
+      const result = await response.json();
+      setBusy(false);
+      if (!response.ok) setMessage("Approval nahi hua: " + (result.error || "Unknown error"));
+      else {
+        setMessage(result.alreadyApproved ? result.message : `Application approved. One-time code: ${result.approvalCode} (7 din tak valid). Is code ko vendor ko securely share karein.`);
+        await loadRows(section);
+      }
+      return;
+    }
     const { error } = await client.from(table).update({ status, updated_at: new Date().toISOString() }).eq("id", String(rowId));
     setBusy(false);
     if (error) setMessage("Status update nahi hua: " + error.message);

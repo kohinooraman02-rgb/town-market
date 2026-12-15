@@ -1,10 +1,12 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 const ADMIN_EMAIL = "bencherspride@gmail.com";
+type Section = "applications" | "shops" | "products" | "activity";
+type Row = Record<string, any>;
 
 let supabase: SupabaseClient | null = null;
 function getSupabase() {
@@ -15,6 +17,24 @@ function getSupabase() {
   return supabase;
 }
 
+const sections: { id: Section; title: string; hint: string; table: string }[] = [
+  { id: "applications", title: "Vendor Applications", hint: "New shop registration requests", table: "vendor_applications" },
+  { id: "shops", title: "Shop Approvals", hint: "Manage registered shops", table: "shops" },
+  { id: "products", title: "Product Reviews", hint: "Review products before publishing", table: "products" },
+  { id: "activity", title: "Activity & Alerts", hint: "Recent admin activity", table: "admin_activity" },
+];
+
+function show(value: unknown) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+function showDate(value: unknown) {
+  if (!value) return "—";
+  const d = new Date(String(value));
+  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("en-IN");
+}
+
 export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,44 +42,64 @@ export default function AdminPage() {
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [section, setSection] = useState<Section>("applications");
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loadingRows, setLoadingRows] = useState(false);
+
+  const loadRows = useCallback(async (selected: Section) => {
+    const client = getSupabase();
+    if (!client) return;
+    const table = sections.find((s) => s.id === selected)?.table;
+    if (!table) return;
+    setLoadingRows(true);
+    setMessage("");
+    const { data, error } = await client.from(table).select("*").order("created_at", { ascending: false }).limit(100);
+    if (error) {
+      setRows([]);
+      setMessage("Database se data nahi aa paya: " + error.message);
+    } else {
+      setRows((data ?? []) as Row[]);
+    }
+    setLoadingRows(false);
+  }, []);
 
   useEffect(() => {
     const client = getSupabase();
     if (!client) {
-      setMessage("Supabase configuration missing hai. .env.local check karein.");
+      setMessage("Supabase URL ya public key missing hai. .env.local check karein.");
       setChecking(false);
       return;
     }
-    client.auth.getSession().then(({ data }) => {
+    client.auth.getSession().then(({ data, error }) => {
       const userEmail = data.session?.user.email?.toLowerCase();
-      if (userEmail === ADMIN_EMAIL) setSignedIn(true);
+      if (!error && userEmail === ADMIN_EMAIL) setSignedIn(true);
       else if (data.session) void client.auth.signOut();
       setChecking(false);
     });
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      const userEmail = session?.user.email?.toLowerCase();
-      setSignedIn(userEmail === ADMIN_EMAIL);
+    const { data: authListener } = client.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(session?.user.email?.toLowerCase() === ADMIN_EMAIL);
     });
-    return () => listener.subscription.unsubscribe();
+    return () => authListener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (signedIn) void loadRows(section);
+  }, [signedIn, section, loadRows]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL) {
+      setMessage("Ye email Admin account nahi hai.");
+      return;
+    }
     const client = getSupabase();
     if (!client) {
       setMessage("Supabase URL ya key missing hai. .env.local check karein.");
       return;
     }
-    if (email.trim().toLowerCase() !== ADMIN_EMAIL) {
-      setMessage("Ye email Admin account nahi hai.");
-      return;
-    }
     setBusy(true);
-    const { error } = await client.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (error) setMessage("Login nahi hua. Email/password check karein.");
     else {
@@ -72,7 +112,22 @@ export default function AdminPage() {
     const client = getSupabase();
     if (client) await client.auth.signOut();
     setSignedIn(false);
+    setRows([]);
     setMessage("Aap logout ho gaye hain.");
+  }
+
+  async function changeStatus(table: string, rowId: unknown, status: string) {
+    const client = getSupabase();
+    if (!client || rowId === null || rowId === undefined) return;
+    setBusy(true);
+    setMessage("");
+    const { error } = await client.from(table).update({ status, updated_at: new Date().toISOString() }).eq("id", String(rowId));
+    setBusy(false);
+    if (error) setMessage("Status update nahi hua: " + error.message);
+    else {
+      setMessage("Status update ho gaya.");
+      await loadRows(section);
+    }
   }
 
   if (checking) {
@@ -97,43 +152,79 @@ export default function AdminPage() {
             <button disabled={busy} className="w-full rounded-xl bg-emerald-400 px-4 py-3 font-bold text-slate-950 disabled:opacity-60">{busy ? "Signing in…" : "Secure Admin Login"}</button>
           </form>
           {message && <p role="status" className="mt-4 rounded-xl bg-white/5 p-3 text-sm text-amber-200">{message}</p>}
-          <p className="mt-6 text-xs leading-5 text-slate-500">Login ke baad bhi private database actions ko server-side verify karna hoga. Ye abhi initial login gate hai.</p>
+          <p className="mt-6 text-xs leading-5 text-slate-500">Database access ko Supabase Row Level Security bhi protect karti hai.</p>
         </div>
       </main>
     );
   }
 
+  const selected = sections.find((s) => s.id === section);
+
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-10 text-white">
-      <div className="mx-auto max-w-4xl">
+    <main className="min-h-screen bg-slate-950 px-3 py-6 text-white sm:px-5 sm:py-10">
+      <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="text-sm text-emerald-300 hover:text-emerald-200">← Back to TownMarket</Link>
+          <Link href="/" className="text-sm text-emerald-300">← TownMarket</Link>
           <button onClick={handleLogout} className="rounded-lg border border-white/15 px-3 py-2 text-sm text-slate-200">Logout</button>
         </div>
-        <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl sm:p-10">
-          <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-xs font-semibold tracking-wide text-amber-200">SETUP IN PROGRESS</span>
-          <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">Admin Control Center</h1>
-          <p className="mt-3 text-sm text-emerald-200">Signed in as {ADMIN_EMAIL}</p>
-          <p className="mt-3 max-w-2xl leading-7 text-slate-300">Owner login ka initial gate active hai. Vendor applications, shop approvals aur product reviews ko connect karna agla kaam hai.</p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {[
-              ["Vendor Applications", "New shop registration requests review karein."],
-              ["Shop Approvals", "Vendor shops approve, pause ya reject karein."],
-              ["Product Reviews", "Products ko live hone se pehle review karein."],
-              ["Activity & Alerts", "New applications aur admin actions track karein."],
-            ].map(([title, description]) => (
-              <section key={title} className="rounded-2xl border border-white/10 bg-slate-900/80 p-5">
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-slate-300">Coming next</span>
-                <h2 className="mt-3 font-semibold">{title}</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
-              </section>
-            ))}
+
+        <header className="mt-7 rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-400/10 to-white/[0.03] p-6 sm:p-8">
+          <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-xs font-semibold text-emerald-200">OWNER DASHBOARD</span>
+          <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Admin Control Center</h1>
+          <p className="mt-2 text-sm text-slate-300">Signed in as {ADMIN_EMAIL}</p>
+        </header>
+
+        <nav className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {sections.map((item) => (
+            <button key={item.id} onClick={() => setSection(item.id)} className={`rounded-2xl border p-4 text-left transition ${section === item.id ? "border-emerald-300/60 bg-emerald-300/10" : "border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"}`}>
+              <span className="block text-sm font-semibold">{item.title}</span>
+              <span className="mt-1 block text-xs leading-5 text-slate-400">{item.hint}</span>
+            </button>
+          ))}
+        </nav>
+
+        <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold">{selected?.title}</h2>
+              <p className="mt-1 text-xs text-slate-400">Latest 100 records • Supabase database</p>
+            </div>
+            <button onClick={() => void loadRows(section)} disabled={loadingRows} className="rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-60">{loadingRows ? "Loading…" : "Refresh"}</button>
           </div>
-          <div className="mt-8 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
-            <h2 className="font-semibold text-emerald-200">Security status</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-300">Private database APIs par server-side authorization aur Supabase Row Level Security agle step mein configure honge. Abhi private vendor data yahan display nahi hota.</p>
-          </div>
-        </div>
+
+          {message && <p role="status" className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/10 p-3 text-sm text-amber-100">{message}</p>}
+          {loadingRows ? <p className="py-12 text-center text-slate-400">Database se records aa rahe hain…</p> :
+            rows.length === 0 ? <p className="py-12 text-center text-slate-400">Abhi is section mein koi record nahi hai.</p> :
+            <div className="mt-5 space-y-3">
+              {rows.map((row, index) => {
+                const status = show(row.status).toLowerCase();
+                const heading = row.shop_name ?? row.name ?? row.title ?? row.event_type ?? "Record";
+                return (
+                  <article key={String(row.id ?? index)} className="rounded-2xl border border-white/10 bg-slate-900/80 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="break-words font-semibold">{show(heading)}</h3>
+                        <p className="mt-1 text-xs text-slate-400">{show(row.owner_name ?? row.phone ?? row.category ?? row.event_type)}</p>
+                      </div>
+                      {section !== "activity" && <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-emerald-200">{show(row.status)}</span>}
+                    </div>
+                    <div className="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
+                      {section === "applications" && <><p>Phone: {show(row.phone)}</p><p>WhatsApp: {show(row.whatsapp_number)}</p><p>Email: {show(row.email)}</p><p>Category: {show(row.category)}</p><p className="sm:col-span-2">Address: {show(row.address)}</p><p className="sm:col-span-2">Message: {show(row.message)}</p></>}
+                      {section === "shops" && <><p>Phone: {show(row.phone)}</p><p>Category: {show(row.category)}</p><p>Address: {show(row.address)}</p></>}
+                      {section === "products" && <><p>Price: ₹{show(row.price)}</p><p>Category: {show(row.category)}</p><p>Stock: {show(row.stock_quantity)}</p><p>Description: {show(row.description)}</p></>}
+                      {section === "activity" && <p className="sm:col-span-2">Details: {show(row.details)}</p>}
+                      <p className="text-xs text-slate-500 sm:col-span-2">Created: {showDate(row.created_at)}</p>
+                    </div>
+                    {section === "applications" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("vendor_applications", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("vendor_applications", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                    {section === "shops" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("shops", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "paused"} onClick={() => void changeStatus("shops", row.id, "paused")} className="rounded-lg border border-amber-300/40 px-3 py-2 text-xs text-amber-200 disabled:opacity-50">Pause</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("shops", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                    {section === "products" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("products", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("products", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                  </article>
+                );
+              })}
+            </div>
+          }
+        </section>
+        <p className="mt-5 text-center text-xs leading-5 text-slate-500">Vendor registration, seller verification codes and public-side permissions are separate steps still to be completed.</p>
       </div>
     </main>
   );

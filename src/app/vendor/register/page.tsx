@@ -1,14 +1,33 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const categories = ["Grocery", "Clothing", "Electronics", "Food & Restaurant", "Medical", "Hardware", "Beauty & Personal Care", "Other"];
 
 export default function VendorRegisterPage() {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [redirectIn, setRedirectIn] = useState(5);
+
+  useEffect(() => {
+    if (!success) return;
+    setRedirectIn(5);
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, 5 - Math.floor((Date.now() - startedAt) / 1000));
+      setRedirectIn(remaining);
+      if (remaining === 0) {
+        window.clearInterval(timer);
+        sessionStorage.setItem("townmarket-toast", "Aapki shop registration request successfully submit ho gayi hai.");
+        router.push("/");
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [success, router]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,7 +55,7 @@ export default function VendorRegisterPage() {
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-white sm:py-12">
       <div className="mx-auto max-w-2xl">
-        <Link href="/" className="text-sm text-emerald-300">← TownMarket home</Link>
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-300/10 px-4 py-2.5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-300/20">← Back to Explore Market</Link>
         <div className="mt-6 rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-400/10 to-white/[0.03] p-6 sm:p-9">
           <span className="text-xs font-bold tracking-[0.2em] text-emerald-300">TOWNMARKET SELLER NETWORK</span>
           <h1 className="mt-3 text-3xl font-bold sm:text-4xl">Apni dukaan register karein</h1>
@@ -46,7 +65,12 @@ export default function VendorRegisterPage() {
             <div className="mt-7 rounded-2xl border border-emerald-300/30 bg-emerald-300/10 p-5">
               <h2 className="text-xl font-bold text-emerald-200">Application submit ho gayi!</h2>
               <p className="mt-2 text-sm leading-6 text-slate-200">Aapki request TownMarket owner ko mil gayi hai. Verification ke liye aapse diye gaye number par contact kiya jayega. Approval milne tak dobara form bharne ki zaroorat nahi hai.</p>
-              <button onClick={() => setSuccess(false)} className="mt-4 rounded-xl border border-emerald-300/30 px-4 py-2 text-sm">Nayi application</button>
+              <p className="mt-4 text-sm font-semibold text-emerald-200">Aap {redirectIn} second mein automatically Explore Market par pahunch jayenge…</p>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-300 transition-all duration-300" style={{ width: `${((5 - redirectIn) / 5) * 100}%` }} /></div>
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                <button onClick={() => { sessionStorage.setItem("townmarket-toast", "Aapki shop registration request successfully submit ho gayi hai."); router.push("/"); }} className="rounded-xl bg-emerald-300 px-4 py-3 text-sm font-bold text-slate-950">Explore Market abhi kholen →</button>
+                <button onClick={() => setSuccess(false)} className="rounded-xl border border-emerald-300/30 px-4 py-3 text-sm">Ek aur application</button>
+              </div>
             </div>
           ) : (
             <form onSubmit={submit} className="mt-7 space-y-4">

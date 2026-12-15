@@ -37,10 +37,23 @@ export async function POST(request: NextRequest) {
     const codeHash = createHash("sha256").update(rawCode).digest("hex");
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
+    // Keep compatibility with the original marketplace shops table.
+    // Coordinates are intentionally placeholders and the shop stays hidden
+    // until the vendor completes activation and a real location is set.
     const { data: shop, error: shopError } = await db.from("shops").insert({
-      application_id: application.id, owner_name: application.owner_name, shop_name: application.shop_name,
-      phone: application.phone, whatsapp_number: application.whatsapp_number, email: application.email,
-      category: application.category, address: application.address, status: "approved"
+      name: application.shop_name,
+      shop_name: application.shop_name,
+      owner_name: application.owner_name,
+      phone: application.phone,
+      whatsapp_number: application.whatsapp_number,
+      email: application.email,
+      category: application.category,
+      address: application.address,
+      application_id: application.id,
+      status: "approved",
+      latitude: 0,
+      longitude: 0,
+      is_active: false
     }).select("id").single();
     if (shopError) return NextResponse.json({ error: "Shop create nahi hui: " + shopError.message }, { status: 502 });
 

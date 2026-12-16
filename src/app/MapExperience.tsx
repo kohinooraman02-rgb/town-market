@@ -117,7 +117,6 @@ export default function MapExperience() {
       maxPitch: 75,
       maxZoom: 19,
       minZoom: 2,
-      zoomRate: 1 / 100,
       bearingSnap: 7,
       renderWorldCopies: false,
     });

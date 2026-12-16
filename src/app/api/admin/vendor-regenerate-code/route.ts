@@ -34,7 +34,8 @@ export async function POST(request: NextRequest) {
     const { data: shop, error: shopError } = await db
       .from("shops").select("id, is_active").eq("application_id", applicationId).maybeSingle();
     if (shopError || !shop) return NextResponse.json({ error: "Approved shop record nahi mila." }, { status: 404 });
-    if (shop.is_active) return NextResponse.json({ error: "Shop already active hai; naya activation code issue nahi kiya ja sakta." }, { status: 409 });
+    const { data: vendorAccount } = await db.from("vendor_accounts").select("id").eq("shop_id", shop.id).maybeSingle();
+    if (vendorAccount) return NextResponse.json({ error: "Vendor account pehle se bana hua hai. Vendor ko login ya password reset karwayein." }, { status: 409 });
 
     // Revoke any earlier unused code before issuing a replacement.
     const { error: revokeError } = await db.from("vendor_access_codes")

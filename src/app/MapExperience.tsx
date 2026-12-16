@@ -131,7 +131,6 @@ export default function MapExperience() {
         tileSize: 256,
         attribution: "Imagery © Esri and its imagery providers",
         maxzoom: 19,
-        tileSize: 256,
       });
       const firstSymbolLayer = map.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
       const satelliteLayer = {

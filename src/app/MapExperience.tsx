@@ -119,7 +119,6 @@ export default function MapExperience() {
       minZoom: 2,
       zoomRate: 1 / 100,
       bearingSnap: 7,
-      attributionControl: true,
       renderWorldCopies: false,
     });
     mapRef.current = map;

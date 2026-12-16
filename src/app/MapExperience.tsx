@@ -141,9 +141,9 @@ export default function MapExperience() {
         paint: { "raster-opacity": 1, "raster-fade-duration": 0, "raster-resampling": "linear" },
       };
       if (firstSymbolLayer) {
-        map.addLayer(satelliteLayer, firstSymbolLayer);
+        map.addLayer(satelliteLayer as any, firstSymbolLayer);
       } else {
-        map.addLayer(satelliteLayer);
+        map.addLayer(satelliteLayer as any);
       }
       // Disabled the optional OpenFreeMap 3D buildings source to prevent its missing-data tiles from affecting the map experience.
       setMapReady(true);

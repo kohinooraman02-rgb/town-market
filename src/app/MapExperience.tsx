@@ -5,7 +5,7 @@ import maplibregl from "maplibre-gl";
 import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus, Camera } from "lucide-react";
 
 type Shop = {
-  id: number;
+  id: string;
   name: string;
   category: string;
   description: string;
@@ -14,14 +14,6 @@ type Shop = {
   emoji: string;
 };
 
-const shops: Shop[] = [
-  { id: 1, name: "Sharma Kirana Store", category: "Grocery", description: "Daily grocery, snacks and household items.", address: "Main Bazaar, Kherli", position: [77.0342, 27.2029], emoji: "🛒" },
-  { id: 2, name: "Kherli Medical Store", category: "Medical", description: "Everyday medicines and basic health supplies.", address: "Hospital Road, Kherli", position: [77.0318, 27.2041], emoji: "💊" },
-  { id: 3, name: "Raju Mobile & Repair", category: "Electronics", description: "Mobile accessories and phone repairs.", address: "Bus Stand Road, Kherli", position: [77.0361, 27.2009], emoji: "📱" },
-  { id: 4, name: "Gupta Garments", category: "Clothing", description: "Clothing for men, women and children.", address: "Main Market, Kherli", position: [77.0299, 27.2018], emoji: "👕" },
-  { id: 5, name: "Fresh Fruit Corner", category: "Grocery", description: "Seasonal fruits and fresh vegetables.", address: "Sabzi Mandi, Kherli", position: [77.0351, 27.2061], emoji: "🍎" },
-];
-
 const categories = ["All", "Grocery", "Medical", "Electronics", "Clothing"];
 
 export default function MapExperience() {
@@ -29,6 +21,8 @@ export default function MapExperience() {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [mapReady, setMapReady] = useState(false);
+  const [shops, setShops] = useState<Shop[]>([]);
+  const [shopsLoading, setShopsLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [locating, setLocating] = useState(false);
@@ -47,6 +41,23 @@ export default function MapExperience() {
 
   useEffect(() => {
     if (sessionStorage.getItem("townmarket-welcome-seen") === "yes") setShowWelcome(false);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/shops")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Shops load nahi ho paayi.");
+        return result.shops as Shop[];
+      })
+      .then((liveShops) => { if (!cancelled) setShops(liveShops); })
+      .catch((error) => {
+        console.error("Public shop list failed:", error);
+        if (!cancelled) setSiteNotice("Dukaanon ki list abhi load nahi ho paayi. Thodi der baad refresh karein.");
+      })
+      .finally(() => { if (!cancelled) setShopsLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -253,7 +264,7 @@ export default function MapExperience() {
           <h1>Apne shehar ki dukaan,<br /><span>ab aapke paas.</span></h1>
           <p className="welcome-copy">Nearby shops dekhein, dukaan khojein aur apne local market ko explore karein.</p>
         </div>
-        <div className="shop-count"><strong>{filteredShops.length}</strong><span>sample shops<br />on the map</span></div>
+        <div className="shop-count"><strong>{filteredShops.length}</strong><span>active shops<br />on the map</span></div>
       </section>
       <section className="visual-discovery" aria-label="Discover local categories">
         <div className="visual-discovery-heading"><div><p className="eyebrow">DISCOVER YOUR NEIGHBOURHOOD</p><h2>Kherli ka bazaar, ek nazar mein</h2></div><span>Tap a card to explore</span></div>
@@ -299,7 +310,7 @@ export default function MapExperience() {
           <aside className="shop-list" id="shops">
             <div className="list-heading"><h3>Shops near you</h3><span>{filteredShops.length} found</span></div>
             {filteredShops.length ? filteredShops.map((shop) => <button key={shop.id} className={selectedShop?.id === shop.id ? "shop-card selected" : "shop-card"} onClick={() => focusShop(shop)}><span className="shop-emoji">{shop.emoji}</span><span className="shop-info"><strong>{shop.name}</strong><small>{shop.category} · {shop.address}</small></span><span className="shop-arrow">›</span></button>) : <p className="empty-state">Is search mein koi dukaan nahi mili.</p>}
-            <p className="demo-note">Demo data: ye dukaanen abhi sample hain. Real shop listings admin panel se add hongi.</p>
+            <p className="demo-note">{shopsLoading ? "Approved aur active local shops load ho rahi hain..." : "Yahan TownMarket par approved aur active shops dikhengi."}</p>
           </aside>
         </div>
         {selectedShop && <div className="selected-shop"><div><strong>{selectedShop.emoji} {selectedShop.name}</strong><p>{selectedShop.description}</p><small>{selectedShop.address}</small></div><button onClick={() => setSelectedShop(null)} aria-label="Close shop details"><X size={18} /></button></div>}

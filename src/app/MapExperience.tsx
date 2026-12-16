@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import maplibregl from "maplibre-gl";
+import maplibregl, { type RasterLayerSpecification } from "maplibre-gl";
 import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus, Camera } from "lucide-react";
 
 type Shop = {
@@ -133,7 +133,7 @@ export default function MapExperience() {
         maxzoom: 19,
       });
       const firstSymbolLayer = map.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
-      const satelliteLayer = {
+      const satelliteLayer: RasterLayerSpecification = {
         id: "town-market-satellite-layer",
         type: "raster" as const,
         source: "town-market-satellite",

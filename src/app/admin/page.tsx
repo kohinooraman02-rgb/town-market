@@ -138,8 +138,8 @@ export default function AdminPage() {
       setBusy(false);
       if (!response.ok) setMessage("Approval nahi hua: " + (result.error || "Unknown error"));
       else {
-        setMessage(result.alreadyApproved ? result.message : `Application approved. One-time code: ${result.approvalCode} (7 din tak valid). Is code ko vendor ko securely share karein.`);
         await loadRows(section);
+        setMessage(result.alreadyApproved ? result.message : `Application approved. One-time code: ${result.approvalCode} (7 din tak valid). Is code ko vendor ko securely share karein.`);
       }
       return;
     }
@@ -149,6 +149,38 @@ export default function AdminPage() {
     else {
       setMessage("Status update ho gaya.");
       await loadRows(section);
+    }
+  }
+
+  async function regenerateVendorCode(applicationId: unknown) {
+    const client = getSupabase();
+    if (!client || applicationId === null || applicationId === undefined) return;
+    setBusy(true);
+    setMessage("");
+    const { data: sessionData } = await client.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) {
+      setBusy(false);
+      setMessage("Admin session expire ho gaya. Dobara login karein.");
+      return;
+    }
+    try {
+      const response = await fetch("/api/admin/vendor-regenerate-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ applicationId: String(applicationId) }),
+      });
+      const result = await response.json();
+      setBusy(false);
+      if (!response.ok) {
+        setMessage("Naya code issue nahi hua: " + (result.error || "Unknown error"));
+        return;
+      }
+      await loadRows(section);
+      setMessage(`NAYA ONE-TIME ACTIVATION CODE: ${result.approvalCode} — 7 din tak valid. Is code ko vendor ko securely share karein. Purana unused code ab kaam nahi karega.`);
+    } catch {
+      setBusy(false);
+      setMessage("Network error. Dobara try karein.");
     }
   }
 
@@ -237,7 +269,7 @@ export default function AdminPage() {
                       {section === "activity" && <p className="sm:col-span-2">Details: {show(row.details)}</p>}
                       <p className="text-xs text-slate-500 sm:col-span-2">Created: {showDate(row.created_at)}</p>
                     </div>
-                    {section === "applications" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("vendor_applications", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("vendor_applications", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                    {section === "applications" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("vendor_applications", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button>{status === "approved" && <button disabled={busy} onClick={() => void regenerateVendorCode(row.id)} className="rounded-lg border border-sky-300/40 bg-sky-300/10 px-3 py-2 text-xs font-semibold text-sky-200 disabled:opacity-50">{busy ? "Please wait…" : "Regenerate Activation Code"}</button>}<button disabled={busy || status === "rejected"} onClick={() => void changeStatus("vendor_applications", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
                     {section === "shops" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("shops", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "paused"} onClick={() => void changeStatus("shops", row.id, "paused")} className="rounded-lg border border-amber-300/40 px-3 py-2 text-xs text-amber-200 disabled:opacity-50">Pause</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("shops", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
                     {section === "products" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("products", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("products", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
                   </article>

@@ -29,7 +29,21 @@ export async function POST(request: NextRequest) {
   if (readError) return NextResponse.json({ error: readError.message }, { status: 502 });
   if (!product || !product.pending_changes || Object.keys(product.pending_changes).length === 0) return NextResponse.json({ error: "Koi pending product change nahi mila." }, { status: 404 });
   const update: Record<string, unknown> = { pending_changes: null, updated_at: new Date().toISOString() };
-  if (decision === "approve") Object.assign(update, product.pending_changes);
+  if (decision === "approve") {
+    const approvedChanges = { ...product.pending_changes };
+    if (Array.isArray(approvedChanges.variants)) {
+      const { data: liveProduct, error: liveError } = await access.db.from("products")
+        .select("variants").eq("id", productId).single();
+      if (liveError) return NextResponse.json({ error: liveError.message }, { status: 502 });
+      const liveById = new Map((Array.isArray(liveProduct.variants) ? liveProduct.variants : []).map((v: any) => [v.id, v]));
+      approvedChanges.variants = approvedChanges.variants.map((v: any) => {
+        const live: any = liveById.get(v.id);
+        return live ? { ...v, stock_quantity: live.stock_quantity } : v;
+      });
+      update.stock_quantity = approvedChanges.variants.reduce((sum: number, v: any) => sum + Number(v.stock_quantity || 0), 0);
+    }
+    Object.assign(update, approvedChanges);
+  }
   const { error } = await access.db.from("products").update(update).eq("id", productId);
   if (error) return NextResponse.json({ error: error.message }, { status: 502 });
   return NextResponse.json({ ok: true });

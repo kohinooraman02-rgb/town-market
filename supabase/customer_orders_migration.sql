@@ -51,7 +51,7 @@ declare
   v_item jsonb;
   v_product public.products%rowtype;
   v_qty integer;
-  v_unit numeric(12,2);
+  v_unit numeric(12,2);\n  v_shop_id uuid;
 begin
   if length(trim(p_customer_name)) < 2 or length(p_customer_name) > 100 then raise exception 'Valid customer name required'; end if;
   if p_customer_phone !~ '^[6-9][0-9]{9}$' then raise exception 'Valid 10 digit mobile number required'; end if;

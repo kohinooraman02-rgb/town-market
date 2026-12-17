@@ -223,3 +223,84 @@ button{cursor:pointer}
 }
 @media(max-width:360px){.visual-category-card{height:105px}.visual-card-copy strong{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* TownMarket premium marketplace refresh */
+:root{--tm-green:#126b43;--tm-green-dark:#0c3827;--tm-mint:#e8f5ec;--tm-ink:#172a20;--tm-muted:#66776d;--tm-line:#e3ece5;--tm-gold:#e9b95d}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#f6faf6 0%,#f2f7f2 52%,#f8faf7 100%);-webkit-font-smoothing:antialiased}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e9b95d;outline-offset:3px}
+.market-shell{max-width:1380px;padding-left:clamp(14px,3vw,38px);padding-right:clamp(14px,3vw,38px)}
+.market-header{height:82px;border-bottom:1px solid #e1ebe3;background:#ffffffed;box-shadow:0 5px 24px #173d2510}
+.brand{font-size:21px;letter-spacing:-.7px}
+.brand-mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#e5f6e9,#ccebd5);box-shadow:inset 0 0 0 1px #c9e7d1}
+.header-pill{background:#f5faf6;border-color:#dce9df}
+.header-join{min-height:42px;padding:11px 16px;border-radius:12px;background:linear-gradient(135deg,#187b4c,#0e5d39);box-shadow:0 5px 14px #126b4325;font-size:12px}
+.welcome-section{padding:clamp(36px,5vw,66px) 0 32px;gap:20px}
+.welcome-section h1{font-size:clamp(36px,5.4vw,62px);line-height:1.04;letter-spacing:-2.5px}
+.welcome-copy{font-size:15px;max-width:580px}
+.shop-count{border:1px solid #d8ebdd;background:linear-gradient(145deg,#f0faf2,#e1f2e5);border-radius:18px;padding:15px 20px}
+.visual-discovery{margin:8px 0 27px;padding:25px;border:1px solid #e4ece5;border-radius:24px;background:#ffffff;box-shadow:0 12px 36px #193e240a}
+.visual-discovery-heading{margin-bottom:17px}
+.visual-discovery-heading h2{font-size:clamp(20px,2.5vw,27px);letter-spacing:-.8px}
+.visual-category-grid{gap:15px}
+.visual-category-card{height:190px;border-radius:18px;box-shadow:0 10px 25px #173d251a}
+.visual-category-card img{filter:saturate(.92)}
+.visual-category-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#061b1000 25%,#061b10a8 100%)}
+.explore-panel{padding:clamp(17px,2.5vw,30px);border:1px solid #e2ebe4;border-radius:25px;box-shadow:0 16px 48px #193e2410}
+.explore-top h2{font-size:clamp(20px,2.3vw,26px);letter-spacing:-.8px}
+.explore-top p{font-size:13px}
+.locate-button{min-height:42px;border-radius:12px;background:linear-gradient(135deg,#19784b,#105d3a);box-shadow:0 4px 12px #126b431c;font-size:12px}
+.search-box{height:54px;border-radius:14px;background:#fbfdfb;border-color:#dce8de}
+.search-box:focus-within{border-color:#66ad7e;box-shadow:0 0 0 4px #16834c14}
+.search-box input{font-size:14px}
+.category-chip{padding:10px 16px;font-size:12px}
+.category-chip.active{background:#e3f4e8;border-color:#a8d9b7;color:#0f6a40;box-shadow:inset 0 0 0 1px #c8e8d0}
+.explorer-progress{border:1px solid #e4eee6;border-radius:16px;background:linear-gradient(110deg,#f7fbf7,#eef7f0);padding:13px 15px}
+.map-frame{border:1px solid #dce8df;border-radius:19px;overflow:hidden;box-shadow:0 8px 24px #183e2510}
+.town-map{height:520px}
+.map-caption{background:#ffffffeb;border:1px solid #e2ebe4;border-radius:10px;padding:7px 10px;bottom:12px;left:12px}
+.shop-list{border:1px solid #e3ece5;border-radius:18px;padding:16px;background:#fcfefc}
+.list-heading{padding-bottom:12px;border-bottom:1px solid #e8efe9}
+.shop-card{padding:13px 8px;border-radius:12px;border-bottom:1px solid #edf2ed;transition:background .18s ease,transform .18s ease}
+.shop-card:hover{background:#f2f8f3;transform:translateX(2px)}
+.shop-card.selected{background:#eaf6ed;box-shadow:inset 3px 0 #16804b}
+.shop-emoji{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#edf7ef;font-size:22px}
+.join-banner{padding:clamp(24px,3vw,36px);border-radius:23px;background:radial-gradient(circle at 90% 15%,#4b9b6b55,transparent 30%),linear-gradient(115deg,#103b29,#176d45 65%,#1b8051);box-shadow:0 15px 36px #103b2925}
+.join-banner h2{font-size:clamp(22px,3vw,30px)}
+.join-banner button,.share-town-button{min-height:46px;border-radius:12px;padding:13px 17px}
+.market-footer{border-radius:22px;background:linear-gradient(145deg,#fff,#f2f8f3);border-color:#e0ebe2}
+.market-footer .footer-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.market-footer .footer-links a,.market-footer .footer-links button{border:1px solid #dfebe1;border-radius:999px;background:#fff;color:#356348;padding:9px 14px;text-decoration:none;font-size:11px;font-weight:700}
+.mobile-bottom-nav{border-color:#d9e8dd;box-shadow:0 10px 34px #103b2928}
+.mobile-bottom-nav a{min-height:42px;font-size:10px}
+.mobile-bottom-nav a:focus-visible{border-radius:10px}
+.welcome-card{border:1px solid #e0eee3;box-shadow:0 28px 90px #061b1070}
+.lead-submit{background:linear-gradient(135deg,#187b4c,#0e5d39);box-shadow:0 7px 18px #126b4328}
+.site-toast{border:1px solid #cde5d3;box-shadow:0 12px 34px #143b2428}
+button:disabled{cursor:not-allowed;filter:saturate(.65)}
+@media(max-width:760px){
+ .market-shell{padding-bottom:100px}
+ .market-header{height:70px;margin:0 -5px;padding:0 8px}
+ .visual-discovery{padding:16px;border-radius:19px;margin-bottom:17px}
+ .visual-category-grid{gap:9px}
+ .visual-category-card{height:135px;border-radius:14px}
+ .visual-card-copy strong{font-size:11px}
+ .welcome-section{padding:30px 0 22px}
+ .welcome-section h1{font-size:clamp(31px,8vw,42px);letter-spacing:-1.5px}
+ .welcome-copy{font-size:13px}
+ .explore-panel{border-radius:19px}
+ .town-map{height:390px}
+ .shop-list{border-radius:15px}
+ .join-banner{border-radius:18px}
+}
+@media(max-width:420px){
+ .header-pill{display:none}
+ .visual-category-card{height:112px}
+ .visual-card-copy strong{font-size:9px}
+ .visual-card-copy small{font-size:8px}
+ .visual-discovery-heading h2{font-size:18px}
+ .shop-count{padding:9px 11px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -83,7 +83,7 @@ export default function MapExperience() {
     const categoryMatch = activeCategory === "All" || shop.category === activeCategory;
     const searchMatch = `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(search.toLowerCase());
     return categoryMatch && searchMatch;
-  }), [activeCategory, search]);
+  }), [shops, activeCategory, search]);
 
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;

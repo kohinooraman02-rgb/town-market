@@ -6,7 +6,7 @@ export async function GET(request:NextRequest){
  try{
   const vendor=await currentVendor(request);if(!vendor)return NextResponse.json({error:"Login karein."},{status:401});
   const {data,error}=await vendorDb().from("townmarket_order_items")
-   .select("id,product_name,quantity,unit_price,order:townmarket_orders!inner(id,order_code,customer_name,customer_phone,delivery_address,order_type,total_amount,status,created_at)")
+   .select("id,product_name,variant_label,quantity,unit_price,order:townmarket_orders!inner(id,order_code,customer_name,customer_phone,delivery_address,order_type,total_amount,status,created_at)")
    .eq("shop_id",vendor.shop.id).order("created_at",{ascending:false});
   if(error)throw error;
   return NextResponse.json({items:data||[]},{headers:{"Cache-Control":"no-store"}});

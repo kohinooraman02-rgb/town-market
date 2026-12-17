@@ -102,7 +102,10 @@ export default function SmartProductFields(props: Props) {
 
   function addVariant() {
     if (!draft.color && !draft.size) { alert("Colour ya Size mein se kam se kam ek select karein."); return; }
-    const color = draft.color === "Custom" ? draft.colorCustom.trim() : draft.color;\n    const size = draft.size === "Custom" ? draft.sizeCustom.trim() : draft.size;\n    if (!color && !size) { alert("Custom Colour ya Size likhein."); return; }\n    const key = (color + "|" + size).toLowerCase();
+    const color = draft.color === "Custom" ? draft.colorCustom.trim() : draft.color;
+    const size = draft.size === "Custom" ? draft.sizeCustom.trim() : draft.size;
+    if (!color && !size) { alert("Custom Colour ya Size likhein."); return; }
+    const key = (color + "|" + size).toLowerCase();
     if (props.variants.some(v => (v.color + "|" + v.size).toLowerCase() === key)) { alert("Ye Colour + Size pehle se add hai."); return; }
     const price = Number(draft.price || props.basePrice);
     const stock = Number(draft.stock_quantity);
@@ -123,11 +126,11 @@ export default function SmartProductFields(props: Props) {
       const key = field.label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
       const current = props.attributes[key] || "";
       return <div key={key} className="text-sm"><label>{field.label}
-        <select value={custom[key] !== undefined ? "__custom" : field.options.includes(current) ? current : current ? "__custom" : ""} onChange={e => setAttribute(key, e.target.value === "__custom" ? (custom[key] ?? "") : e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3">
+        <select value={custom[key] !== undefined ? "__custom" : field.options.includes(current) ? current : current ? "__custom" : ""} onChange={e => { if (e.target.value === "__custom") { setCustom({ ...custom, [key]: "" }); setAttribute(key, ""); } else { const next = { ...custom }; delete next[key]; setCustom(next); setAttribute(key, e.target.value); } }} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3">
           <option value="">Select {field.label}</option>{field.options.map(o => <option key={o}>{o}</option>)}<option value="__custom">+ Add Custom Option</option>
         </select>
       </label>
-      {custom[key] !== undefined ? <input value={custom[key] ?? current} onChange={e => { setCustom({ ...custom, [key]: e.target.value }); setAttribute(key, e.target.value); }} placeholder={"Custom " + field.label} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2"/> : null}
+      {(custom[key] !== undefined || (current !== "" && !field.options.includes(current))) ? <input value={custom[key] ?? current} onChange={e => { setCustom({ ...custom, [key]: e.target.value }); setAttribute(key, e.target.value); }} placeholder={"Custom " + field.label} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2"/> : null}
       </div>;
     })}</div>}
     <div className="border-t border-white/10 pt-4">

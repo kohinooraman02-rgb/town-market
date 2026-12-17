@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 const ADMIN_EMAIL = "bencherspride@gmail.com";
-type Section = "applications" | "shops" | "products" | "activity";
+type Section = "applications" | "shops" | "products" | "orders" | "activity";
 type Row = Record<string, any>;
 
 let supabase: SupabaseClient | null = null;
@@ -21,6 +21,7 @@ const sections: { id: Section; title: string; hint: string; table: string }[] = 
   { id: "applications", title: "Vendor Applications", hint: "New shop registration requests", table: "vendor_applications" },
   { id: "shops", title: "Shop Approvals", hint: "Manage registered shops", table: "shops" },
   { id: "products", title: "Product Reviews", hint: "Review products before publishing", table: "products" },
+  { id: "orders", title: "Customer Orders", hint: "Monitor orders and update fulfilment status", table: "townmarket_orders" },
   { id: "activity", title: "Activity & Alerts", hint: "Recent admin activity", table: "admin_activity" },
 ];
 
@@ -249,7 +250,7 @@ export default function AdminPage() {
           <p className="mt-2 text-sm text-slate-300">Signed in as {ADMIN_EMAIL}</p>
         </header>
 
-        <nav className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <nav className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
           {sections.map((item) => (
             <button key={item.id} onClick={() => setSection(item.id)} className={`rounded-2xl border p-4 text-left transition ${section === item.id ? "border-emerald-300/60 bg-emerald-300/10" : "border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"}`}>
               <span className="block text-sm font-semibold">{item.title}</span>
@@ -287,12 +288,14 @@ export default function AdminPage() {
                       {section === "applications" && <><p>Phone: {show(row.phone)}</p><p>WhatsApp: {show(row.whatsapp_number)}</p><p>Email: {show(row.email)}</p><p>Category: {show(row.category)}</p><p className="sm:col-span-2">Address: {show(row.address)}</p><p className="sm:col-span-2">Message: {show(row.message)}</p></>}
                       {section === "shops" && <><p>Phone: {show(row.phone)}</p><p>Category: {show(row.category)}</p><p>Address: {show(row.address)}</p></>}
                       {section === "products" && <><p>Price: ₹{show(row.price)}</p><p>Category: {show(row.category)}</p><p>Stock: {show(row.stock_quantity)}</p><p>Description: {show(row.description)}</p></>}
+                      {section === "orders" && <><p>Order code: {show(row.order_code)}</p><p>Customer: {show(row.customer_name)}</p><p>Phone: {show(row.customer_phone)}</p><p>Type: {show(row.order_type)}</p><p>Total: ₹{show(row.total_amount)}</p><p className="sm:col-span-2">Address: {show(row.delivery_address)}</p><p className="sm:col-span-2">Tracking token is securely stored as a hash; customers use their private tracking link.</p></>}
                       {section === "activity" && <p className="sm:col-span-2">Details: {show(row.details)}</p>}
                       <p className="text-xs text-slate-500 sm:col-span-2">Created: {showDate(row.created_at)}</p>
                     </div>
                     {section === "applications" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("vendor_applications", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button>{status === "approved" && <button disabled={busy} onClick={() => void regenerateVendorCode(row.id)} className="rounded-lg border border-sky-300/40 bg-sky-300/10 px-3 py-2 text-xs font-semibold text-sky-200 disabled:opacity-50">{busy ? "Please wait…" : "Regenerate Activation Code"}</button>}<button disabled={busy || status === "rejected"} onClick={() => void changeStatus("vendor_applications", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
                     {section === "shops" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("shops", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "paused"} onClick={() => void changeStatus("shops", row.id, "paused")} className="rounded-lg border border-amber-300/40 px-3 py-2 text-xs text-amber-200 disabled:opacity-50">Pause</button><button disabled={busy || status === "suspended"} onClick={() => void changeStatus("shops", row.id, "suspended")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Suspend</button></div>}
                     {section === "products" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("products", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("products", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                    {section === "orders" && <div className="mt-4 flex flex-wrap gap-2">{(["accepted","preparing","ready","out_for_delivery","completed","cancelled"] as const).filter(next => next !== status).map(next => <button key={next} disabled={busy || status === "completed" || status === "cancelled"} onClick={() => void changeStatus("townmarket_orders", row.id, next)} className="rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-xs font-semibold capitalize text-emerald-200 disabled:opacity-40">{next.replaceAll("_"," ")}</button>)}</div>}
                   </article>
                 );
               })}

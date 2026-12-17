@@ -121,7 +121,7 @@ export async function PATCH(request: NextRequest) {
       }
       const liveStock = existingVariants.length
         ? liveVariants.reduce((sum: number, v: any) => sum + Number(v.stock_quantity || 0), 0)
-        : product.stock_quantity;
+        : submittedVariants.length ? Number(current.stock_quantity || 0) : product.stock_quantity;
       const update: Record<string, unknown> = {
         stock_quantity: liveStock,
         updated_at: new Date().toISOString(),

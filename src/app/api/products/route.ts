@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const id = request.nextUrl.searchParams.get("id");
     let query = db
       .from("products")
-      .select("id,name,description,category,price,sale_price,stock_quantity,image_urls,created_at,shop:shops!inner(id,shop_name,category,address,status)")
+      .select("id,name,description,category,price,sale_price,stock_quantity,image_urls,attributes,variants,created_at,shop:shops!inner(id,shop_name,category,address,status)")
       .eq("status", "approved")
       .eq("shop.status", "approved")
       .gt("stock_quantity", 0)

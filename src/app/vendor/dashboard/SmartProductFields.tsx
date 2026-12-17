@@ -76,7 +76,7 @@ const sizes = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5", "6", "7", "8
 
 export default function SmartProductFields(props: Props) {
   const [custom, setCustom] = useState<Record<string, string>>({});
-  const [draft, setDraft] = useState({ color: "", size: "", sku: "", price: props.basePrice, sale_price: "", stock_quantity: "0" });
+  const [draft, setDraft] = useState({ color: "", colorCustom: "", size: "", sizeCustom: "", sku: "", price: props.basePrice, sale_price: "", stock_quantity: "0" });
   const [uploading, setUploading] = useState(false);
   const fields = configs[props.category] || configs.Other;
 
@@ -102,14 +102,14 @@ export default function SmartProductFields(props: Props) {
 
   function addVariant() {
     if (!draft.color && !draft.size) { alert("Colour ya Size mein se kam se kam ek select karein."); return; }
-    const key = (draft.color + "|" + draft.size).toLowerCase();
+    const color = draft.color === "Custom" ? draft.colorCustom.trim() : draft.color;\n    const size = draft.size === "Custom" ? draft.sizeCustom.trim() : draft.size;\n    if (!color && !size) { alert("Custom Colour ya Size likhein."); return; }\n    const key = (color + "|" + size).toLowerCase();
     if (props.variants.some(v => (v.color + "|" + v.size).toLowerCase() === key)) { alert("Ye Colour + Size pehle se add hai."); return; }
     const price = Number(draft.price || props.basePrice);
     const stock = Number(draft.stock_quantity);
     const sale = draft.sale_price === "" ? null : Number(draft.sale_price);
     if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 || (sale !== null && (sale < 0 || sale > price))) { alert("Variant ki price aur stock check karein."); return; }
-    props.onVariantsChange([...props.variants, { id: crypto.randomUUID(), color: draft.color, size: draft.size, sku: draft.sku, price, sale_price: sale, stock_quantity: stock, image_urls: [] }]);
-    setDraft({ color: "", size: "", sku: "", price: props.basePrice, sale_price: "", stock_quantity: "0" });
+    props.onVariantsChange([...props.variants, { id: crypto.randomUUID(), color, size, sku: draft.sku, price, sale_price: sale, stock_quantity: stock, image_urls: [] }]);
+    setDraft({ color: "", colorCustom: "", size: "", sizeCustom: "", sku: "", price: props.basePrice, sale_price: "", stock_quantity: "0" });
   }
 
   return <section className="space-y-4 rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] p-4 sm:col-span-2">
@@ -123,11 +123,11 @@ export default function SmartProductFields(props: Props) {
       const key = field.label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
       const current = props.attributes[key] || "";
       return <div key={key} className="text-sm"><label>{field.label}
-        <select value={field.options.includes(current) ? current : current ? "__custom" : ""} onChange={e => setAttribute(key, e.target.value === "__custom" ? (custom[key] || "") : e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3">
+        <select value={custom[key] !== undefined ? "__custom" : field.options.includes(current) ? current : current ? "__custom" : ""} onChange={e => setAttribute(key, e.target.value === "__custom" ? (custom[key] ?? "") : e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3">
           <option value="">Select {field.label}</option>{field.options.map(o => <option key={o}>{o}</option>)}<option value="__custom">+ Add Custom Option</option>
         </select>
       </label>
-      {(!field.options.includes(current) && current !== "") || custom[key] ? <input value={custom[key] ?? current} onChange={e => { setCustom({ ...custom, [key]: e.target.value }); setAttribute(key, e.target.value); }} placeholder={"Custom " + field.label} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2"/> : null}
+      {custom[key] !== undefined ? <input value={custom[key] ?? current} onChange={e => { setCustom({ ...custom, [key]: e.target.value }); setAttribute(key, e.target.value); }} placeholder={"Custom " + field.label} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2"/> : null}
       </div>;
     })}</div>}
     <div className="border-t border-white/10 pt-4">

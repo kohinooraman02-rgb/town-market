@@ -23,14 +23,15 @@ export async function POST(request: NextRequest) {
     if (!/^[6-9]\d{9}$/.test(phone)) return NextResponse.json({ error: "10 digit valid mobile number daalein." }, { status: 400 });
     if (orderType === "delivery" && address.length < 8) return NextResponse.json({ error: "Delivery address kam se kam 8 characters ka hona chahiye." }, { status: 400 });
     if (!items.length || items.length > 20) return NextResponse.json({ error: "Cart mein 1 se 20 products hone chahiye." }, { status: 400 });
-    const normalized = items.map((item: { product_id?: unknown; quantity?: unknown }) => ({
+    const normalized = items.map((item: { product_id?: unknown; quantity?: unknown; variant_id?: unknown }) => ({
       product_id: typeof item.product_id === "string" ? item.product_id : "",
+      variant_id: typeof item.variant_id === "string" && item.variant_id ? item.variant_id : null,
       quantity: Number(item.quantity),
     }));
     if (normalized.some((item: { product_id: string; quantity: number }) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
       return NextResponse.json({ error: "Cart mein kisi product ki quantity ya ID galat hai." }, { status: 400 });
     }
-    if (new Set(normalized.map((item: { product_id: string }) => item.product_id)).size !== normalized.length) {
+    if (new Set(normalized.map((item: { product_id: string; variant_id: string | null }) => item.product_id + ":" + (item.variant_id || "base"))).size !== normalized.length) {
       return NextResponse.json({ error: "Same product ko cart mein ek hi line mein rakhein." }, { status: 400 });
     }
 

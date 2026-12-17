@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { currentVendor, vendorDb } from "@/lib/vendor-auth";
 
 export const runtime = "nodejs";
@@ -22,7 +23,7 @@ function validateProduct(body: any) {
   if (JSON.stringify(attributes).length > 12000) throw new Error("Product attributes bahut zyada hain.");
   if (variants.length > 100) throw new Error("Ek product mein maximum 100 colour/size combinations add karein.");
   const cleanVariants = variants.map((v: any) => {
-    const id = typeof v.id === "string" && v.id ? v.id : crypto.randomUUID();
+    const id = typeof v.id === "string" && v.id ? v.id : randomUUID();
     const color = typeof v.color === "string" ? v.color.trim().slice(0, 40) : "";
     const size = typeof v.size === "string" ? v.size.trim().slice(0, 30) : "";
     const variantPrice = Number(v.price ?? price);

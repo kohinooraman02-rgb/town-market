@@ -88,8 +88,8 @@ export default function VendorRegisterPage() {
                   <input name="whatsapp_number" required inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 outline-none focus:border-emerald-400" placeholder="10 digit number" />
                 </label>
               </div>
-              <label className="block text-sm text-slate-200">Email (optional)
-                <input name="email" type="email" maxLength={254} autoComplete="email" className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 outline-none focus:border-emerald-400" placeholder="name@example.com" />
+              <label className="block text-sm text-slate-200">Email (required for vendor login)
+                <input name="email" type="email" required maxLength={254} autoComplete="email" className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 outline-none focus:border-emerald-400" placeholder="name@example.com" />
               </label>
               <label className="block text-sm text-slate-200">Business category *
                 <select name="category" required defaultValue="" className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 outline-none focus:border-emerald-400">

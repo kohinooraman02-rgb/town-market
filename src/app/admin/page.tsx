@@ -53,12 +53,25 @@ export default function AdminPage() {
     if (!table) return;
     setLoadingRows(true);
     setMessage("");
-    const { data, error } = await client.from(table).select("*").order("created_at", { ascending: false }).limit(100);
-    if (error) {
+    const { data: sessionData } = await client.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) {
       setRows([]);
-      setMessage("Database se data nahi aa paya: " + error.message);
-    } else {
-      setRows((data ?? []) as Row[]);
+      setMessage("Admin session expire ho gaya. Dobara login karein.");
+      setLoadingRows(false);
+      return;
+    }
+    try {
+      const response = await fetch(`/api/admin/data?table=${encodeURIComponent(table)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Database se data nahi aa paya.");
+      setRows((result.data ?? []) as Row[]);
+    } catch (error) {
+      setRows([]);
+      setMessage("Database se data nahi aa paya: " + (error instanceof Error ? error.message : "Network error"));
     }
     setLoadingRows(false);
   }, []);
@@ -143,12 +156,20 @@ export default function AdminPage() {
       }
       return;
     }
-    const { error } = await client.from(table).update({ status, updated_at: new Date().toISOString() }).eq("id", String(rowId));
-    setBusy(false);
-    if (error) setMessage("Status update nahi hua: " + error.message);
-    else {
+    try {
+      const response = await fetch("/api/admin/data", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${(await client.auth.getSession()).data.session?.access_token || ""}` },
+        body: JSON.stringify({ table, id: String(rowId), status }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Status update nahi hua.");
       setMessage("Status update ho gaya.");
       await loadRows(section);
+    } catch (error) {
+      setMessage("Status update nahi hua: " + (error instanceof Error ? error.message : "Network error"));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -270,7 +291,7 @@ export default function AdminPage() {
                       <p className="text-xs text-slate-500 sm:col-span-2">Created: {showDate(row.created_at)}</p>
                     </div>
                     {section === "applications" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("vendor_applications", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button>{status === "approved" && <button disabled={busy} onClick={() => void regenerateVendorCode(row.id)} className="rounded-lg border border-sky-300/40 bg-sky-300/10 px-3 py-2 text-xs font-semibold text-sky-200 disabled:opacity-50">{busy ? "Please wait…" : "Regenerate Activation Code"}</button>}<button disabled={busy || status === "rejected"} onClick={() => void changeStatus("vendor_applications", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
-                    {section === "shops" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("shops", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "paused"} onClick={() => void changeStatus("shops", row.id, "paused")} className="rounded-lg border border-amber-300/40 px-3 py-2 text-xs text-amber-200 disabled:opacity-50">Pause</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("shops", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                    {section === "shops" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("shops", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "paused"} onClick={() => void changeStatus("shops", row.id, "paused")} className="rounded-lg border border-amber-300/40 px-3 py-2 text-xs text-amber-200 disabled:opacity-50">Pause</button><button disabled={busy || status === "suspended"} onClick={() => void changeStatus("shops", row.id, "suspended")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Suspend</button></div>}
                     {section === "products" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("products", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("products", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
                   </article>
                 );

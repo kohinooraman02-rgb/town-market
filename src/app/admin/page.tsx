@@ -274,7 +274,7 @@ export default function AdminPage() {
             <div className="mt-5 space-y-3">
               {rows.map((row, index) => {
                 const status = show(row.status).toLowerCase();
-                const heading = row.shop_name ?? row.name ?? row.title ?? row.event_type ?? "Record";
+                const heading = row.order_code ?? row.shop_name ?? row.name ?? row.title ?? row.event_type ?? "Record";
                 return (
                   <article key={String(row.id ?? index)} className="rounded-2xl border border-white/10 bg-slate-900/80 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">

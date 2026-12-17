@@ -4,11 +4,12 @@ import { createClient } from "@supabase/supabase-js";
 export const runtime = "nodejs";
 
 const ADMIN_EMAIL = "bencherspride@gmail.com";
-const TABLES = new Set(["vendor_applications", "shops", "products", "admin_activity"]);
+const TABLES = new Set(["vendor_applications", "shops", "products", "admin_activity", "townmarket_orders"]);
 const ALLOWED_STATUS: Record<string, Set<string>> = {
   vendor_applications: new Set(["contacted", "rejected"]),
   shops: new Set(["approved", "paused", "suspended"]),
   products: new Set(["approved", "rejected"]),
+  townmarket_orders: new Set(["pending", "accepted", "preparing", "ready", "out_for_delivery", "completed", "cancelled"]),
 };
 
 async function adminDb(request: NextRequest) {

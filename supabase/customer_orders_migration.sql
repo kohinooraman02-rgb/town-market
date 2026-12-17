@@ -70,6 +70,7 @@ begin
       for update;
     if not found or v_product.status <> 'approved' or v_product.stock_quantity < v_qty then raise exception 'A product is unavailable or has insufficient stock'; end if;
     if not exists (select 1 from public.shops s where s.id=v_product.shop_id and s.status='approved') then raise exception 'A shop is currently unavailable'; end if;
+    if v_shop_id is null then v_shop_id := v_product.shop_id; elsif v_shop_id <> v_product.shop_id then raise exception 'Please checkout products from one shop at a time'; end if;
     v_unit := coalesce(v_product.sale_price, v_product.price);
     v_total := v_total + v_unit * v_qty;
   end loop;

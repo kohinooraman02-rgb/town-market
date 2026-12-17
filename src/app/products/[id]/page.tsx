@@ -29,7 +29,7 @@ export default function ProductDetailPage() {
     let active = true;
     fetch(`/api/products?id=${encodeURIComponent(params.id)}`, { cache: "no-store" })
       .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Product nahi mila."); return data.product as Product; })
-      .then((data) => { if (active) { setProduct(data); if (data.variants?.length) setSelectedVariantId(data.variants[0].id); } })
+      .then((data) => { if (active) { setProduct(data); if (data.variants?.length) setSelectedVariantId((data.variants.find(v => v.stock_quantity > 0) || data.variants[0]).id); } })
       .catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "Product load nahi hua."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };

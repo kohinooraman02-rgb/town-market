@@ -118,7 +118,7 @@ export default function SmartProductFields(props: Props) {
   return <section className="space-y-4 rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] p-4 sm:col-span-2">
     <div><h3 className="text-lg font-bold text-emerald-100">Smart Category Details</h3><p className="mt-1 text-xs text-slate-400">Category select karte hi us product ke relevant options aa jayenge. Suggested option chunein ya custom value likhein.</p></div>
     <label className="block text-sm">Product Category
-      <select value={props.category} onChange={e => { props.onCategoryChange(e.target.value); props.onAttributesChange({}); }} required className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3">
+      <select value={props.category} onChange={e => { props.onCategoryChange(e.target.value); props.onAttributesChange({}); setCustom({}); }} required className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3">
         <option value="">Category select karein</option>{categoryOptions.map(c => <option key={c}>{c}</option>)}
       </select>
     </label>

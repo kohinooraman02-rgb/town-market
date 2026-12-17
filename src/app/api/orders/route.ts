@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
     if (token.length !== 64 || !/^TM-[A-F0-9]{10}$/.test(code)) return NextResponse.json({ error: "Valid order tracking details required." }, { status: 401 });
     const db = dbClient();
     const { data: order, error } = await db.from("townmarket_orders")
-      .select("id,order_code,customer_name,customer_phone,delivery_address,order_type,total_amount,status,created_at,townmarket_order_items(product_name,quantity,unit_price,shops:shop_id(shop_name))")
+      .select("id,order_code,customer_name,customer_phone,delivery_address,order_type,total_amount,status,created_at,townmarket_order_items(product_name,quantity,unit_price,shop:shops(shop_name))")
       .eq("order_code", code).eq("tracking_token_hash", hash(token)).maybeSingle();
     if (error) throw error;
     if (!order) return NextResponse.json({ error: "Order nahi mila." }, { status: 404 });

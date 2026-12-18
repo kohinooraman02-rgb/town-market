@@ -63,6 +63,7 @@ export default function ProductsPage() {
             <input aria-label="Search products and shops" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Product ya dukaan search karein…" className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"/>
           </div>
         </div>
+        </div>
       </header>
       <div className="mx-auto max-w-7xl px-4 sm:px-6"><PromoBanner eyebrow="LOCAL DEALS & PROMOTIONS" title="Apne products ko Town Basket par highlight karein" description="Local sellers apne products aur special offers ko Kherli ke customers ke saamne la sakte hain." /></div>
       <section className="mx-auto max-w-7xl px-4 py-7 sm:px-6"><div className="mb-4 flex justify-end"><Link href="/wishlist" className="inline-flex items-center gap-2 rounded-xl border border-rose-100 bg-white px-4 py-2.5 text-sm font-bold text-rose-600"><Heart size={16}/> Saved products ({wishlist.length})</Link></div>

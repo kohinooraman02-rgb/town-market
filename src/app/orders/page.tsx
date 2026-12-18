@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Package, RefreshCw } from "lucide-react";
+import { createClient } from "@supabase/supabase-js";
 
 type SavedOrder = {
   code: string;
-  token: string;
+  token?: string;
   status?: string;
   total?: number;
   created_at?: string;
@@ -26,6 +27,26 @@ export default function MyOrdersPage() {
     setRefreshing(true);
     setNotice("");
     try {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      let accountOrders: SavedOrder[] = [];
+      if (supabaseUrl && supabaseKey) {
+        const client = createClient(supabaseUrl, supabaseKey);
+        const { data: sessionData } = await client.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+        if (accessToken) {
+          const response = await fetch("/api/orders?mine=1", {
+            headers: { Authorization: "Bearer " + accessToken },
+            cache: "no-store",
+          });
+          if (response.ok) {
+            const data = await response.json();
+            accountOrders = (data.orders || []).map((order: { order_code: string; status: string; total_amount: number; created_at: string }) => ({
+              code: order.order_code, status: order.status, total: Number(order.total_amount), created_at: order.created_at,
+            }));
+          }
+        }
+      }
       const saved: SavedOrder[] = [];
       for (let index = 0; index < localStorage.length; index += 1) {
         const key = localStorage.key(index);
@@ -36,7 +57,7 @@ export default function MyOrdersPage() {
           saved.push({ code, token });
         }
       }
-      const results = await Promise.all(saved.map(async (item) => {
+      const localResults = await Promise.all(saved.map(async (item) => {
         try {
           const response = await fetch("/api/orders?code=" + encodeURIComponent(item.code), {
             headers: { Authorization: "Bearer " + item.token },
@@ -54,9 +75,11 @@ export default function MyOrdersPage() {
           return item;
         }
       }));
-      results.sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
-      setOrders(results);
-      if (results.length === 0) setNotice("Is device/browser se abhi koi order place nahi hua hai.");
+      const merged = [...accountOrders, ...localResults];
+      const unique = Array.from(new Map(merged.map((order) => [order.code, order])).values());
+      unique.sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+      setOrders(unique);
+      if (unique.length === 0) setNotice("Abhi is account par koi order nahi mila. Guest orders sirf usi device par milenge jahan order place kiya tha.");
     } catch {
       setNotice("Orders load nahi ho paaye. Dobara try karein.");
     } finally {
@@ -77,7 +100,7 @@ export default function MyOrdersPage() {
           <div>
             <p className="text-xs font-black tracking-[.2em] text-emerald-700">TOWN BASKET</p>
             <h1 className="mt-1 text-3xl font-black">My Orders</h1>
-            <p className="mt-1 text-sm text-slate-500">Is device par save kiye gaye orders.</p>
+            <p className="mt-1 text-sm text-slate-500">Account se linked orders aur is device ke saved guest orders.</p>
           </div>
           <button onClick={() => void loadOrders()} disabled={refreshing} aria-label="Refresh orders"
             className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-emerald-800 disabled:opacity-60">
@@ -117,7 +140,7 @@ export default function MyOrdersPage() {
           </div>
         )}
         <p className="mt-5 text-center text-xs leading-5 text-slate-500">
-          Note: Filhaal order history isi browser/device par save tracking access se dikhti hai. Browser data clear ya device change hone par purane orders yahan nahi dikhenge.
+          Note: Login ke baad naye orders account se link honge. Purane guest orders sirf usi browser/device par dikh sakte hain jahan unka tracking token save hai.
         </p>
       </div>
     </main>

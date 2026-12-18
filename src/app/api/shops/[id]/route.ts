@@ -13,9 +13,10 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     const db = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: shop, error: shopError } = await db
       .from("shops")
-      .select("id,shop_name,name,category,description,address,phone,whatsapp_number,email,logo_url,cover_url,latitude,longitude,status")
+      .select("id,shop_name,name,category,description,address,phone,whatsapp_number,email,logo_url,cover_url,latitude,longitude,status,is_active")
       .eq("id", id)
       .eq("status", "approved")
+      .eq("is_active", true)
       .maybeSingle();
 
     if (shopError) {

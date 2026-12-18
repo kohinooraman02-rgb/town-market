@@ -42,7 +42,7 @@ begin
   if p_order_type = 'delivery' and length(trim(coalesce(p_delivery_address,''))) < 8 then
     raise exception 'Delivery address required';
   end if;
-  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 20 then
+  if p_items is null or jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 20 then
     raise exception 'Cart must contain 1 to 20 different products';
   end if;
   if length(coalesce(p_tracking_token_hash,'')) <> 64 then

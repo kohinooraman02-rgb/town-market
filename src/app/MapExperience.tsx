@@ -10,7 +10,7 @@ type Shop = {
   category: string;
   description: string;
   address: string;
-  position: [number, number];
+  position: [number, number] | null;
   emoji: string;
 };
 
@@ -162,7 +162,7 @@ export default function MapExperience() {
     if (!map || !mapReady) return;
 
     markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = filteredShops.map((shop) => {
+    markersRef.current = filteredShops.filter((shop): shop is Shop & { position: [number, number] } => Boolean(shop.position)).map((shop) => {
       const element = document.createElement("button");
       element.type = "button";
       element.className = "town-map-marker";
@@ -242,7 +242,7 @@ export default function MapExperience() {
 
   const focusShop = (shop: Shop) => {
     setSelectedShop(shop);
-    mapRef.current?.flyTo({ center: shop.position, zoom: 17, pitch: is3D ? 58 : 0, duration: 900 });
+    if (shop.position) mapRef.current?.flyTo({ center: shop.position, zoom: 17, pitch: is3D ? 58 : 0, duration: 900 });
   };
 
   return (

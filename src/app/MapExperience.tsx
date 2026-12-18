@@ -1,5 +1,7 @@
 "use client";
 
+import PromoBanner from "./PromoBanner";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type RasterLayerSpecification } from "maplibre-gl";
 import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus, Camera, ShoppingBag, ShoppingCart, LogIn } from "lucide-react";
@@ -303,6 +305,8 @@ export default function MapExperience() {
           </button>
         </div>
       </section>
+
+      <PromoBanner eyebrow="LOCAL BUSINESS SPOTLIGHT" title="Kherli ke local brands ko ab milegi online pehchaan" description="TownMarket par apni dukaan register karein aur local customers ko apne products aur offers dikhayein." />
 
       <section className="explore-panel" id="explore">
         <div className="explore-top">

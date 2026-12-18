@@ -88,8 +88,12 @@ export async function POST(request: NextRequest) {
     }
     const order = Array.isArray(data) ? data[0] : data;
     if (!order?.order_id || !order?.order_code) throw new Error("Order confirmation missing.");
+    let accountLinked = false;
+    let linkFailed = false;
     if (user) {
       const { error: linkError } = await db.from("townmarket_orders").update({ customer_id: user.id }).eq("id", order.order_id);
+      accountLinked = !linkError;
+      linkFailed = Boolean(linkError);
       if (linkError) {
         // The order is already committed by the RPC. Never hide its tracking token
         // behind an error response; that would leave the customer unable to track it.
@@ -98,8 +102,8 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json({
       ok: true,
-      accountLinked: user ? !linkError : false,
-      ...(user && linkError ? { warning: "Order place ho gaya hai, lekin account history se link nahi hua. Tracking number save kar liya gaya hai." } : {}),
+      accountLinked,
+      ...(user && linkFailed ? { warning: "Order place ho gaya hai, lekin account history se link nahi hua. Tracking number save kar liya gaya hai." } : {}),
       order: { id: order.order_id, code: order.order_code, total: Number(order.total_amount) },
       trackingToken,
     }, { status: 201, headers: { "Cache-Control": "no-store" } });

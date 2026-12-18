@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import NavigationLoader from "./NavigationLoader";
 
 export const metadata: Metadata = {
   title: "Town Market | Your Local Marketplace",
@@ -13,7 +14,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <NavigationLoader />
+        {children}
+      </body>
     </html>
   );
 }

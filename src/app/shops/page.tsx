@@ -34,7 +34,7 @@ export default function ShopsPage() {
   async function shareShop(shop: Shop) {
     const url = `${window.location.origin}/shops/${shop.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: shop.name, text: `${shop.name} — TownMarket local shop`, url });
+      if (navigator.share) await navigator.share({ title: shop.name, text: `${shop.name} — Town Basket local shop`, url });
       else { await navigator.clipboard.writeText(url); alert("Shop link copy ho gaya!"); }
     } catch { /* share sheet dismissed */ }
   }
@@ -42,7 +42,7 @@ export default function ShopsPage() {
   return <main className="min-h-screen bg-[#f5f8f4] text-slate-900">
     <header className="bg-gradient-to-br from-[#0d3c29] via-[#145b3b] to-[#19764b] text-white">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-emerald-100"><ArrowLeft size={17}/> TownMarket home</Link>
+        <Link href="/" className="inline-flex items-center gap-2 text-sm text-emerald-100"><ArrowLeft size={17}/> Town Basket home</Link>
         <div className="mt-7 flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-xs font-bold uppercase tracking-[.22em] text-emerald-200">Shop local • Support local</p><h1 className="mt-2 text-3xl font-black sm:text-5xl">Kherli ki saari dukaan</h1><p className="mt-3 max-w-xl text-sm text-emerald-50/85">Apne aas-paas ki local shops dekhein, unke products explore karein aur seedha shop ka link share karein.</p></div>
           <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4"><Store size={25}/><p className="mt-2 text-2xl font-black">{shops.length}</p><p className="text-xs text-emerald-100">Approved shops</p></div>
@@ -50,7 +50,7 @@ export default function ShopsPage() {
         <label className="mt-6 flex h-12 items-center gap-3 rounded-2xl bg-white px-4 text-slate-600 shadow-xl"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Shop, category ya address search karein…" className="w-full bg-transparent text-sm outline-none"/></label>
       </div>
     </header>
-    <div className="mx-auto max-w-7xl px-4 sm:px-6"><PromoBanner eyebrow="ADVERTISE YOUR BUSINESS" title="Kherli ki dukaano ko ek hi jagah par laayein" description="Apni shop ko TownMarket par list karein aur naye local customers tak pahunchein." /></div>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6"><PromoBanner eyebrow="ADVERTISE YOUR BUSINESS" title="Kherli ki dukaano ko ek hi jagah par laayein" description="Apni shop ko Town Basket par list karein aur naye local customers tak pahunchein." /></div>
     <section className="mx-auto max-w-7xl px-4 py-7 sm:px-6">
       <div className="mb-5 flex gap-2 overflow-x-auto pb-2">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?"shrink-0 rounded-full bg-[#147447] px-4 py-2.5 text-sm font-bold text-white":"shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600"}>{c}</button>)}</div>
       {loading ? <div className="rounded-3xl bg-white p-12 text-center text-slate-500">Local shops load ho rahi hain…</div> :

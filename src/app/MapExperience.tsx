@@ -248,14 +248,14 @@ export default function MapExperience() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Lead save nahi ho payi.");
       setLeadName(""); setLeadPhone("");
-      setSiteNotice("Shukriya! Aapki request save ho gayi. TownMarket mein welcome!");
+      setSiteNotice("Shukriya! Aapki request save ho gayi. Town Basket mein welcome!");
       closeWelcome();
     } catch (error) { setLeadStatus(error instanceof Error ? error.message : "Abhi request save nahi ho payi. Thodi der baad try karein."); }
     finally { setSavingLead(false); }
   };
 
   const shareTown = async () => {
-    const shareData = { title: "TownMarket Kherli", text: "Apne shehar ki dukaan aur local market explore karein — TownMarket!", url: window.location.href };
+    const shareData = { title: "Town Basket Kherli", text: "Apne shehar ki dukaan aur local market explore karein — Town Basket!", url: window.location.href };
     try {
       if (navigator.share) await navigator.share(shareData);
       else if (navigator.clipboard) { await navigator.clipboard.writeText(shareData.url); setSiteNotice("Website link copy ho gaya. Ab WhatsApp par share karein!"); }
@@ -273,14 +273,14 @@ export default function MapExperience() {
   return (
     <main className="market-shell">
       {siteNotice && <div className="site-toast" role="status"><span>{siteNotice}</span><button onClick={() => setSiteNotice("")} aria-label="Close message"><X size={16} /></button></div>}
-      {showWelcome && <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div className="welcome-card"><div className="welcome-icon"><ShieldCheck size={25} /></div><p className="eyebrow">WELCOME TO YOUR LOCAL MARKET</p><h2 id="welcome-title">TownMarket mein aapka swagat hai!</h2><p className="welcome-description">Aap bina kisi permission ke market explore kar sakte hain. Agar aap offers aur naye shop updates WhatsApp par paana chahte hain, to neeche apni marzi se consent dein.</p><form onSubmit={submitLead} className="lead-form"><label>Aapka naam<input value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Naam" maxLength={80} /></label><label>WhatsApp mobile number<input value={leadPhone} onChange={e => setLeadPhone(e.target.value)} placeholder="10 digit mobile number" inputMode="numeric" pattern="[6-9][0-9]{9}" required /></label><label className="consent-check"><input type="checkbox" checked={marketingConsent} onChange={e => setMarketingConsent(e.target.checked)} /><span>Main TownMarket ke offers, local shop updates aur marketing messages WhatsApp par paane ke liye sahmati deta/deti hoon. Main kabhi bhi mana kar sakta/sakti hoon.</span></label><button className="lead-submit" type="submit" disabled={savingLead}>{savingLead ? "Saving..." : "Consent dein aur updates paayein"} <ArrowRight size={17} /></button></form>{leadStatus && <p className="lead-status" role="status">{leadStatus}</p>}<button className="continue-button" onClick={closeWelcome}>Abhi nahi, website explore karein</button><small className="privacy-note">Aapki location bina button dabaye access nahi ki jayegi. Marketing consent optional hai.</small></div></div>}
+      {showWelcome && <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div className="welcome-card"><div className="welcome-icon"><ShieldCheck size={25} /></div><p className="eyebrow">WELCOME TO YOUR LOCAL MARKET</p><h2 id="welcome-title">Town Basket mein aapka swagat hai!</h2><p className="welcome-description">Aap bina kisi permission ke market explore kar sakte hain. Agar aap offers aur naye shop updates WhatsApp par paana chahte hain, to neeche apni marzi se consent dein.</p><form onSubmit={submitLead} className="lead-form"><label>Aapka naam<input value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Naam" maxLength={80} /></label><label>WhatsApp mobile number<input value={leadPhone} onChange={e => setLeadPhone(e.target.value)} placeholder="10 digit mobile number" inputMode="numeric" pattern="[6-9][0-9]{9}" required /></label><label className="consent-check"><input type="checkbox" checked={marketingConsent} onChange={e => setMarketingConsent(e.target.checked)} /><span>Main Town Basket ke offers, local shop updates aur marketing messages WhatsApp par paane ke liye sahmati deta/deti hoon. Main kabhi bhi mana kar sakta/sakti hoon.</span></label><button className="lead-submit" type="submit" disabled={savingLead}>{savingLead ? "Saving..." : "Consent dein aur updates paayein"} <ArrowRight size={17} /></button></form>{leadStatus && <p className="lead-status" role="status">{leadStatus}</p>}<button className="continue-button" onClick={closeWelcome}>Abhi nahi, website explore karein</button><small className="privacy-note">Aapki location bina button dabaye access nahi ki jayegi. Marketing consent optional hai.</small></div></div>}
       <header className="market-header" id="top">
-        <a className="brand" href="#"><span className="brand-mark"><Store size={22} /></span><span>Town<span className="brand-accent">Market</span><small>Your town, all in one place</small></span></a>
+        <a className="brand" href="#"><img className="brand-logo" src="/town-basket-logo.svg" alt="Town Basket" /></a>
         <div className="header-right"><span className="header-pill"><span className="live-dot" /> Kherli, Rajasthan</span><a className="header-join" href="/products" aria-label="Shop Products" title="Shop Products"><ShoppingBag size={18} /><span>Products</span></a><a className="header-join" href="/cart" aria-label="Cart" title="Cart"><ShoppingCart size={18} /><span>Cart</span></a><a className="header-join" href="/vendor/login" aria-label="Vendor Login" title="Vendor Login"><LogIn size={18} /><span>Login</span></a><a className="header-join" href="/vendor/register" aria-label="Add your shop" title="Add your shop"><UserPlus size={18} /><span>Register</span></a></div>
       </header>
       <nav className="mobile-bottom-nav" aria-label="Quick navigation"><a href="#top"><Home size={18} /><span>Home</span></a><a href="#map"><MapIcon size={18} /><span>Map</span></a><a href="/shops"><List size={18} /><span>Shops</span></a><a href="/products"><Store size={18} /><span>Products</span></a><a href="/cart"><Box size={18} /><span>Cart</span></a><a href="/vendor/register"><UserPlus size={18} /><span>Register</span></a></nav>
 
-      <section className="welcome-section">
+      <section className="brand-cover" aria-label="Town Basket local shopping"><img src="/town-basket-cover.svg" alt="Town Basket — Your Town. More Choices. Better Deals." /></section>\n      <section className="welcome-section">
         <div>
           <p className="eyebrow">LOCAL SHOPPING, MADE SIMPLE</p>
           <h1>Apne shehar ki dukaan,<br /><span>ab aapke paas.</span></h1>
@@ -306,7 +306,7 @@ export default function MapExperience() {
         </div>
       </section>
 
-      <PromoBanner eyebrow="LOCAL BUSINESS SPOTLIGHT" title="Kherli ke local brands ko ab milegi online pehchaan" description="TownMarket par apni dukaan register karein aur local customers ko apne products aur offers dikhayein." />
+      <PromoBanner eyebrow="LOCAL BUSINESS SPOTLIGHT" title="Kherli ke local brands ko ab milegi online pehchaan" description="Town Basket par apni dukaan register karein aur local customers ko apne products aur offers dikhayein." />
 
       <section className="explore-panel" id="explore">
         <div className="explore-top">
@@ -334,13 +334,13 @@ export default function MapExperience() {
           <aside className="shop-list" id="shops">
             <div className="list-heading"><h3>Shops near you</h3><span>{filteredShops.length} found</span></div>
             {shopsLoading ? <p className="empty-state" role="status">Approved shops load ho rahi hain…</p> : filteredShops.length ? filteredShops.map((shop) => <button key={shop.id} className={selectedShop?.id === shop.id ? "shop-card selected" : "shop-card"} onClick={() => focusShop(shop)}><span className="shop-emoji">{shop.logo_url ? <img src={shop.logo_url} alt="" loading="lazy" /> : shop.emoji}</span><span className="shop-info"><strong>{shop.name}</strong><small>{shop.category} · {shop.address}</small></span><span className="shop-arrow">›</span></button>) : <p className="empty-state">Is search mein koi dukaan nahi mili.</p>}
-            <p className="demo-note">{shopsLoading ? "Approved aur active local shops load ho rahi hain..." : "Yahan TownMarket par approved aur active shops dikhengi."}</p>
+            <p className="demo-note">{shopsLoading ? "Approved aur active local shops load ho rahi hain..." : "Yahan Town Basket par approved aur active shops dikhengi."}</p>
           </aside>
         </div>
         {selectedShop && <div className="selected-shop"><div><strong>{selectedShop.emoji} {selectedShop.name}</strong><p>{selectedShop.description}</p><small>{selectedShop.address}</small><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedShop.address)}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">Directions ↗</a><a href={`/shops/${selectedShop.id}`} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white">Open shop <ArrowRight size={14}/></a></div><button onClick={() => setSelectedShop(null)} aria-label="Close shop details"><X size={18} /></button></div>}
       </section>
-      <section className="join-banner" id="join"><div><p className="eyebrow">LOCAL BUSINESS GROWTH</p><h2>Apni dukaan ko TownMarket par laayein</h2><p>Local customers tak pahunchne ke liye apni shop details register karein.</p></div><div className="join-actions"><a className="share-town-button" href="/vendor/register"><UserPlus size={18} /> Register your shop</a><button className="share-town-button" onClick={shareTown}><Share2 size={17} /> Share TownMarket</button></div></section>
-      <footer className="market-footer"><div className="footer-brand"><span className="footer-mark"><Store size={19} /></span><strong>Town<span>Market</span></strong></div><p>Apne shehar ki dukaan, ab aapke paas.</p><div className="footer-links"><a href="#top">Home</a><a href="#explore">Explore Map</a><a href="/shops">All Shops</a><a href="/vendor/register">Apni dukaan jodein</a><button onClick={shareTown}>Share website</button></div><small>© {new Date().getFullYear()} TownMarket · Kherli, Rajasthan</small></footer>
+      <section className="join-banner" id="join"><div><p className="eyebrow">LOCAL BUSINESS GROWTH</p><h2>Apni dukaan ko Town Basket par laayein</h2><p>Local customers tak pahunchne ke liye apni shop details register karein.</p></div><div className="join-actions"><a className="share-town-button" href="/vendor/register"><UserPlus size={18} /> Register your shop</a><button className="share-town-button" onClick={shareTown}><Share2 size={17} /> Share Town Basket</button></div></section>
+      <footer className="market-footer"><div className="footer-brand"><img className="footer-logo" src="/town-basket-logo.svg" alt="Town Basket" /></div><p>Apne shehar ki dukaan, ab aapke paas.</p><div className="footer-links"><a href="#top">Home</a><a href="#explore">Explore Map</a><a href="/shops">All Shops</a><a href="/vendor/register">Apni dukaan jodein</a><button onClick={shareTown}>Share website</button></div><small>© {new Date().getFullYear()} Town Basket · Kherli, Rajasthan</small></footer>
     </main>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import PromoBanner from "../../PromoBanner";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Store, ShoppingCart, Check } from "lucide-react";
@@ -61,6 +63,7 @@ export default function ProductDetailPage() {
 
   return <main className="min-h-screen bg-[#f6f8f4] px-4 py-6 text-slate-900 sm:px-6"><div className="mx-auto max-w-5xl">
     <Link href="/products" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800"><ArrowLeft size={17}/> Back to products</Link>
+    <PromoBanner eyebrow="SHOP LOCAL" title="Kherli ke local sellers se kharidein" description="TownMarket par aur bhi local products aur dukaano ko explore karein." buttonText="Aur products dekhein" href="/products" />
     {loading ? <div className="mt-6 rounded-3xl bg-white p-12 text-center text-slate-500">Product load ho raha hai…</div> : error || !product ? <div role="alert" className="mt-6 rounded-3xl bg-white p-10 text-center"><h1 className="text-xl font-bold">Product unavailable</h1><p className="mt-2 text-sm text-slate-500">{error || "Product nahi mila."}</p><Link href="/products" className="mt-5 inline-flex rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white">Browse products</Link></div> :
     <div className="mt-6 grid overflow-hidden rounded-3xl bg-white shadow-sm md:grid-cols-2">
       <div className="p-3 sm:p-5"><div className="aspect-square overflow-hidden rounded-2xl bg-slate-100">{gallery[selectedImage] ? <img src={gallery[selectedImage]} alt={product.name} className="h-full w-full object-cover"/> : <div className="flex h-full items-center justify-center text-7xl">🛍️</div>}</div>

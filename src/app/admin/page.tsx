@@ -314,7 +314,35 @@ export default function AdminPage() {
                     {section === "products" && status === "approved" && <p className="mt-4 text-xs text-emerald-200">Product approved and published.</p>}
                     {section === "products" && row.pending_changes && Object.keys(row.pending_changes).length > 0 && <div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 p-3"><p className="font-semibold text-amber-100">Vendor changes waiting for approval</p><pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-slate-200">{JSON.stringify(row.pending_changes, null, 2)}</pre><div className="mt-3 flex flex-wrap gap-2"><button disabled={busy} onClick={() => void reviewProductChanges(row.id, "approve")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve Changes</button><button disabled={busy} onClick={() => void reviewProductChanges(row.id, "reject")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject Changes</button></div></div>}
                     {section === "products" && status === "rejected" && <p className="mt-4 text-xs text-rose-200">Product rejected. Vendor must edit and resubmit it for review.</p>}
-                    {section === "orders" && <div className="mt-4 flex flex-wrap gap-2">{(["accepted","preparing","ready","out_for_delivery","completed","cancelled"] as const).filter(next => next !== status).map(next => <button key={next} disabled={busy || status === "completed" || status === "cancelled"} onClick={() => void changeStatus("townmarket_orders", row.id, next)} className="rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-xs font-semibold capitalize text-emerald-200 disabled:opacity-40">{next.replaceAll("_"," ")}</button>)}</div>}
+                    {section === "orders" && (() => {
+                      const delivery = row.order_type === "delivery";
+                      const transitions: Record<string, string[]> = {
+                        pending: ["accepted", "cancelled"],
+                        accepted: ["preparing", "cancelled"],
+                        preparing: ["ready", "cancelled"],
+                        ready: delivery ? ["out_for_delivery", "completed", "cancelled"] : ["completed", "cancelled"],
+                        out_for_delivery: ["completed", "cancelled"],
+                      };
+                      const labels: Record<string, string> = {
+                        pending: "Naya order",
+                        accepted: "Order accept hua",
+                        preparing: "Taiyar ho raha hai",
+                        ready: delivery ? "Dispatch ke liye taiyar" : "Pickup ke liye taiyar",
+                        out_for_delivery: "Delivery ke liye nikal gaya",
+                        completed: "Order poora",
+                        cancelled: "Cancel",
+                      };
+                      const nextSteps = transitions[status] || [];
+                      return <div className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-300/5 p-3">
+                        <p className="text-sm font-semibold text-emerald-100">Order process</p>
+                        <p className="mt-1 text-xs text-slate-300">{delivery ? "Home delivery · Payment: Cash on Delivery (COD)" : "Customer shop se pickup karega · Takeaway"}</p>
+                        <p className="mt-2 text-xs text-slate-400">Agla sahi step chunein. Galat ya aage ke status ke buttons nahi dikhaye jayenge.</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {nextSteps.map(next => <button key={next} disabled={busy} onClick={() => void changeStatus("townmarket_orders", row.id, next)} className={next === "cancelled" ? "rounded-lg border border-rose-300/40 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40" : "rounded-lg bg-emerald-300 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-40"}>{labels[next]}</button>)}
+                          {nextSteps.length === 0 && <span className="text-xs text-emerald-200">Ye order process complete hai.</span>}
+                        </div>
+                      </div>;
+                    })()}
                   </article>
                 );
               })}

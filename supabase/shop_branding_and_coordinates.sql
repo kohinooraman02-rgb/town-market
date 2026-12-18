@@ -1,4 +1,5 @@
 -- Shop branding and accurate map pin support.
+alter table public.shops add column if not exists logo_url text;
 alter table public.shops add column if not exists cover_url text;
 alter table public.shops add column if not exists latitude double precision;
 alter table public.shops add column if not exists longitude double precision;

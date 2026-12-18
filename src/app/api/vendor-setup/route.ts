@@ -21,7 +21,7 @@ export async function POST(request:NextRequest){
   const token=randomBytes(32).toString("hex");
   const {error:accountError}=await db.from("vendor_accounts").insert({shop_id:shop.id,phone,email,password_hash:hashPassword(password),session_token_hash:sha(token),session_expires_at:new Date(Date.now()+14*86400000).toISOString()});
   if(accountError){await db.from("vendor_access_codes").update({used_at:null}).eq("id",access.id);if(accountError.code==="23505")return NextResponse.json({error:"Ye email pehle se registered hai. Har vendor ki email unique honi chahiye."},{status:409});throw new Error("Account insert: "+accountError.message);}
-  if(!shop.is_active){const {error}=await db.from("shops").update({is_active:true,updated_at:new Date().toISOString()}).eq("id",shop.id).eq("status","approved");if(error){await db.from("vendor_accounts").delete().eq("shop_id",shop.id);await db.from("vendor_access_codes").update({used_at:null}).eq("id",access.id);throw new Error("Shop activation: "+error.message);}}
+  if(!shop.is_active){const {data:activated,error}=await db.from("shops").update({is_active:true,updated_at:new Date().toISOString()}).eq("id",shop.id).eq("status","approved").select("id").maybeSingle();if(error||!activated){await db.from("vendor_accounts").delete().eq("shop_id",shop.id);await db.from("vendor_access_codes").update({used_at:null}).eq("id",access.id);throw new Error("Shop admin approval ab active nahi hai. Admin se sampark karein.");}}
   return sessionCookie(NextResponse.json({ok:true}),token);
  }catch(e){console.error("Vendor setup failed:",e);return NextResponse.json({error:e instanceof Error?e.message:"Account setup abhi nahi hua."},{status:500});}
 }

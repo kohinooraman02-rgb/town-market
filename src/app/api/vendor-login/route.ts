@@ -24,11 +24,12 @@ export async function POST(request: NextRequest) {
     if(error) throw error;
     const account=(accounts||[]).find(item=>verifyPassword(password,item.password_hash));
     if(!account) return NextResponse.json({error:"Email/mobile ya password sahi nahi hai."},{status:401});
-    const {data:shop}=await db.from("shops").select("id,is_active").eq("id",account.shop_id).maybeSingle();
-    if(!shop?.is_active) return NextResponse.json({error:"Aapki shop abhi active nahi hai. Admin se sampark karein."},{status:403});
+    const {data:shop,error:shopError}=await db.from("shops").select("id,is_active,status").eq("id",account.shop_id).maybeSingle();
+    if(shopError) throw shopError;
+    if(!shop?.is_active || shop.status!=="approved") return NextResponse.json({error:"Aapki shop abhi active nahi hai. Admin se sampark karein."},{status:403});
     const token=randomBytes(32).toString("hex");
     const {error:sessionError}=await db.from("vendor_accounts").update({session_token_hash:sha(token),session_expires_at:new Date(Date.now()+14*86400000).toISOString(),updated_at:new Date().toISOString()}).eq("id",account.id);
     if(sessionError) throw sessionError;
     return sessionCookie(NextResponse.json({ok:true}),token);
-  } catch(e) { console.error(e); return NextResponse.json({error:"Login abhi nahi ho paya."},{status:500}); }
+  } catch(e) { console.error("Vendor login failed:",e); return NextResponse.json({error:"Login abhi nahi ho paya."},{status:500}); }
 }

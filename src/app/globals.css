@@ -591,3 +591,25 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
  .tb-hero-content,.tb-hero-image,.tb-hero-progress span{animation:none!important}
  .tb-hero-cta,.tb-hero-thumb{transition:none}
 }
+
+
+/* Homepage featured products: live inventory cards */
+.home-products-showcase{margin:20px 0;padding:clamp(17px,2.8vw,28px);border:1px solid #e0ebe2;border-radius:23px;background:#fff;box-shadow:0 12px 34px #183e2509}
+.home-products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.home-product-card{min-width:0;overflow:hidden;border:1px solid #e4ece5;border-radius:16px;background:#fff;color:inherit;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+.home-product-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px #173d2515}
+.home-product-image{display:grid;place-items:center;aspect-ratio:1/1;overflow:hidden;background:#f1f5f1;color:#18754a;font-size:38px}
+.home-product-image img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.home-product-card:hover .home-product-image img{transform:scale(1.045)}
+.home-product-info{display:flex;flex-direction:column;gap:6px;padding:12px}
+.home-product-info>small{overflow:hidden;color:#168052;font-size:10px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+.home-product-info>strong{display:-webkit-box;min-height:36px;overflow:hidden;color:#193b2a;font-size:13px;font-weight:850;line-height:1.35;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.home-product-info>b{display:flex;align-items:center;gap:7px;color:#153c29;font-size:16px;font-weight:950}
+.home-product-info del{color:#8a968d;font-size:11px;font-weight:500}
+.home-product-info>em{overflow:hidden;color:#748178;font-size:10px;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+.home-product-info>em span{color:#168052;font-weight:800}
+.home-products-empty{display:flex;min-height:115px;align-items:center;justify-content:center;flex-direction:column;gap:7px;padding:20px;border:1px dashed #cfe1d3;border-radius:15px;background:#fbfefb;color:#64806c;text-align:center;font-size:12px}
+.home-products-empty strong{color:#17462f;font-size:15px}
+.home-products-empty a{display:inline-flex;align-items:center;gap:6px;margin-top:3px;color:#137849;font-weight:900;text-decoration:none}
+@media(max-width:760px){.home-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-product-info{padding:10px}.home-product-info>strong{font-size:12px}.home-product-info>b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.home-product-card,.home-product-image img{transition:none}}

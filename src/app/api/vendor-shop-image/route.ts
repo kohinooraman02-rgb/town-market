@@ -11,7 +11,7 @@ export async function POST(request:NextRequest){
   if(file.size>5*1024*1024)return NextResponse.json({error:"Photo 5 MB se chhoti honi chahiye."},{status:400});
   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
   const path=vendor.shop.id+"/branding/"+kind+"-"+crypto.randomUUID()+"."+ext;
-  const db=vendorDb();const {error}=await db.storage.from("product-images").upload(path,await file.arrayBuffer(),{contentType:file.type,upsert:false});
+  const db=vendorDb();const {error}=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});
   if(error)throw error;
   const {data}=db.storage.from("product-images").getPublicUrl(path);
   return NextResponse.json({url:data.publicUrl});

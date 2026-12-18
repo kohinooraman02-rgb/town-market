@@ -17,6 +17,8 @@ type Props = {
   onVariantsChange: (value: ProductVariant[]) => void;
 };
 
+async function compressProductImage(file:File):Promise<File>{try{const bitmap=await createImageBitmap(file);const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext("2d");if(!ctx)return file;ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",0.82));return blob?new File([blob],file.name.replace(/\\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()}):file;}catch{return file;}}
+
 const categoryOptions = ["Clothing & Fashion", "Footwear", "Electronics", "Grocery", "Beauty & Personal Care", "Home & Kitchen", "Food & Bakery", "Other"];
 const configs: Record<string, { label: string; options: string[] }[]> = {
   "Clothing & Fashion": [
@@ -85,21 +87,23 @@ export default function SmartProductFields(props: Props) {
     props.onAttributesChange({ ...props.attributes, [key]: value });
   }
 
-  async function uploadVariantPhoto(index: number, file?: File) {
-    if (!file) return;
+  async function uploadVariantPhotos(index:number,files:File[]) {
+    if (!files.length) return;
     setUploading(true);
     try {
-      const fd = new FormData(); fd.append("file", file);
-      const response = await fetch("/api/vendor-product-image", { method: "POST", body: fd });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Photo upload nahi hui.");
-      const next = [...props.variants];
-      const colour = next[index].color;
-      next.forEach((variant, i) => { if (variant.color === colour) next[i] = { ...variant, image_urls: [...(variant.image_urls || []), data.url].slice(0, 5) }; });
+      const prepared=await Promise.all(files.map(compressProductImage));
+      const urls=await Promise.all(prepared.map(async file=>{
+        const fd=new FormData();fd.append("file",file);
+        const response=await fetch("/api/vendor-product-image",{method:"POST",body:fd});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"Photo upload nahi hui.");
+        return data.url as string;
+      }));
+      const next=[...props.variants];const colour=next[index].color;
+      next.forEach((variant,i)=>{if(variant.color===colour)next[i]={...variant,image_urls:[...(variant.image_urls||[]),...urls].slice(0,5)};});
       props.onVariantsChange(next);
-    } catch (error) {
-      alert(error instanceof Error ? error.message : "Photo upload failed.");
-    } finally { setUploading(false); }
+    } catch(error) { alert(error instanceof Error?error.message:"Photo upload failed."); }
+    finally { setUploading(false); }
   }
 
   function addVariant() {
@@ -155,7 +159,7 @@ export default function SmartProductFields(props: Props) {
       </div>
       {Array.from(new Set(props.variants.map(v=>v.color))).map(color=><article key={color} className="mt-4 rounded-xl border border-emerald-300/20 bg-slate-950/60 p-3">
         <h4 className="font-bold text-emerald-100">{color} colour</h4><p className="mt-1 text-xs text-slate-400">Is colour ki photos upload karein. Ye photos isi colour ke sabhi sizes par dikhengi.</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2"><label className="rounded-lg border border-white/15 px-3 py-2 text-xs">Upload {color} photos<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading||props.variants.filter(v=>v.color===color).every(v=>v.image_urls.length>=5)} onChange={e=>{const file=e.target.files?.[0];const idx=props.variants.findIndex(v=>v.color===color);if(file&&idx>=0)void uploadVariantPhoto(idx,file);e.target.value="";}} className="hidden"/></label><span className="text-xs text-slate-400">{Math.max(0,...props.variants.filter(v=>v.color===color).map(v=>v.image_urls.length))}/5 photos</span></div>
+        <div className="mt-2 flex flex-wrap items-center gap-2"><label className="rounded-lg border border-white/15 px-3 py-2 text-xs">Upload {color} photos<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading||props.variants.filter(v=>v.color===color).every(v=>v.image_urls.length>=5)} multiple onChange={e=>{const input=e.currentTarget;const files=Array.from(input.files||[]).slice(0,5-Math.max(0,...props.variants.filter(v=>v.color===color).map(v=>v.image_urls.length)));const idx=props.variants.findIndex(v=>v.color===color);if(files.length&&idx>=0)void uploadVariantPhotos(idx,files);input.value="";}} className="hidden"/></label><span className="text-xs text-slate-400">{Math.max(0,...props.variants.filter(v=>v.color===color).map(v=>v.image_urls.length))}/5 photos</span></div>
         <div className="mt-2 flex flex-wrap gap-2">{(props.variants.find(v=>v.color===color)?.image_urls||[]).map((url,j)=><div key={url} className="relative"><img src={url} alt={color+" shirt"} className="h-14 w-14 rounded-lg object-cover"/><button type="button" onClick={()=>props.onVariantsChange(props.variants.map(v=>v.color===color?{...v,image_urls:v.image_urls.filter((_,k)=>k!==j)}:v))} className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1.5 text-xs">×</button></div>)}</div>
         <div className="mt-3 space-y-2">{props.variants.map((v,i)=>v.color===color?<div key={v.id} className="grid grid-cols-2 gap-2 rounded-lg border border-white/10 p-2 sm:grid-cols-4"><div className="col-span-2 self-center text-sm font-semibold">{v.size||"Free Size"}</div><label className="text-xs">Price (₹)<input type="number" min="1" step="0.01" value={v.price} onChange={e=>updateVariant(i,{price:Number(e.target.value)||0})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-2 py-2"/></label><label className="text-xs">Stock<input type="number" min="0" step="1" value={v.stock_quantity} onChange={e=>updateVariant(i,{stock_quantity:Math.max(0,Math.floor(Number(e.target.value)||0))})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-2 py-2"/></label><button type="button" onClick={()=>props.onVariantsChange(props.variants.filter((_,k)=>k!==i))} className="col-span-2 text-left text-xs text-rose-300">Remove {v.size||"size"}</button></div>:null)}</div>
       </article>)}

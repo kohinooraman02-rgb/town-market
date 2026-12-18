@@ -289,22 +289,44 @@ export default function MapExperience() {
         </div>
         <div className="shop-count"><strong>{filteredShops.length}</strong><span>active shops<br />on the map</span></div>
       </section>
-      <section className="visual-discovery" aria-label="Discover local categories">
-        <div className="visual-discovery-heading"><div><p className="eyebrow">DISCOVER YOUR NEIGHBOURHOOD</p><h2>Kherli ka bazaar, ek nazar mein</h2></div><span>Tap a card to explore</span></div>
+      <section className="visual-discovery" aria-label="Shop by category">
+        <div className="visual-discovery-heading"><div><p className="eyebrow">EXPLORE TOWN BASKET</p><h2>Har zaroorat, ek hi basket mein</h2><p className="visual-section-subtitle">Apne town ke local stores se apni pasand ki cheezein khojein.</p></div><a href="/products" className="section-link">All products <ArrowRight size={15} /></a></div>
         <div className="visual-category-grid">
           <button className="visual-category-card" onClick={() => { setActiveCategory("Grocery"); setVisitedCategories(current => current.includes("Grocery") ? current : [...current, "Grocery"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=85" alt="Fresh vegetables at a local market" loading="lazy" />
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=85" alt="Fresh vegetables and grocery" loading="lazy" />
             <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Grocery & Fresh</strong><small>Rozmarra ki zaroorat</small></span><span className="visual-card-arrow">↗</span>
           </button>
           <button className="visual-category-card" onClick={() => { setActiveCategory("Clothing"); setVisitedCategories(current => current.includes("Clothing") ? current : [...current, "Clothing"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85" alt="Clothing and fashion shopping" loading="lazy" />
+            <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85" alt="Fashion and clothing" loading="lazy" />
             <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Fashion & Style</strong><small>Apne local stores</small></span><span className="visual-card-arrow">↗</span>
           </button>
           <button className="visual-category-card" onClick={() => { setActiveCategory("Electronics"); setVisitedCategories(current => current.includes("Electronics") ? current : [...current, "Electronics"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85" alt="Smartphone and electronics" loading="lazy" />
+            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85" alt="Mobile phones and electronics" loading="lazy" />
             <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Electronics</strong><small>Mobile & accessories</small></span><span className="visual-card-arrow">↗</span>
           </button>
+          <button className="visual-category-card" onClick={() => { setActiveCategory("Medical"); setVisitedCategories(current => current.includes("Medical") ? current : [...current, "Medical"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&q=85" alt="Health and pharmacy products" loading="lazy" />
+            <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Health & Care</strong><small>Medical aur wellness</small></span><span className="visual-card-arrow">↗</span>
+          </button>
+          <a className="visual-category-card" href="/products">
+            <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=85" alt="Home decor and lifestyle" loading="lazy" />
+            <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Home & Lifestyle</strong><small>Ghar ko banayein khaas</small></span><span className="visual-card-arrow">↗</span>
+          </a>
+          <a className="visual-category-card" href="/products">
+            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85" alt="Footwear and daily style" loading="lazy" />
+            <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Footwear & More</strong><small>Naye local finds</small></span><span className="visual-card-arrow">↗</span>
+          </a>
         </div>
+      </section>
+
+      <section className="basket-deals-strip" aria-label="Town Basket shopping benefits">
+        <div className="basket-deals-copy"><span className="basket-deals-kicker">THE LOCAL ADVANTAGE</span><h2>Local shops. More variety. <em>Better choices.</em></h2><p>Apne aas-paas ke sellers discover karein, products dekhein aur local market ko support karein.</p><a href="/products">Explore products <ArrowRight size={16} /></a></div>
+        <div className="basket-benefits"><div><span>01</span><strong>Nearby sellers</strong><small>Apne town ke businesses</small></div><div><span>02</span><strong>More categories</strong><small>Har zaroorat ke options</small></div><div><span>03</span><strong>Local offers</strong><small>Shop se seedha updates</small></div></div>
+      </section>
+
+      <section className="seller-showcase" aria-label="Local shops on Town Basket">
+        <div className="seller-showcase-heading"><div><p className="eyebrow">MEET YOUR LOCAL SELLERS</p><h2>Apne town ki dukanein discover karein</h2><p>Local businesses ko support karein aur naye stores explore karein.</p></div><a href="/shops" className="section-link">Saari shops <ArrowRight size={15} /></a></div>
+        {shopsLoading ? <p className="seller-showcase-empty">Local shops load ho rahi hain…</p> : shops.length ? <div className="seller-showcase-grid">{shops.slice(0,3).map(shop => <a className="seller-feature-card" href={`/shops/${shop.id}`} key={shop.id}><span className="seller-feature-image">{shop.cover_url ? <img src={shop.cover_url} alt="" loading="lazy" /> : shop.logo_url ? <img src={shop.logo_url} alt="" loading="lazy" /> : <Store size={28} />}</span><span className="seller-feature-info"><small>{shop.category}</small><strong>{shop.name}</strong><span>{shop.address}</span><em>View shop <ArrowRight size={13} /></em></span></a>)}</div> : <div className="seller-showcase-empty"><Store size={22} /><strong>Local shops aa rahi hain!</strong><span>Apni dukaan register karein aur Town Basket par apni digital pehchaan banayein.</span><a href="/vendor/register">Register your shop <ArrowRight size={14} /></a></div>}
       </section>
 
       <PromoBanner eyebrow="LOCAL BUSINESS SPOTLIGHT" title="Kherli ke local brands ko ab milegi online pehchaan" description="Town Basket par apni dukaan register karein aur local customers ko apne products aur offers dikhayein." />

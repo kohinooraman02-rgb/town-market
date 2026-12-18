@@ -309,3 +309,95 @@ button{cursor:pointer}
   .header-right .header-pill{padding:7px 8px;font-size:9px}
   .header-right .header-join{width:38px;height:38px;min-width:38px}
 }
+
+
+/* TownMarket mobile-first visual system: December refresh */
+:root{
+  --tm-forest:#103d2a;--tm-green:#176d43;--tm-green-2:#238653;
+  --tm-mint:#e8f5eb;--tm-cream:#f7faf6;--tm-ink:#172a20;
+  --tm-muted:#687a6e;--tm-border:#e1ebe3;--tm-gold:#e9b95d;
+}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:linear-gradient(180deg,#f7faf7 0%,#f1f7f2 55%,#f8faf7 100%)}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tm-gold);outline-offset:3px}
+.market-shell{max-width:1380px;padding-left:clamp(12px,3vw,38px);padding-right:clamp(12px,3vw,38px)}
+.market-header{height:76px;position:sticky;top:0;z-index:800;background:#ffffffed;backdrop-filter:blur(16px);border-bottom:1px solid var(--tm-border);box-shadow:0 5px 24px #173d2510}
+.brand{font-size:20px;letter-spacing:-.65px}
+.brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#e5f6e9,#ccebd5);box-shadow:inset 0 0 0 1px #c9e7d1,0 5px 14px #176d4314}
+.header-right{gap:8px}
+.header-join{min-height:42px;padding:10px 13px;border-radius:12px;background:linear-gradient(135deg,#187b4c,#0e5d39);box-shadow:0 5px 14px #126b4325}
+.welcome-section{padding:clamp(30px,5vw,58px) 0 28px}
+.welcome-section h1{font-size:clamp(34px,5.2vw,60px);line-height:1.05;letter-spacing:-2.2px}
+.welcome-copy{font-size:14px;max-width:560px}
+.shop-count{border:1px solid #d8ebdd;background:linear-gradient(145deg,#f0faf2,#e1f2e5);border-radius:18px;padding:14px 19px}
+.visual-discovery{margin:4px 0 24px;padding:23px;border:1px solid var(--tm-border);border-radius:23px;background:#fff;box-shadow:0 12px 36px #193e240a}
+.visual-discovery-heading{margin-bottom:16px}
+.visual-discovery-heading h2{font-size:clamp(20px,2.5vw,27px);letter-spacing:-.8px}
+.visual-category-grid{gap:14px}
+.visual-category-card{height:180px;border-radius:18px;box-shadow:0 10px 25px #173d251a}
+.explore-panel{padding:clamp(16px,2.5vw,28px);border:1px solid var(--tm-border);border-radius:24px;box-shadow:0 16px 48px #193e2410}
+.explore-top h2{font-size:clamp(20px,2.3vw,26px);letter-spacing:-.8px}
+.locate-button{min-height:44px;border-radius:12px;background:linear-gradient(135deg,#19784b,#105d3a);box-shadow:0 4px 12px #126b431c;font-size:12px}
+.search-box{height:52px;border-radius:14px;background:#fbfdfb;border-color:#dce8de}
+.search-box:focus-within{border-color:#66ad7e;box-shadow:0 0 0 4px #16834c14}
+.search-box input{font-size:14px}
+.category-chip{min-height:40px;padding:10px 16px;font-size:12px}
+.category-chip.active{background:#e3f4e8;border-color:#a8d9b7;color:#0f6a40;box-shadow:inset 0 0 0 1px #c8e8d0}
+.explorer-progress{border:1px solid #e4eee6;border-radius:16px;background:linear-gradient(110deg,#f7fbf7,#eef7f0);padding:13px 15px}
+.map-frame{border:1px solid #dce8df;border-radius:19px;overflow:hidden;box-shadow:0 8px 24px #183e2510}
+.town-map{height:500px}
+.shop-list{border:1px solid #e3ece5;border-radius:18px;padding:16px;background:#fcfefc}
+.list-heading{padding-bottom:12px;border-bottom:1px solid #e8efe9}
+.shop-card{padding:13px 8px;border-radius:12px;transition:background .18s ease,transform .18s ease}
+.shop-card:hover{background:#f2f8f3;transform:translateX(2px)}
+.shop-card.selected{background:#eaf6ed;box-shadow:inset 3px 0 #16804b}
+.shop-emoji{width:42px;height:42px;border-radius:13px;background:#edf7ef}
+.join-banner{padding:clamp(22px,3vw,34px);border-radius:22px;background:radial-gradient(circle at 90% 15%,#4b9b6b55,transparent 30%),linear-gradient(115deg,#103b29,#176d45 65%,#1b8051);box-shadow:0 15px 36px #103b2925}
+.join-banner h2{font-size:clamp(22px,3vw,30px)}
+.join-banner button,.share-town-button{min-height:46px;border-radius:12px;padding:13px 17px}
+.market-footer{margin-top:24px;padding:24px 18px 18px;border:1px solid var(--tm-border);border-radius:22px;background:linear-gradient(145deg,#fff,#f2f8f3)}
+.footer-links{gap:9px;flex-wrap:wrap}
+.footer-links a,.footer-links button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #dfebe1;border-radius:999px;background:#fff;color:#356348;padding:9px 15px;text-decoration:none;font-size:11px;font-weight:700}
+.mobile-bottom-nav{border-color:#d9e8dd;box-shadow:0 10px 34px #103b2928}
+.mobile-bottom-nav a{min-height:44px;font-size:10px}
+.welcome-card{border:1px solid #e0eee3;box-shadow:0 28px 90px #061b1070}
+.lead-submit{background:linear-gradient(135deg,#187b4c,#0e5d39);box-shadow:0 7px 18px #126b4328}
+.site-toast{border:1px solid #cde5d3;box-shadow:0 12px 34px #143b2428}
+button:disabled{cursor:not-allowed;filter:saturate(.65)}
+@media(max-width:760px){
+ .market-shell{padding-bottom:104px}
+ .market-header{height:66px;margin:0 -5px;padding:0 8px}
+ .brand{font-size:17px}
+ .visual-discovery{padding:16px;border-radius:19px;margin-bottom:17px}
+ .visual-category-grid{gap:9px}
+ .visual-category-card{height:135px;border-radius:14px}
+ .visual-card-copy strong{font-size:11px}
+ .welcome-section{padding:29px 0 21px}
+ .welcome-section h1{font-size:clamp(31px,8vw,42px);letter-spacing:-1.5px}
+ .welcome-copy{font-size:13px}
+ .explore-panel{border-radius:19px}
+ .explore-top{align-items:flex-start;flex-direction:column}
+ .map-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .map-actions .locate-button{width:100%;min-height:46px;padding:10px 7px;white-space:normal;font-size:11px;border-radius:12px}
+ .town-map{height:390px}
+ .shop-list{max-height:none;border-radius:15px}
+ .join-banner{border-radius:18px}
+ .market-footer{padding:20px 12px 16px}
+ .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .footer-links a,.footer-links button{width:100%;min-height:44px;margin:0}
+ .mobile-bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));left:7px;right:7px;bottom:7px;gap:0;padding:7px 3px calc(7px + env(safe-area-inset-bottom));border-radius:15px}
+ .mobile-bottom-nav a{gap:3px;font-size:8px;white-space:nowrap}
+ .mobile-bottom-nav a svg{width:17px;height:17px}
+}
+@media(max-width:420px){
+ .header-pill{display:none}
+ .visual-category-card{height:112px}
+ .visual-card-copy strong{font-size:9px}
+ .visual-card-copy small{font-size:8px}
+ .visual-discovery-heading h2{font-size:18px}
+ .shop-count{padding:9px 11px}
+ .map-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .town-map{height:350px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

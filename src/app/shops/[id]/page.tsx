@@ -1,5 +1,7 @@
 "use client";
 
+import PromoBanner from "../../PromoBanner";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -52,6 +54,7 @@ export default function ShopFrontPage() {
       <p className="mt-5 max-w-2xl text-sm leading-6 text-emerald-50/90">{shop.description}</p><p className="mt-3 flex items-start gap-2 text-sm text-emerald-100"><MapPin size={17} className="mt-0.5 shrink-0"/>{shop.address}</p>
       <div className="mt-5 flex flex-wrap gap-2">{contact&&<a href={`https://wa.me/91${contact.replace(/\D/g,"").slice(-10)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-emerald-800"><MessageCircle size={17}/> WhatsApp Shop</a>}<a href={shop.latitude!==null&&shop.longitude!==null?`https://www.google.com/maps/search/?api=1&query=${shop.latitude},${shop.longitude}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 py-3 text-sm font-bold text-white"><MapPin size={17}/> Directions</a></div>
     </div></header>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6"><PromoBanner eyebrow="GROW WITH TOWNMARKET" title="Local shopping ko support karein" description="Apni pasand ki local dukaano ko explore karein aur apne shehar ke businesses ko aage badhayein." buttonText="Aur shops dekhein" href="/shops" /></div>
     <section className="mx-auto max-w-7xl px-4 py-7 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Shop catalogue</p><h2 className="mt-1 text-2xl font-black">Is shop ke products</h2><p className="mt-1 text-sm text-slate-500">{products.length} approved & available products</p></div></div>
       <label className="mt-5 flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4"><Search size={18} className="text-emerald-700"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Is shop mein product search karein…" className="w-full bg-transparent text-sm outline-none"/></label>
       <div className="mt-4 flex gap-2 overflow-x-auto pb-2">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?"shrink-0 rounded-full bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white":"shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600"}>{c}</button>)}</div>

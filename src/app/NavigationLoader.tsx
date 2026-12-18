@@ -65,10 +65,10 @@ export default function NavigationLoader() {
   if (!visible) return null;
 
   return (
-    <div className="tm-navigation-loader" role="status" aria-live="polite" aria-label="TownMarket is opening">
+    <div className="tm-navigation-loader" role="status" aria-live="polite" aria-label="Town Basket is opening">
       <div className="tm-loader-card">
         <div className="tm-loader-brand">
-          <span className="tm-loader-logo">T<span>M</span></span>
+          <img className="tm-loader-logo-image" src="/town-basket-icon.svg" alt="" />
           <span>Town<span>Market</span><small>APNO SHEHAR, APNI MARKET</small></span>
         </div>
         <div className="tm-globe-scene" aria-hidden="true">

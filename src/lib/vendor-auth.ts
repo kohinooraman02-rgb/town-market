@@ -25,14 +25,17 @@ export async function currentVendor(request: NextRequest) {
   const token = request.cookies.get("tm_vendor_session")?.value;
   if (!token) return null;
   const db = vendorDb();
-  const { data: account } = await db.from("vendor_accounts")
+  const { data: account, error: accountError } = await db.from("vendor_accounts")
     .select("id,shop_id,phone,session_expires_at")
     .eq("session_token_hash", sha(token)).maybeSingle();
-  if (!account || !account.session_expires_at || new Date(account.session_expires_at).getTime() < Date.now()) return null;
-  const { data: shop } = await db.from("shops")
+  if (accountError || !account || !account.session_expires_at || new Date(account.session_expires_at).getTime() <= Date.now()) return null;
+  const { data: shop, error: shopError } = await db.from("shops")
     .select("id,shop_name,name,owner_name,phone,whatsapp_number,email,category,address,description,logo_url,cover_url,latitude,longitude,is_active,status")
-    .eq("id", account.shop_id).eq("is_active", true).maybeSingle();
-  if (!shop) return null;
+    .eq("id", account.shop_id)
+    .eq("is_active", true)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (shopError || !shop) return null;
   return { account, shop };
 }
 export function sessionCookie(response: NextResponse, token: string) {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 const ADMIN_EMAIL = "bencherspride@gmail.com";
-type Section = "applications" | "shops" | "products" | "activity";
+type Section = "applications" | "shops" | "products" | "orders" | "activity";
 type Row = Record<string, any>;
 
 let supabase: SupabaseClient | null = null;
@@ -19,8 +19,9 @@ function getSupabase() {
 
 const sections: { id: Section; title: string; hint: string; table: string }[] = [
   { id: "applications", title: "Vendor Applications", hint: "New shop registration requests", table: "vendor_applications" },
-  { id: "shops", title: "Shop Approvals", hint: "Manage registered shops", table: "shops" },
+  { id: "shops", title: "Shop Management", hint: "Manage approved, paused and suspended shops", table: "shops" },
   { id: "products", title: "Product Reviews", hint: "Review products before publishing", table: "products" },
+  { id: "orders", title: "Customer Orders", hint: "Monitor orders and update fulfilment status", table: "townmarket_orders" },
   { id: "activity", title: "Activity & Alerts", hint: "Recent admin activity", table: "admin_activity" },
 ];
 
@@ -173,6 +174,20 @@ export default function AdminPage() {
     }
   }
 
+  async function reviewProductChanges(productId: unknown, decision: "approve" | "reject") {
+    const client = getSupabase();
+    if (!client || productId == null) return;
+    setBusy(true); setMessage("");
+    try {
+      const token = (await client.auth.getSession()).data.session?.access_token || "";
+      const response = await fetch("/api/admin/product-changes", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ productId: String(productId), decision }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Review update nahi hua.");
+      setMessage(decision === "approve" ? "Product changes approve ho gaye aur live hain." : "Pending changes reject ho gaye. Purani approved details live rahengi.");
+      await loadRows(section);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Review failed"); } finally { setBusy(false); }
+  }
+
   async function regenerateVendorCode(applicationId: unknown) {
     const client = getSupabase();
     if (!client || applicationId === null || applicationId === undefined) return;
@@ -249,7 +264,7 @@ export default function AdminPage() {
           <p className="mt-2 text-sm text-slate-300">Signed in as {ADMIN_EMAIL}</p>
         </header>
 
-        <nav className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <nav className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
           {sections.map((item) => (
             <button key={item.id} onClick={() => setSection(item.id)} className={`rounded-2xl border p-4 text-left transition ${section === item.id ? "border-emerald-300/60 bg-emerald-300/10" : "border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"}`}>
               <span className="block text-sm font-semibold">{item.title}</span>
@@ -273,7 +288,7 @@ export default function AdminPage() {
             <div className="mt-5 space-y-3">
               {rows.map((row, index) => {
                 const status = show(row.status).toLowerCase();
-                const heading = row.shop_name ?? row.name ?? row.title ?? row.event_type ?? "Record";
+                const heading = row.order_code ?? row.shop_name ?? row.name ?? row.title ?? row.event_type ?? "Record";
                 return (
                   <article key={String(row.id ?? index)} className="rounded-2xl border border-white/10 bg-slate-900/80 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -286,13 +301,48 @@ export default function AdminPage() {
                     <div className="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
                       {section === "applications" && <><p>Phone: {show(row.phone)}</p><p>WhatsApp: {show(row.whatsapp_number)}</p><p>Email: {show(row.email)}</p><p>Category: {show(row.category)}</p><p className="sm:col-span-2">Address: {show(row.address)}</p><p className="sm:col-span-2">Message: {show(row.message)}</p></>}
                       {section === "shops" && <><p>Phone: {show(row.phone)}</p><p>Category: {show(row.category)}</p><p>Address: {show(row.address)}</p></>}
-                      {section === "products" && <><p>Price: ₹{show(row.price)}</p><p>Category: {show(row.category)}</p><p>Stock: {show(row.stock_quantity)}</p><p>Description: {show(row.description)}</p></>}
+                      {section === "products" && <><p>Price: ₹{show(row.price)}</p><p>Category: {show(row.category)}</p><p>Stock: {show(row.stock_quantity)}</p><p>Status: {show(row.status)}</p><p className="sm:col-span-2">Description: {show(row.description)}</p>{Array.isArray(row.image_urls) && row.image_urls.length > 0 && <div className="flex flex-wrap gap-2 sm:col-span-2">{row.image_urls.slice(0,5).map((url: string, imageIndex: number) => <a key={url} href={url} target="_blank" rel="noreferrer" title={`Product photo ${imageIndex+1}`}><img src={url} alt={`${heading} photo ${imageIndex+1}`} className="h-20 w-20 rounded-lg border border-white/10 object-cover"/></a>)}</div>}</>}
+                      {section === "orders" && <><p>Order code: {show(row.order_code)}</p><p>Customer: {show(row.customer_name)}</p><p>Phone: {show(row.customer_phone)}</p><p>Type: {show(row.order_type)}</p><p>Total: ₹{show(row.total_amount)}</p><p className="sm:col-span-2">Address: {show(row.delivery_address)}</p><p className="sm:col-span-2">Tracking token is securely stored as a hash; customers use their private tracking link.</p></>}
                       {section === "activity" && <p className="sm:col-span-2">Details: {show(row.details)}</p>}
                       <p className="text-xs text-slate-500 sm:col-span-2">Created: {showDate(row.created_at)}</p>
                     </div>
-                    {section === "applications" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("vendor_applications", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button>{status === "approved" && <button disabled={busy} onClick={() => void regenerateVendorCode(row.id)} className="rounded-lg border border-sky-300/40 bg-sky-300/10 px-3 py-2 text-xs font-semibold text-sky-200 disabled:opacity-50">{busy ? "Please wait…" : "Regenerate Activation Code"}</button>}<button disabled={busy || status === "rejected"} onClick={() => void changeStatus("vendor_applications", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
-                    {section === "shops" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("shops", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "paused"} onClick={() => void changeStatus("shops", row.id, "paused")} className="rounded-lg border border-amber-300/40 px-3 py-2 text-xs text-amber-200 disabled:opacity-50">Pause</button><button disabled={busy || status === "suspended"} onClick={() => void changeStatus("shops", row.id, "suspended")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Suspend</button></div>}
-                    {section === "products" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy || status === "approved"} onClick={() => void changeStatus("products", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy || status === "rejected"} onClick={() => void changeStatus("products", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                    {section === "applications" && status === "pending" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy} onClick={() => void changeStatus("vendor_applications", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy} onClick={() => void changeStatus("vendor_applications", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                    {section === "applications" && status === "approved" && <div className="mt-4 flex flex-wrap items-center gap-2"><span className="text-xs text-emerald-200">Application approved</span><button disabled={busy} onClick={() => void regenerateVendorCode(row.id)} className="rounded-lg border border-sky-300/40 bg-sky-300/10 px-3 py-2 text-xs font-semibold text-sky-200 disabled:opacity-50">{busy ? "Please wait…" : "Regenerate Activation Code"}</button></div>}
+                    {section === "applications" && status === "rejected" && <p className="mt-4 text-xs text-rose-200">Rejected application — approval actions are unavailable.</p>}
+                    {section === "shops" && <div className="mt-4 flex flex-wrap gap-2">{status !== "approved" && <button disabled={busy} onClick={() => void changeStatus("shops", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">{status === "paused" || status === "suspended" ? "Reactivate Shop" : "Approve Shop"}</button>}{status === "approved" && <span className="self-center text-xs text-emerald-200">Shop is approved (vendor activation may still be pending)</span>}{status === "approved" && <button disabled={busy} onClick={() => void changeStatus("shops", row.id, "paused")} className="rounded-lg border border-amber-300/40 px-3 py-2 text-xs text-amber-200 disabled:opacity-50">Pause</button>}{status !== "suspended" && <button disabled={busy} onClick={() => void changeStatus("shops", row.id, "suspended")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Suspend</button>}</div>}
+                    {section === "products" && status === "pending" && <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy} onClick={() => void changeStatus("products", row.id, "approved")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve</button><button disabled={busy} onClick={() => void changeStatus("products", row.id, "rejected")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject</button></div>}
+                    {section === "products" && status === "approved" && <p className="mt-4 text-xs text-emerald-200">Product approved and published.</p>}
+                    {section === "products" && row.pending_changes && Object.keys(row.pending_changes).length > 0 && <div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 p-3"><p className="font-semibold text-amber-100">Vendor changes waiting for approval</p><pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-slate-200">{JSON.stringify(row.pending_changes, null, 2)}</pre><div className="mt-3 flex flex-wrap gap-2"><button disabled={busy} onClick={() => void reviewProductChanges(row.id, "approve")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve Changes</button><button disabled={busy} onClick={() => void reviewProductChanges(row.id, "reject")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject Changes</button></div></div>}
+                    {section === "products" && status === "rejected" && <p className="mt-4 text-xs text-rose-200">Product rejected. Vendor must edit and resubmit it for review.</p>}
+                    {section === "orders" && (() => {
+                      const delivery = row.order_type === "delivery";
+                      const transitions: Record<string, string[]> = {
+                        pending: ["accepted", "cancelled"],
+                        accepted: ["preparing", "cancelled"],
+                        preparing: ["ready", "cancelled"],
+                        ready: delivery ? ["out_for_delivery", "completed", "cancelled"] : ["completed", "cancelled"],
+                        out_for_delivery: ["completed", "cancelled"],
+                      };
+                      const labels: Record<string, string> = {
+                        pending: "Naya order",
+                        accepted: "Order accept hua",
+                        preparing: "Taiyar ho raha hai",
+                        ready: delivery ? "Dispatch ke liye taiyar" : "Pickup ke liye taiyar",
+                        out_for_delivery: "Delivery ke liye nikal gaya",
+                        completed: "Order poora",
+                        cancelled: "Cancel",
+                      };
+                      const nextSteps = transitions[status] || [];
+                      return <div className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-300/5 p-3">
+                        <p className="text-sm font-semibold text-emerald-100">Order process</p>
+                        <p className="mt-1 text-xs text-slate-300">{delivery ? "Home delivery · Payment: Cash on Delivery (COD)" : "Customer shop se pickup karega · Takeaway"}</p>
+                        <p className="mt-2 text-xs text-slate-400">Agla sahi step chunein. Galat ya aage ke status ke buttons nahi dikhaye jayenge.</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {nextSteps.map(next => <button key={next} disabled={busy} onClick={() => void changeStatus("townmarket_orders", row.id, next)} className={next === "cancelled" ? "rounded-lg border border-rose-300/40 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40" : "rounded-lg bg-emerald-300 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-40"}>{labels[next]}</button>)}
+                          {nextSteps.length === 0 && <span className="text-xs text-emerald-200">Ye order process complete hai.</span>}
+                        </div>
+                      </div>;
+                    })()}
                   </article>
                 );
               })}

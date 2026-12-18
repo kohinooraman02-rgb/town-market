@@ -4,11 +4,12 @@ import { createClient } from "@supabase/supabase-js";
 export const runtime = "nodejs";
 
 const ADMIN_EMAIL = "bencherspride@gmail.com";
-const TABLES = new Set(["vendor_applications", "shops", "products", "admin_activity"]);
+const TABLES = new Set(["vendor_applications", "shops", "products", "admin_activity", "townmarket_orders"]);
 const ALLOWED_STATUS: Record<string, Set<string>> = {
   vendor_applications: new Set(["contacted", "rejected"]),
   shops: new Set(["approved", "paused", "suspended"]),
   products: new Set(["approved", "rejected"]),
+  townmarket_orders: new Set(["pending", "accepted", "preparing", "ready", "out_for_delivery", "completed", "cancelled"]),
 };
 
 async function adminDb(request: NextRequest) {
@@ -46,5 +47,22 @@ export async function PATCH(request: NextRequest) {
   if (!id || !ALLOWED_STATUS[table]?.has(status)) return NextResponse.json({ error: "Invalid status update." }, { status: 400 });
   const { error } = await access.db.from(table).update({ status, updated_at: new Date().toISOString() }).eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 502 });
+
+  // Rejecting an application must also disable any shop previously created
+  // from that application, so it cannot remain publicly active/approved.
+  if (table === "vendor_applications" && status === "rejected") {
+    const { error: shopError } = await access.db
+      .from("shops")
+      .update({ status: "suspended", is_active: false, updated_at: new Date().toISOString() })
+      .eq("application_id", id);
+    if (shopError) {
+      return NextResponse.json({
+        ok: true,
+        warning: "Application rejected, but its linked shop could not be suspended automatically. Please suspend it from Shop Management.",
+        shopError: shopError.message
+      }, { status: 200 });
+    }
+  }
+
   return NextResponse.json({ ok: true });
 }

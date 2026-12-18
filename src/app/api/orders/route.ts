@@ -9,6 +9,20 @@ function dbClient() {
   if (!url || !key) throw new Error("Order service configuration missing.");
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
+function authClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)?.trim();
+  if (!url || !key) throw new Error("Customer auth configuration missing.");
+  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+}
+async function customerFromRequest(request: NextRequest) {
+  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "") || "";
+  if (!token) return { user: null, token: "" };
+  const { data, error } = await authClient().auth.getUser(token);
+  if (error || !data.user) throw new Error("Customer login session invalid hai. Dobara login karein.");
+  return { user: data.user, token };
+}
+}
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export async function POST(request: NextRequest) {
@@ -45,6 +59,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Same product ko cart mein ek hi line mein rakhein." }, { status: 400 });
     }
 
+    const { user } = await customerFromRequest(request);
     const db = dbClient();
     // Friendly early validation; the SQL function repeats this check inside
     // the stock-locking transaction after marketplace_integrity_hardening.sql.
@@ -81,6 +96,14 @@ export async function POST(request: NextRequest) {
     }
     const order = Array.isArray(data) ? data[0] : data;
     if (!order?.order_id || !order?.order_code) throw new Error("Order confirmation missing.");
+    if (user) {
+      const { error: linkError } = await db.from("townmarket_orders")
+        .update({ customer_id: user.id }).eq("id", order.order_id);
+      if (linkError) {
+        console.error("Customer order linking failed:", linkError);
+        throw new Error("Order bana, lekin account se link nahi ho paaya. Tracking token save rahega.");
+      }
+    }
     return NextResponse.json({
       ok: true,
       order: { id: order.order_id, code: order.order_code, total: Number(order.total_amount) },

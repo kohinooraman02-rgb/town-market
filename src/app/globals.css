@@ -48,7 +48,7 @@ button{cursor:pointer}
 .list-heading span{font-size:10px;color:#839087}
 .shop-card{width:100%;display:flex;align-items:center;gap:10px;padding:11px 4px;border:0;border-bottom:1px solid #edf1ed;background:#fff;text-align:left;border-radius:8px}
 .shop-card.selected{background:#f0f8f1}
-.shop-emoji{width:38px;height:38px;border-radius:11px;background:#f0f5f0;display:grid;place-items:center;font-size:19px;flex:none}
+.shop-emoji{width:38px;height:38px;border-radius:11px;background:#f0f5f0;display:grid;place-items:center;font-size:19px;flex:none;overflow:hidden}.shop-emoji img{width:100%;height:100%;object-fit:cover}
 .shop-info{min-width:0;flex:1}
 .shop-info strong{display:block;color:#25382c;font-size:11px;margin-bottom:5px}
 .shop-info small{display:block;color:#7c897f;font-size:9px;line-height:1.4}

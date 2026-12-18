@@ -35,11 +35,12 @@ export async function POST(request: NextRequest) {
     const { data: claimed, error: claimError } = await db.from("vendor_access_codes")
       .update({ used_at: new Date().toISOString() }).eq("id", access.id).is("used_at", null).select("id").maybeSingle();
     if (claimError || !claimed) return NextResponse.json({ error: "Code use ho chuka hai. Page refresh karke dobara check karein." }, { status: 409 });
-    const { error: activateError } = await db.from("shops").update({ is_active: true, updated_at: new Date().toISOString() })
-      .eq("id", shop.id).eq("status", "approved");
-    if (activateError) {
+    const { data: activated, error: activateError } = await db.from("shops")
+      .update({ is_active: true, updated_at: new Date().toISOString() })
+      .eq("id", shop.id).eq("status", "approved").select("id").maybeSingle();
+    if (activateError || !activated) {
       await db.from("vendor_access_codes").update({ used_at: null }).eq("id", access.id);
-      return NextResponse.json({ error: "Shop activate nahi hui. Dobara try karein ya Admin se sampark karein." }, { status: 502 });
+      return NextResponse.json({ error: "Shop activate nahi hui. Admin se sampark karein aur dobara try karein." }, { status: 409 });
     }
     await db.from("admin_activity").insert({ event_type: "vendor_activated", title: "Vendor shop activated", details: { application_id: access.application_id, shop_id: shop.id } });
     return NextResponse.json({ ok: true, message: "Aapki shop activate ho gayi hai. TownMarket mein aapka swagat hai!" });

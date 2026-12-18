@@ -1,5 +1,7 @@
 "use client";
 
+import PromoBanner from "../PromoBanner";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Search, Share2, Store } from "lucide-react";
@@ -48,6 +50,7 @@ export default function ShopsPage() {
         <label className="mt-6 flex h-12 items-center gap-3 rounded-2xl bg-white px-4 text-slate-600 shadow-xl"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Shop, category ya address search karein…" className="w-full bg-transparent text-sm outline-none"/></label>
       </div>
     </header>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6"><PromoBanner eyebrow="ADVERTISE YOUR BUSINESS" title="Kherli ki dukaano ko ek hi jagah par laayein" description="Apni shop ko TownMarket par list karein aur naye local customers tak pahunchein." /></div>
     <section className="mx-auto max-w-7xl px-4 py-7 sm:px-6">
       <div className="mb-5 flex gap-2 overflow-x-auto pb-2">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?"shrink-0 rounded-full bg-[#147447] px-4 py-2.5 text-sm font-bold text-white":"shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600"}>{c}</button>)}</div>
       {loading ? <div className="rounded-3xl bg-white p-12 text-center text-slate-500">Local shops load ho rahi hain…</div> :

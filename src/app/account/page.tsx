@@ -55,14 +55,14 @@ export default function CustomerAccountPage() {
         <p className="mt-5 text-xs font-black tracking-[.2em] text-orange-200">MY ACCOUNT</p>
         <h1 className="mt-2 text-3xl font-black">{name || "Welcome!"}</h1>
         <p className="mt-2 text-sm text-emerald-50">{phone}</p>
-        <span className="mt-4 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold">Mobile verified</span>
+        <span className="mt-4 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold">Customer account</span>
       </header>
       <section className="mt-5 grid gap-3 sm:grid-cols-2">
         <Link href="/orders" className="flex items-center gap-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm"><Package className="text-emerald-700"/><span><strong className="block">My Orders</strong><small className="text-slate-500">Apne orders aur tracking</small></span></Link>
         <Link href="/wishlist" className="flex items-center gap-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm"><Heart className="text-rose-500"/><span><strong className="block">My Wishlist</strong><small className="text-slate-500">Saved products</small></span></Link>
       </section>
       <button onClick={()=>void logout()} disabled={busy} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-3 font-bold text-rose-700 disabled:opacity-60"><LogOut size={17}/>{busy?"Logging out…":"Logout"}</button>
-      <p className="mt-4 text-center text-xs leading-5 text-slate-500">Aapka account mobile number se secure hai. Apna OTP kisi ke saath share na karein.</p>
+      <p className="mt-4 text-center text-xs leading-5 text-slate-500">Aapka account mobile number aur password se protected hai. Apna password kisi ke saath share na karein.</p>
     </div>
   </main>;
 }

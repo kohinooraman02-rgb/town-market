@@ -468,3 +468,59 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
 .town-basket-promo{background:#0d603d url('/town-basket-promo.svg') center/cover no-repeat!important;border-color:#f5a04455!important}
 .town-basket-promo:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a4c32f2 0%,#0b6745df 58%,#0b674522 100%);z-index:-1;pointer-events:none}
 @media(max-width:600px){.brand-logo{width:158px;max-height:43px}.brand-cover{margin:12px 0 5px;border-radius:15px}.brand-cover img{min-height:145px;object-fit:cover;object-position:left center}.footer-logo{width:165px}}
+
+
+/* Town Basket home merchandising — category discovery, local value and seller cards */
+.visual-discovery{padding:clamp(17px,2.8vw,28px)}
+.visual-discovery-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.visual-section-subtitle{margin:7px 0 0;color:#718176;font-size:13px}
+.section-link{display:inline-flex;align-items:center;gap:7px;flex:none;color:#137849;font-size:12px;font-weight:850;text-decoration:none}
+.section-link:hover{color:#ed7b1b}
+.visual-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.visual-category-card{position:relative;display:block;width:100%;height:176px;overflow:hidden;border:0;padding:0;text-align:left;background:#e7f0e8;cursor:pointer;text-decoration:none}
+.visual-category-card img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .45s ease}
+.visual-category-card:hover img{transform:scale(1.06)}
+.visual-card-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 24%,#071d13c9 100%)}
+.visual-card-copy{position:absolute;left:15px;right:12px;bottom:14px;display:flex;flex-direction:column;gap:4px;color:#fff}
+.visual-card-copy strong{font-size:14px;font-weight:900;line-height:1.2}
+.visual-card-copy small{font-size:11px;color:#e2f3e7}
+.visual-card-arrow{position:absolute;right:13px;top:12px;width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#e87517;font-weight:900}
+.basket-deals-strip{position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:center;margin:20px 0;padding:clamp(22px,4vw,38px);overflow:hidden;border-radius:24px;background:radial-gradient(circle at 90% 5%,#ff9b2533,transparent 30%),linear-gradient(120deg,#0b432e,#126b43 66%,#1b8752);color:#fff;box-shadow:0 16px 38px #0c4b3022}
+.basket-deals-kicker{font-size:10px;font-weight:900;letter-spacing:2.3px;color:#bce9c9}
+.basket-deals-copy h2{max-width:520px;margin:10px 0;font-size:clamp(24px,3.2vw,37px);font-weight:950;line-height:1.08;letter-spacing:-1.2px}
+.basket-deals-copy h2 em{color:#ffb04a;font-style:normal}
+.basket-deals-copy p{max-width:520px;color:#e0f1e5;font-size:13px;line-height:1.7}
+.basket-deals-copy>a{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:12px 17px;border-radius:12px;background:#ff9a28;color:#173d2b;font-size:12px;font-weight:900;text-decoration:none}
+.basket-benefits{display:grid;gap:10px}
+.basket-benefits>div{display:grid;grid-template-columns:38px 1fr;column-gap:10px;align-items:center;padding:12px 14px;border:1px solid #ffffff28;border-radius:14px;background:#ffffff12}
+.basket-benefits>div>span{grid-row:span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ff9a2825;color:#ffc06c;font-size:11px;font-weight:900}
+.basket-benefits strong{font-size:13px}.basket-benefits small{margin-top:2px;color:#d3ebdc;font-size:10px}
+.seller-showcase{margin:20px 0;padding:clamp(17px,2.8vw,28px);border:1px solid #e0ebe2;border-radius:23px;background:linear-gradient(145deg,#fff,#f7fbf7);box-shadow:0 12px 34px #183e2509}
+.seller-showcase-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:17px}
+.seller-showcase-heading h2{margin:3px 0 5px;color:#173b29;font-size:clamp(20px,2.7vw,27px);font-weight:950;letter-spacing:-.8px}
+.seller-showcase-heading p:not(.eyebrow){color:#718176;font-size:12px}
+.seller-showcase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.seller-feature-card{min-width:0;overflow:hidden;border:1px solid #e3ece5;border-radius:16px;background:#fff;color:inherit;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+.seller-feature-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px #173d2514}
+.seller-feature-image{height:112px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#e6f4e9,#fff0dc);color:#16764a}
+.seller-feature-image img{width:100%;height:100%;object-fit:cover}
+.seller-feature-info{display:flex;flex-direction:column;gap:5px;padding:13px}
+.seller-feature-info>small{color:#e57b1c;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.seller-feature-info>strong{overflow:hidden;color:#173b29;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.seller-feature-info>span{overflow:hidden;color:#78867c;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.seller-feature-info>em{display:inline-flex;align-items:center;gap:5px;margin-top:5px;color:#147647;font-size:10px;font-style:normal;font-weight:900}
+.seller-showcase-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:125px;border:1px dashed #cfe1d3;border-radius:15px;background:#fbfefb;color:#64806c;text-align:center;font-size:12px;padding:18px}
+.seller-showcase-empty strong{color:#17462f;font-size:15px}.seller-showcase-empty a{display:inline-flex;align-items:center;gap:6px;margin-top:5px;color:#137849;font-weight:900;text-decoration:none}
+@media(max-width:760px){
+ .visual-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .visual-category-card{height:132px;border-radius:14px}
+ .visual-card-copy{left:10px;bottom:10px}.visual-card-copy strong{font-size:11px}.visual-card-copy small{font-size:9px}
+ .visual-discovery-heading,.seller-showcase-heading{align-items:flex-start}
+ .basket-deals-strip{grid-template-columns:1fr;gap:18px;border-radius:19px}
+ .basket-deals-copy h2{font-size:27px}
+ .basket-benefits{grid-template-columns:1fr}
+ .seller-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .seller-feature-image{height:96px}.seller-feature-info{padding:10px}.seller-feature-info>strong{font-size:12px}
+}
+@media(max-width:380px){.visual-category-card{height:116px}.seller-showcase-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.visual-category-card img,.seller-feature-card{transition:none}}

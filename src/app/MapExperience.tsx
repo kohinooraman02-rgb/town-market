@@ -10,7 +10,7 @@ type Shop = {
   category: string;
   description: string;
   address: string;
-  position: [number, number];
+  position: [number, number] | null;
   emoji: string;
 };
 
@@ -162,7 +162,7 @@ export default function MapExperience() {
     if (!map || !mapReady) return;
 
     markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = filteredShops.map((shop) => {
+    markersRef.current = filteredShops.filter((shop): shop is Shop & { position: [number, number] } => Boolean(shop.position)).map((shop) => {
       const element = document.createElement("button");
       element.type = "button";
       element.className = "town-map-marker";
@@ -242,7 +242,7 @@ export default function MapExperience() {
 
   const focusShop = (shop: Shop) => {
     setSelectedShop(shop);
-    mapRef.current?.flyTo({ center: shop.position, zoom: 17, pitch: is3D ? 58 : 0, duration: 900 });
+    if (shop.position) mapRef.current?.flyTo({ center: shop.position, zoom: 17, pitch: is3D ? 58 : 0, duration: 900 });
   };
 
   return (
@@ -253,7 +253,7 @@ export default function MapExperience() {
         <a className="brand" href="#"><span className="brand-mark"><Store size={22} /></span><span>Town<span className="brand-accent">Market</span><small>Your town, all in one place</small></span></a>
         <div className="header-right"><span className="header-pill"><span className="live-dot" /> Kherli, Rajasthan</span><a className="header-join" href="/products" aria-label="Shop Products" title="Shop Products"><ShoppingBag size={18} /><span>Products</span></a><a className="header-join" href="/cart" aria-label="Cart" title="Cart"><ShoppingCart size={18} /><span>Cart</span></a><a className="header-join" href="/vendor/login" aria-label="Vendor Login" title="Vendor Login"><LogIn size={18} /><span>Login</span></a><a className="header-join" href="/vendor/register" aria-label="Add your shop" title="Add your shop"><UserPlus size={18} /><span>Register</span></a></div>
       </header>
-      <nav className="mobile-bottom-nav" aria-label="Quick navigation"><a href="#top"><Home size={18} /><span>Home</span></a><a href="#map"><MapIcon size={18} /><span>Map</span></a><a href="#shops"><List size={18} /><span>Shops</span></a><a href="/products"><Store size={18} /><span>Products</span></a><a href="/cart"><Box size={18} /><span>Cart</span></a><a href="/vendor/register"><UserPlus size={18} /><span>Register</span></a></nav>
+      <nav className="mobile-bottom-nav" aria-label="Quick navigation"><a href="#top"><Home size={18} /><span>Home</span></a><a href="#map"><MapIcon size={18} /><span>Map</span></a><a href="/shops"><List size={18} /><span>Shops</span></a><a href="/products"><Store size={18} /><span>Products</span></a><a href="/cart"><Box size={18} /><span>Cart</span></a><a href="/vendor/register"><UserPlus size={18} /><span>Register</span></a></nav>
 
       <section className="welcome-section">
         <div>
@@ -310,10 +310,10 @@ export default function MapExperience() {
             <p className="demo-note">{shopsLoading ? "Approved aur active local shops load ho rahi hain..." : "Yahan TownMarket par approved aur active shops dikhengi."}</p>
           </aside>
         </div>
-        {selectedShop && <div className="selected-shop"><div><strong>{selectedShop.emoji} {selectedShop.name}</strong><p>{selectedShop.description}</p><small>{selectedShop.address}</small></div><button onClick={() => setSelectedShop(null)} aria-label="Close shop details"><X size={18} /></button></div>}
+        {selectedShop && <div className="selected-shop"><div><strong>{selectedShop.emoji} {selectedShop.name}</strong><p>{selectedShop.description}</p><small>{selectedShop.address}</small><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedShop.address)}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">Directions ↗</a><a href={`/shops/${selectedShop.id}`} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white">Open shop <ArrowRight size={14}/></a></div><button onClick={() => setSelectedShop(null)} aria-label="Close shop details"><X size={18} /></button></div>}
       </section>
       <section className="join-banner" id="join"><div><p className="eyebrow">LOCAL BUSINESS GROWTH</p><h2>Apni dukaan ko TownMarket par laayein</h2><p>Local customers tak pahunchne ke liye apni shop details register karein.</p></div><div className="join-actions"><a className="share-town-button" href="/vendor/register"><UserPlus size={18} /> Register your shop</a><button className="share-town-button" onClick={shareTown}><Share2 size={17} /> Share TownMarket</button></div></section>
-      <footer className="market-footer"><div className="footer-brand"><span className="footer-mark"><Store size={19} /></span><strong>Town<span>Market</span></strong></div><p>Apne shehar ki dukaan, ab aapke paas.</p><div className="footer-links"><a href="#top">Home</a><a href="#explore">Explore</a><a href="/vendor/register">Apni dukaan jodein</a><button onClick={shareTown}>Share website</button></div><small>© {new Date().getFullYear()} TownMarket · Kherli, Rajasthan</small></footer>
+      <footer className="market-footer"><div className="footer-brand"><span className="footer-mark"><Store size={19} /></span><strong>Town<span>Market</span></strong></div><p>Apne shehar ki dukaan, ab aapke paas.</p><div className="footer-links"><a href="#top">Home</a><a href="#explore">Explore Map</a><a href="/shops">All Shops</a><a href="/vendor/register">Apni dukaan jodein</a><button onClick={shareTown}>Share website</button></div><small>© {new Date().getFullYear()} TownMarket · Kherli, Rajasthan</small></footer>
     </main>
   );
 }

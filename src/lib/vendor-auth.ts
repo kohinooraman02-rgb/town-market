@@ -30,7 +30,7 @@ export async function currentVendor(request: NextRequest) {
     .eq("session_token_hash", sha(token)).maybeSingle();
   if (!account || !account.session_expires_at || new Date(account.session_expires_at).getTime() < Date.now()) return null;
   const { data: shop } = await db.from("shops")
-    .select("id,shop_name,name,owner_name,phone,whatsapp_number,email,category,address,description,is_active,status")
+    .select("id,shop_name,name,owner_name,phone,whatsapp_number,email,category,address,description,logo_url,cover_url,latitude,longitude,is_active,status")
     .eq("id", account.shop_id).eq("is_active", true).maybeSingle();
   if (!shop) return null;
   return { account, shop };

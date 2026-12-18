@@ -3,7 +3,7 @@
 import PromoBanner from "../../PromoBanner";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, MapPin, Store, ShoppingCart, Check, Share2, Ruler, Truck, ShieldCheck } from "lucide-react";
+import { ArrowLeft, MapPin, Store, ShoppingCart, Check, Share2, Ruler, Truck, ShieldCheck, Heart } from "lucide-react";
 import { useParams } from "next/navigation";
 
 type Variant = { id: string; color: string; size: string; price: number; sale_price: number | null; stock_quantity: number; image_urls: string[]; sku?: string };
@@ -28,6 +28,7 @@ export default function ProductDetailPage() {
   const [selectedImage, setSelectedImage] = useState(0);
   const [shareMessage, setShareMessage] = useState("");
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [isWishlisted, setIsWishlisted] = useState(false);
 
   useEffect(() => {
     if (!params.id) return;
@@ -39,6 +40,8 @@ export default function ProductDetailPage() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [params.id]);
+
+  useEffect(() => { if (!product) return; try { const saved = JSON.parse(localStorage.getItem("townmarket-wishlist-v1") || "[]"); setIsWishlisted(Array.isArray(saved) && saved.includes(product.id)); } catch { setIsWishlisted(false); } }, [product?.id]);
 
   const variants = product?.variants || [];
   const selectedVariant = useMemo(() => variants.find(v => v.id === selectedVariantId) || null, [variants, selectedVariantId]);
@@ -56,6 +59,15 @@ export default function ProductDetailPage() {
     const next = options.find(v => v.stock_quantity > 0) || options[0];
     if (next) { setSelectedVariantId(next.id); setSelectedImage(0); setAdded(false); }
   }
+  function toggleWishlist() {
+    if (!product) return;
+    let saved: string[] = [];
+    try { const value = JSON.parse(localStorage.getItem("townmarket-wishlist-v1") || "[]"); saved = Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : []; } catch { saved = []; }
+    const next = saved.includes(product.id) ? saved.filter(id => id !== product.id) : [...saved, product.id];
+    localStorage.setItem("townmarket-wishlist-v1", JSON.stringify(next));
+    setIsWishlisted(next.includes(product.id));
+  }
+
   function addToCart() {
     if (!product || (variants.length && (!selectedVariant || selectedVariant.stock_quantity <= 0))) return;
     const key = "townmarket-cart-v1";
@@ -91,7 +103,7 @@ export default function ProductDetailPage() {
       <div className="p-2 sm:p-5">
         <div className="relative aspect-[4/5] max-h-[680px] overflow-hidden rounded-2xl bg-slate-100 sm:aspect-square">
           {gallery[selectedImage] ? <img src={gallery[selectedImage]} alt={product.name} className="h-full w-full object-contain mix-blend-multiply"/> : <div className="flex h-full items-center justify-center text-7xl">🛍️</div>}
-          <button type="button" onClick={shareProduct} aria-label="Share product" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/95 text-slate-800 shadow"><Share2 size={18}/></button>
+          <div className="absolute right-3 top-3 flex gap-2"><button type="button" onClick={toggleWishlist} aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={isWishlisted} className="grid h-10 w-10 place-items-center rounded-full bg-white/95 text-rose-600 shadow"><Heart size={18} fill={isWishlisted ? "currentColor" : "none"}/></button><button type="button" onClick={shareProduct} aria-label="Share product" className="grid h-10 w-10 place-items-center rounded-full bg-white/95 text-slate-800 shadow"><Share2 size={18}/></button></div>
         </div>
         {gallery.length>1&&<div className="mt-3 flex gap-2 overflow-x-auto pb-1">{gallery.map((url,index)=><button type="button" key={url+index} onClick={()=>setSelectedImage(index)} aria-label={`Show product photo ${index+1}`} className={selectedImage===index?"shrink-0 rounded-xl ring-2 ring-emerald-600 ring-offset-2":"shrink-0 rounded-xl border border-slate-100 opacity-80"}><img src={url} alt={`Product photo ${index+1}`} className="h-[72px] w-[72px] rounded-xl object-cover"/></button>)}</div>}
       </div>

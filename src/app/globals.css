@@ -524,3 +524,72 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
 }
 @media(max-width:380px){.visual-category-card{height:116px}.seller-showcase-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.visual-category-card img,.seller-feature-card{transition:none}}
+
+
+/* Town Basket featured partner carousel */
+.tb-hero-carousel{position:relative;isolation:isolate;width:100%;aspect-ratio:1600/620;min-height:270px;max-height:470px;margin:18px 0 12px;overflow:hidden;border-radius:24px;background:#0b4b32;box-shadow:0 16px 42px #123f2b20;color:#fff}
+.tb-hero-image,.tb-hero-town-art,.tb-hero-shade{position:absolute;inset:0;width:100%;height:100%}
+.tb-hero-image{z-index:-3;background-position:center 42%;background-size:cover;transform:scale(1.015);animation:tb-hero-image-in .65s ease both}
+.tb-hero-town-art{z-index:-2;object-fit:cover;object-position:center}
+.tb-hero-shade{z-index:-1;background:linear-gradient(90deg,#063b29f5 0%,#0b573bdc 43%,#092d1e38 100%)}
+.tb-hero-fashion .tb-hero-shade{background:linear-gradient(90deg,#101a18f5 0%,#15241fe8 42%,#17231f38 100%)}
+.tb-hero-shops .tb-hero-shade{background:linear-gradient(90deg,#073b2af2 0%,#0d6845d9 45%,#0c3b2a40 100%)}
+.tb-hero-content{position:absolute;left:clamp(22px,6vw,82px);top:50%;width:min(57%,650px);transform:translateY(-50%);animation:tb-hero-content-in .45s ease both}
+.tb-hero-eyebrow{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff18;color:#fff;font-size:clamp(9px,.85vw,12px);font-weight:900;letter-spacing:.15em}
+.tb-hero-content h2{margin:18px 0 10px;color:#fff;font-size:clamp(30px,4.4vw,66px);font-weight:950;line-height:1.02;letter-spacing:-.045em}
+.tb-hero-content p{max-width:520px;margin:10px 0 22px;color:#f0f8f2;font-size:clamp(12px,1.15vw,16px);line-height:1.65}
+.tb-hero-cta{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 19px;border-radius:13px;background:linear-gradient(100deg,#ffb13b,#ff861e);color:#173c2b;text-decoration:none;font-size:13px;font-weight:900;box-shadow:0 8px 22px #061d1240;transition:transform .2s ease}
+.tb-hero-cta:hover{transform:translateY(-2px)}
+.tb-hero-controls{position:absolute;right:clamp(15px,3vw,36px);bottom:20px;left:clamp(22px,6vw,82px);display:flex;align-items:end;justify-content:space-between;gap:14px}
+.tb-hero-thumbnails{display:flex;gap:8px;min-width:0}
+.tb-hero-thumb{display:flex;align-items:center;gap:8px;min-height:43px;padding:6px 11px;border:1px solid #ffffff55;border-radius:11px;background:#0b281e88;color:#fff;backdrop-filter:blur(10px);cursor:pointer;transition:background .2s,border-color .2s}
+.tb-hero-thumb>span{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#ffffff20;color:#ffbd58;font-size:10px;font-weight:950}
+.tb-hero-thumb small{font-size:10px;font-weight:800;white-space:nowrap}
+.tb-hero-thumb.active{border-color:#ffb13b;background:#fff;color:#16442e}
+.tb-hero-thumb.active>span{background:#fff0d9;color:#b45c0b}
+.tb-hero-buttons{display:flex;gap:6px;flex:none}
+.tb-hero-buttons button{display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff75;border-radius:50%;background:#0b281e88;color:#fff;backdrop-filter:blur(10px)}
+.tb-hero-buttons button:hover{background:#fff;color:#16442e}
+.tb-hero-progress{position:absolute;right:0;bottom:0;left:0;height:4px;background:#ffffff38}
+.tb-hero-progress span{display:block;width:100%;height:100%;transform-origin:left;background:#ffad35;animation:tb-hero-progress 5.2s linear}
+.tb-hero-progress span.paused{animation-play-state:paused}
+.tb-partner-wordmark{display:inline-flex;flex-direction:column;gap:4px;margin:18px 0 4px;padding:11px 17px;border:1px solid #ffffff66;border-radius:12px;background:#ffffffed;color:#183b2c;box-shadow:0 8px 25px #0003}
+.tb-partner-small{font-size:8px;font-weight:900;letter-spacing:.22em;color:#9b6425}
+.tb-partner-wordmark strong{font-size:clamp(22px,3vw,43px);font-weight:1000;line-height:1;letter-spacing:.015em}
+.tb-partner-wordmark i{color:#e27c20;font-style:normal}
+.tb-hero-content .tb-fashion-headline{margin:8px 0 4px;color:#fff;font-size:clamp(25px,3.4vw,48px);font-weight:950;letter-spacing:-.04em;line-height:1.05}
+@keyframes tb-hero-content-in{from{opacity:0;transform:translate(12px,-48%)}to{opacity:1;transform:translate(0,-50%)}}
+@keyframes tb-hero-image-in{from{opacity:.55;transform:scale(1.04)}to{opacity:1;transform:scale(1.015)}}
+@keyframes tb-hero-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:650px){
+ .tb-hero-carousel{aspect-ratio:4/3;min-height:300px;max-height:390px;margin:12px 0 10px;border-radius:18px}
+ .tb-hero-image{background-position:62% center}
+ .tb-hero-town-art{object-position:58% center}
+ .tb-hero-shade{background:linear-gradient(90deg,#063b29f2 0%,#0b573bcf 66%,#092d1e66 100%)}
+ .tb-hero-fashion .tb-hero-shade{background:linear-gradient(90deg,#101a18f2 0%,#15241fdc 68%,#17231f66 100%)}
+ .tb-hero-content{left:19px;top:43%;width:calc(100% - 38px);max-width:420px}
+ .tb-hero-content h2{font-size:clamp(29px,8vw,40px);margin:13px 0 8px}
+ .tb-hero-content p{max-width:310px;margin:7px 0 13px;font-size:11px;line-height:1.5}
+ .tb-hero-eyebrow{font-size:8px;padding:7px 10px;letter-spacing:.11em}
+ .tb-hero-cta{min-height:39px;padding:0 13px;font-size:11px;border-radius:10px}
+ .tb-hero-controls{right:12px;bottom:13px;left:13px;gap:8px;align-items:center}
+ .tb-hero-thumbnails{gap:5px}
+ .tb-hero-thumb{min-height:34px;padding:4px 7px;gap:5px;border-radius:9px}
+ .tb-hero-thumb>span{width:22px;height:22px;font-size:8px}
+ .tb-hero-thumb small{font-size:8px}
+ .tb-hero-buttons{gap:4px}
+ .tb-hero-buttons button{width:30px;height:30px}
+ .tb-partner-wordmark{margin:12px 0 3px;padding:9px 12px}
+ .tb-partner-wordmark strong{font-size:clamp(22px,6vw,31px)}
+ .tb-hero-content .tb-fashion-headline{font-size:clamp(23px,6.5vw,32px)}
+}
+@media(max-width:380px){
+ .tb-hero-carousel{min-height:285px}
+ .tb-hero-thumb{padding:4px 5px}
+ .tb-hero-thumb small{font-size:7px}
+ .tb-hero-buttons button{width:27px;height:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ .tb-hero-content,.tb-hero-image,.tb-hero-progress span{animation:none!important}
+ .tb-hero-cta,.tb-hero-thumb{transition:none}
+}

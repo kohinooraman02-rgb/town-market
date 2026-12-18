@@ -69,7 +69,7 @@ export default function NavigationLoader() {
       <div className="tm-loader-card">
         <div className="tm-loader-brand">
           <img className="tm-loader-logo-image" src="/town-basket-icon.svg" alt="" />
-          <span>Town<span>Market</span><small>APNO SHEHAR, APNI MARKET</small></span>
+          <span>Town Basket<small>YOUR TOWN. YOUR MARKET.</small></span>
         </div>
         <div className="tm-globe-scene" aria-hidden="true">
           <div className="tm-orbit tm-orbit-one" />

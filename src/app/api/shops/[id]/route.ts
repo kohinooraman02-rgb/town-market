@@ -13,7 +13,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     const db = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: shop, error: shopError } = await db
       .from("shops")
-      .select("id,shop_name,name,category,description,address,phone,whatsapp_number,email,logo_url,status")
+      .select("id,shop_name,name,category,description,address,phone,whatsapp_number,email,logo_url,cover_url,latitude,longitude,status")
       .eq("id", id)
       .eq("status", "approved")
       .maybeSingle();
@@ -48,6 +48,9 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
         whatsapp_number: shop.whatsapp_number || shop.phone || "",
         email: shop.email || "",
         logo_url: shop.logo_url || "",
+        cover_url: shop.cover_url || "",
+        latitude: shop.latitude,
+        longitude: shop.longitude,
       },
       products: products || [],
     }, { headers: { "Cache-Control": "no-store" } });

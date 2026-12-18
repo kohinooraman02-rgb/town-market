@@ -78,6 +78,7 @@ export default function SmartProductFields(props: Props) {
   const [custom, setCustom] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState({ color: "", colorCustom: "", size: "", sizeCustom: "", sku: "", price: props.basePrice, sale_price: "", stock_quantity: "0" });
   const [uploading, setUploading] = useState(false);
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const fields = configs[props.category] || configs.Other;
 
   function setAttribute(key: string, value: string) {
@@ -93,7 +94,8 @@ export default function SmartProductFields(props: Props) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Photo upload nahi hui.");
       const next = [...props.variants];
-      next[index] = { ...next[index], image_urls: [...next[index].image_urls, data.url].slice(0, 5) };
+      const colour = next[index].color;
+      next.forEach((variant, i) => { if (variant.color === colour) next[i] = { ...variant, image_urls: [...(variant.image_urls || []), data.url].slice(0, 5) }; });
       props.onVariantsChange(next);
     } catch (error) {
       alert(error instanceof Error ? error.message : "Photo upload failed.");
@@ -101,18 +103,25 @@ export default function SmartProductFields(props: Props) {
   }
 
   function addVariant() {
-    if (!draft.color && !draft.size) { alert("Colour ya Size mein se kam se kam ek select karein."); return; }
     const color = draft.color === "Custom" ? draft.colorCustom.trim() : draft.color;
-    const size = draft.size === "Custom" ? draft.sizeCustom.trim() : draft.size;
-    if (!color && !size) { alert("Custom Colour ya Size likhein."); return; }
-    const key = (color + "|" + size).toLowerCase();
-    if (props.variants.some(v => (v.color + "|" + v.size).toLowerCase() === key)) { alert("Ye Colour + Size pehle se add hai."); return; }
+    if (!color) { alert("Pehle colour select karein."); return; }
+    if (selectedSizes.length === 0) { alert("Is colour ke kam se kam ek size select karein."); return; }
     const price = Number(draft.price || props.basePrice);
     const stock = Number(draft.stock_quantity);
     const sale = draft.sale_price === "" ? null : Number(draft.sale_price);
-    if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 || (sale !== null && (sale < 0 || sale > price))) { alert("Variant ki price aur stock check karein."); return; }
-    props.onVariantsChange([...props.variants, { id: crypto.randomUUID(), color, size, sku: draft.sku, price, sale_price: sale, stock_quantity: stock, image_urls: [] }]);
+    if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 || (sale !== null && (sale < 0 || sale > price))) { alert("Price aur stock check karein."); return; }
+    const duplicates = selectedSizes.filter(size => props.variants.some(v => v.color.toLowerCase() === color.toLowerCase() && v.size.toLowerCase() === size.toLowerCase()));
+    if (duplicates.length) { alert("Is colour mein ye size pehle se hain: " + duplicates.join(", ")); return; }
+    const additions = selectedSizes.map(size => ({ id: crypto.randomUUID(), color, size, sku: "", price, sale_price: sale, stock_quantity: stock, image_urls: [] }));
+    props.onVariantsChange([...props.variants, ...additions]);
+    setSelectedSizes([]);
     setDraft({ color: "", colorCustom: "", size: "", sizeCustom: "", sku: "", price: props.basePrice, sale_price: "", stock_quantity: "0" });
+  }
+
+  function updateVariant(index: number, patch: Partial<ProductVariant>) {
+    const next = [...props.variants];
+    next[index] = { ...next[index], ...patch };
+    props.onVariantsChange(next);
   }
 
   return <section className="space-y-4 rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] p-4 sm:col-span-2">
@@ -135,16 +144,21 @@ export default function SmartProductFields(props: Props) {
     })}</div>}
     <div className="border-t border-white/10 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold">Colour & Size Variants</h3><p className="text-xs text-slate-400">Har colour/size ko alag add karein. Example: Beige / M add karein → Add Colour / Size dabayein → neeche Beige variant mein Beige shirt ki photos upload karein. Phir Maroon / M ke liye bhi yahi karein.</p></div><span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs text-emerald-200">{props.variants.length} added</span></div>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <label className="text-xs">Colour<select value={draft.color} onChange={e=>setDraft({...draft,color:e.target.value,colorCustom:""})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"><option value="">Choose colour</option>{colors.map(c=><option key={c}>{c}</option>)}<option value="Custom">+ Add Custom Colour</option></select>{draft.color==="Custom"&&<input value={draft.colorCustom} onChange={e=>setDraft({...draft,colorCustom:e.target.value})} placeholder="Type colour name" className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/>}</label>
-        <label className="text-xs">Size<select value={draft.size} onChange={e=>setDraft({...draft,size:e.target.value,sizeCustom:""})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"><option value="">Choose size (optional)</option>{sizes.map(s=><option key={s}>{s}</option>)}<option value="Custom">+ Add Custom Size</option></select>{draft.size==="Custom"&&<input value={draft.sizeCustom} onChange={e=>setDraft({...draft,sizeCustom:e.target.value})} placeholder="Type size" className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/>}</label>
-        <label className="text-xs">SKU (optional)<input value={draft.sku} onChange={e=>setDraft({...draft,sku:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/></label>
-        <label className="text-xs">Variant Price (₹)<input type="number" min="0" step="0.01" value={draft.price} onChange={e=>setDraft({...draft,price:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/></label>
-        <label className="text-xs">Sale Price (optional)<input type="number" min="0" step="0.01" value={draft.sale_price} onChange={e=>setDraft({...draft,sale_price:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/></label>
-        <label className="text-xs">Variant Stock<input type="number" min="0" step="1" value={draft.stock_quantity} onChange={e=>setDraft({...draft,stock_quantity:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/></label>
+      <div className="mt-3 space-y-3 rounded-xl bg-slate-950/50 p-3">
+        <p className="text-sm font-semibold text-emerald-100">1. Pehle ek colour choose karein</p>
+        <label className="block text-xs">Colour<select value={draft.color} onChange={e=>setDraft({...draft,color:e.target.value,colorCustom:""})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-3"><option value="">Choose colour</option>{colors.map(col=><option key={col}>{col}</option>)}<option value="Custom">+ Add Custom Colour</option></select>{draft.color==="Custom"&&<input value={draft.colorCustom} onChange={e=>setDraft({...draft,colorCustom:e.target.value})} placeholder="Colour name likhein" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/>}</label>
+        <p className="text-sm font-semibold text-emerald-100">2. Is colour ke saare available sizes select karein</p>
+        <div className="flex flex-wrap gap-2">{sizes.map(size=><label key={size} className={selectedSizes.includes(size)?"rounded-lg bg-emerald-300 px-3 py-2 text-sm font-bold text-slate-950":"rounded-lg border border-white/15 px-3 py-2 text-sm"}><input type="checkbox" className="mr-1" checked={selectedSizes.includes(size)} onChange={e=>setSelectedSizes(old=>e.target.checked?[...old,size]:old.filter(s=>s!==size))}/>{size}</label>)}</div>
+        <p className="text-sm font-semibold text-emerald-100">3. Starting price aur stock bharein (baad mein har size ki price alag kar sakte hain)</p>
+        <div className="grid gap-2 sm:grid-cols-2"><label className="text-xs">Default price (₹)<input type="number" min="1" step="0.01" value={draft.price} onChange={e=>setDraft({...draft,price:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/></label><label className="text-xs">Stock per size<input type="number" min="0" step="1" value={draft.stock_quantity} onChange={e=>setDraft({...draft,stock_quantity:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/></label></div>
+        <button type="button" onClick={addVariant} className="w-full rounded-lg bg-emerald-300 px-4 py-3 text-sm font-bold text-slate-950">+ Add this colour with selected sizes</button>
       </div>
-      <button type="button" onClick={addVariant} className="mt-3 rounded-lg bg-emerald-300 px-4 py-2 text-sm font-bold text-slate-950">+ Add Colour / Size</button>
-      {props.variants.length>0&&<div className="mt-4 space-y-3">{props.variants.map((v,i)=><article key={v.id} className="rounded-xl border border-white/10 bg-slate-950/60 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="font-semibold">{v.color||"Any colour"} · {v.size||"Any size"}</div><button type="button" onClick={()=>props.onVariantsChange(props.variants.filter((_,index)=>index!==i))} className="text-xs text-rose-300">Remove</button></div><p className="mt-1 text-xs text-slate-400">₹{v.sale_price??v.price} {v.sku? "· SKU "+v.sku:""}</p><label className="mt-2 block text-xs text-slate-300">Is colour ka stock<input type="number" min="0" step="1" value={v.stock_quantity} onChange={e=>{const next=[...props.variants];next[i]={...v,stock_quantity:Math.max(0,Math.floor(Number(e.target.value)||0))};props.onVariantsChange(next);}} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2"/></label><div className="mt-2 flex flex-wrap items-center gap-2"><label className="rounded-lg border border-white/15 px-3 py-2 text-xs">Is colour ki photos (max 5)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading||v.image_urls.length>=5} onChange={e=>{const file=e.target.files?.[0];void uploadVariantPhoto(i,file);e.target.value="";}} className="hidden"/></label><span className="text-xs text-slate-400">{v.image_urls.length}/5 photos</span></div><div className="mt-2 flex flex-wrap gap-2">{v.image_urls.map((url,j)=><div key={url} className="relative"><img src={url} alt="Variant photo" className="h-14 w-14 rounded-lg object-cover"/><button type="button" onClick={()=>{const next=[...props.variants];next[i]={...v,image_urls:v.image_urls.filter((_,k)=>k!==j)};props.onVariantsChange(next);}} className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1.5 text-xs">×</button></div>)}</div></article>)}</div>}
+      {Array.from(new Set(props.variants.map(v=>v.color))).map(color=><article key={color} className="mt-4 rounded-xl border border-emerald-300/20 bg-slate-950/60 p-3">
+        <h4 className="font-bold text-emerald-100">{color} colour</h4><p className="mt-1 text-xs text-slate-400">Is colour ki photos upload karein. Ye photos isi colour ke sabhi sizes par dikhengi.</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2"><label className="rounded-lg border border-white/15 px-3 py-2 text-xs">Upload {color} photos<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading||props.variants.filter(v=>v.color===color).every(v=>v.image_urls.length>=5)} onChange={e=>{const file=e.target.files?.[0];const idx=props.variants.findIndex(v=>v.color===color);if(file&&idx>=0)void uploadVariantPhoto(idx,file);e.target.value="";}} className="hidden"/></label><span className="text-xs text-slate-400">{Math.max(0,...props.variants.filter(v=>v.color===color).map(v=>v.image_urls.length))}/5 photos</span></div>
+        <div className="mt-2 flex flex-wrap gap-2">{(props.variants.find(v=>v.color===color)?.image_urls||[]).map((url,j)=><div key={url} className="relative"><img src={url} alt={color+" shirt"} className="h-14 w-14 rounded-lg object-cover"/><button type="button" onClick={()=>props.onVariantsChange(props.variants.map(v=>v.color===color?{...v,image_urls:v.image_urls.filter((_,k)=>k!==j)}:v))} className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1.5 text-xs">×</button></div>)}</div>
+        <div className="mt-3 space-y-2">{props.variants.map((v,i)=>v.color===color?<div key={v.id} className="grid grid-cols-2 gap-2 rounded-lg border border-white/10 p-2 sm:grid-cols-4"><div className="col-span-2 self-center text-sm font-semibold">{v.size||"Free Size"}</div><label className="text-xs">Price (₹)<input type="number" min="1" step="0.01" value={v.price} onChange={e=>updateVariant(i,{price:Number(e.target.value)||0})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-2 py-2"/></label><label className="text-xs">Stock<input type="number" min="0" step="1" value={v.stock_quantity} onChange={e=>updateVariant(i,{stock_quantity:Math.max(0,Math.floor(Number(e.target.value)||0))})} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-900 px-2 py-2"/></label><button type="button" onClick={()=>props.onVariantsChange(props.variants.filter((_,k)=>k!==i))} className="col-span-2 text-left text-xs text-rose-300">Remove {v.size||"size"}</button></div>:null)}</div>
+      </article>)}
     </div>
   </section>;
 }

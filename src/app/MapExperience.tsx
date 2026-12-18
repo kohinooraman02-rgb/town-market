@@ -7,6 +7,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type RasterLayerSpecification } from "maplibre-gl";
 import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus, Camera, ShoppingBag, ShoppingCart, LogIn } from "lucide-react";
 
+type HomeProduct = {
+  id: string;
+  name: string;
+  category: string | null;
+  price: number;
+  sale_price: number | null;
+  stock_quantity: number;
+  image_urls: string[] | null;
+  shop: { shop_name: string };
+};
+
 type Shop = {
   id: string;
   name: string;
@@ -27,6 +38,8 @@ export default function MapExperience() {
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [mapReady, setMapReady] = useState(false);
   const [shops, setShops] = useState<Shop[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<HomeProduct[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
   const [shopsLoading, setShopsLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
@@ -62,6 +75,22 @@ export default function MapExperience() {
         if (!cancelled) setSiteNotice("Dukaanon ki list abhi load nahi ho paayi. Thodi der baad refresh karein.");
       })
       .finally(() => { if (!cancelled) setShopsLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/products", { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Products load nahi hue.");
+        return result.products as HomeProduct[];
+      })
+      .then((items) => {
+        if (!cancelled) setFeaturedProducts(items.filter((item) => Number(item.stock_quantity) > 0).slice(0, 4));
+      })
+      .catch((error) => console.error("Homepage product showcase failed:", error))
+      .finally(() => { if (!cancelled) setProductsLoading(false); });
     return () => { cancelled = true; };
   }, []);
 
@@ -318,6 +347,11 @@ export default function MapExperience() {
             <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Footwear & More</strong><small>Naye local finds</small></span><span className="visual-card-arrow">↗</span>
           </a>
         </div>
+      </section>
+
+      <section className="home-products-showcase" aria-label="Featured local products">
+        <div className="seller-showcase-heading"><div><p className="eyebrow">SHOP FROM YOUR TOWN</p><h2>Trending products in your town</h2><p>Local sellers ke available products dekhein aur seedha order karein.</p></div><a href="/products" className="section-link">View all products <ArrowRight size={15} /></a></div>
+        {productsLoading ? <div className="home-products-empty">Products load ho rahe hain…</div> : featuredProducts.length ? <div className="home-products-grid">{featuredProducts.map((product) => { const amount = Number(product.sale_price ?? product.price); const oldAmount = Number(product.price); return <a href={`/products/${product.id}`} className="home-product-card" key={product.id}><span className="home-product-image">{product.image_urls?.[0] ? <img src={product.image_urls[0]} alt={product.name} loading="lazy" /> : <span aria-hidden="true">🛍️</span>}</span><span className="home-product-info"><small>{product.category || "Local pick"}</small><strong>{product.name}</strong><b>₹{amount.toLocaleString("en-IN")}{product.sale_price != null && oldAmount > amount ? <del>₹{oldAmount.toLocaleString("en-IN")}</del> : null}</b><em>{product.shop.shop_name} <span>· In stock</span></em></span></a>; })}</div> : <div className="home-products-empty"><strong>Local products jald hi yahan dikhenge.</strong><span>Approved sellers ke products yahan automatically show honge.</span><a href="/vendor/login">Seller login <ArrowRight size={14} /></a></div>}
       </section>
 
       <section className="basket-deals-strip" aria-label="Town Basket shopping benefits">

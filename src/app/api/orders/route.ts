@@ -91,12 +91,15 @@ export async function POST(request: NextRequest) {
     if (user) {
       const { error: linkError } = await db.from("townmarket_orders").update({ customer_id: user.id }).eq("id", order.order_id);
       if (linkError) {
+        // The order is already committed by the RPC. Never hide its tracking token
+        // behind an error response; that would leave the customer unable to track it.
         console.error("Customer order linking failed:", linkError);
-        return NextResponse.json({ error: "Order bana, lekin account history se link nahi ho paaya. Order number note karein." }, { status: 500 });
       }
     }
     return NextResponse.json({
       ok: true,
+      accountLinked: user ? !linkError : false,
+      ...(user && linkError ? { warning: "Order place ho gaya hai, lekin account history se link nahi hua. Tracking number save kar liya gaya hai." } : {}),
       order: { id: order.order_id, code: order.order_code, total: Number(order.total_amount) },
       trackingToken,
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
@@ -116,7 +119,13 @@ export async function GET(request: NextRequest) {
       const { data: orders, error } = await db.from("townmarket_orders")
         .select("id,order_code,status,total_amount,created_at")
         .eq("customer_id", user.id).order("created_at", { ascending: false }).limit(100);
-      if (error) throw error;
+      if (error) {
+        console.error("Account order history query failed:", error);
+        if (/customer_id|column .* does not exist/i.test(error.message || "")) {
+          return NextResponse.json({ error: "Account order history setup incomplete hai. Supabase migration dobara verify karein." }, { status: 503 });
+        }
+        throw error;
+      }
       return NextResponse.json({ orders: orders || [] }, { headers: { "Cache-Control": "no-store" } });
     }
     const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";

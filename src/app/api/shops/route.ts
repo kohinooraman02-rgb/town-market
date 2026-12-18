@@ -42,9 +42,7 @@ export async function GET() {
         category,
         description: String(shop.description || "TownMarket par local shop."),
         address: String(shop.address || "Kherli, Rajasthan"),
-        position: hasCoordinates
-          ? [lng, lat]
-          : [77.0331 + (index % 5) * 0.0007, 27.2027 + (index % 5) * 0.0005],
+        position: hasCoordinates ? [lng, lat] : null,
         emoji: categoryEmoji[category.toLowerCase()] || "🏪",
         logo_url: String(shop.logo_url || ""),
       };

@@ -21,8 +21,9 @@ export async function GET() {
     });
     const { data, error } = await db
       .from("shops")
-      .select("id, name, shop_name, category, description, address, latitude, longitude, is_active, status")
+      .select("id, name, shop_name, category, description, address, latitude, longitude, logo_url, is_active, status")
       .eq("is_active", true)
+      .eq("status", "approved")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -45,6 +46,7 @@ export async function GET() {
           ? [lng, lat]
           : [77.0331 + (index % 5) * 0.0007, 27.2027 + (index % 5) * 0.0005],
         emoji: categoryEmoji[category.toLowerCase()] || "🏪",
+        logo_url: String(shop.logo_url || ""),
       };
     });
 

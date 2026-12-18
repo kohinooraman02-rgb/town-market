@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Store } from "lucide-react";
 
+const benchersPrideLogo = "https://jvchlmwihyprbsoxkqed.supabase.co/storage/v1/object/public/product-images/8357e31e-e37f-4c54-91a7-9a9680d1a9f6/branding/logo-2d222712-ae83-4ed6-aa65-1fc940b2751b.jpg";
+
 const slides = [
   {
     id: "town",
@@ -79,9 +81,9 @@ export default function HeroBannerCarousel() {
       <div className="tb-hero-content" key={slide.id}>
         <span className="tb-hero-eyebrow">{slide.eyebrow}</span>
         {slide.id === "fashion" ? (
-          <div className="tb-partner-wordmark" aria-label="Benchers Pride">
-            <span className="tb-partner-small">FASHION PARTNER</span>
-            <strong>BENCHERS <i>PRIDE</i></strong>
+          <div className="tb-partner-logo-wrap" aria-label="Benchers Pride official vendor logo">
+            <span className="tb-partner-small">OFFICIAL FASHION PARTNER</span>
+            <img className="tb-partner-logo" src={benchersPrideLogo} alt="Benchers Pride logo" />
           </div>
         ) : <h2>{slide.title}</h2>}
         {slide.id === "fashion" ? <h3 className="tb-fashion-headline">Style that speaks.</h3> : null}
@@ -92,7 +94,7 @@ export default function HeroBannerCarousel() {
         <div className="tb-hero-thumbnails" aria-label="Choose banner">
           {slides.map((item, index) => (
             <button key={item.id} type="button" className={index === active ? "tb-hero-thumb active" : "tb-hero-thumb"} onClick={() => setActive(index)} aria-label={`Show ${item.id === "fashion" ? "Benchers Pride fashion partner" : item.title} banner`} aria-current={index === active ? "true" : undefined}>
-              <span>{item.id === "fashion" ? "BP" : item.id === "town" ? "TB" : "LOCAL"}</span>
+              <span>{item.id === "fashion" ? <img src={benchersPrideLogo} alt="" /> : item.id === "town" ? "TB" : "LOCAL"}</span>
               <small>{item.id === "fashion" ? "Fashion" : item.id === "town" ? "Town Basket" : "Local shops"}</small>
             </button>
           ))}

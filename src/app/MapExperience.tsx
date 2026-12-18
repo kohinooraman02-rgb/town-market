@@ -12,6 +12,8 @@ type Shop = {
   address: string;
   position: [number, number] | null;
   emoji: string;
+  logo_url?: string;
+  cover_url?: string;
 };
 
 const categories = ["All", "Grocery", "Medical", "Electronics", "Clothing"];
@@ -80,10 +82,19 @@ export default function MapExperience() {
   };
 
   const filteredShops = useMemo(() => shops.filter((shop) => {
-    const categoryMatch = activeCategory === "All" || shop.category === activeCategory;
-    const searchMatch = `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(search.toLowerCase());
+    const shopCategory = shop.category.toLowerCase().trim();
+    const categoryAliases: Record<string, RegExp> = {
+      Grocery: /grocery|kirana|general store|general shop|supermarket|provision/,
+      Medical: /medical|pharmacy|chemist|health|clinic/,
+      Electronics: /electronic|mobile|computer|accessor/,
+      Clothing: /cloth|fashion|garment|apparel|boutique/,
+    };
+    const categoryMatch = activeCategory === "All"
+      || shopCategory === activeCategory.toLowerCase()
+      || Boolean(categoryAliases[activeCategory]?.test(shopCategory));
+    const searchMatch = `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(search.trim().toLowerCase());
     return categoryMatch && searchMatch;
-  }), [activeCategory, search]);
+  }), [shops, activeCategory, search]);
 
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
@@ -167,11 +178,17 @@ export default function MapExperience() {
       element.type = "button";
       element.className = "town-map-marker";
       element.setAttribute("aria-label", shop.name);
-      element.innerHTML = `<span>${shop.emoji}</span>`;
+      const markerLabel = document.createElement("span");
+      markerLabel.textContent = shop.emoji;
+      element.appendChild(markerLabel);
       element.addEventListener("click", () => setSelectedShop(shop));
-      const popup = new maplibregl.Popup({ offset: 28, closeButton: false }).setHTML(
-        `<strong>${shop.name}</strong><br/><span>${shop.category} · ${shop.address}</span>`
-      );
+      const popupContent = document.createElement("div");
+      const popupTitle = document.createElement("strong");
+      popupTitle.textContent = shop.name;
+      const popupDetails = document.createElement("span");
+      popupDetails.textContent = `${shop.category} · ${shop.address}`;
+      popupContent.append(popupTitle, document.createElement("br"), popupDetails);
+      const popup = new maplibregl.Popup({ offset: 28, closeButton: false }).setDOMContent(popupContent);
       return new maplibregl.Marker({ element, anchor: "bottom" })
         .setLngLat(shop.position)
         .setPopup(popup)
@@ -202,7 +219,13 @@ export default function MapExperience() {
       (position) => {
         const coords: [number, number] = [position.coords.longitude, position.coords.latitude];
         mapRef.current?.flyTo({ center: coords, zoom: 16, pitch: is3D ? 58 : 0, essential: true });
-        if (mapRef.current) new maplibregl.Marker({ color: "#2563eb" }).setLngLat(coords).setPopup(new maplibregl.Popup().setText("You are here")).addTo(mapRef.current);
+        if (mapRef.current) {
+          const locationMarker = new maplibregl.Marker({ color: "#2563eb" })
+            .setLngLat(coords)
+            .setPopup(new maplibregl.Popup().setText("You are here"))
+            .addTo(mapRef.current);
+          markersRef.current.push(locationMarker);
+        }
         setLocating(false);
         setLocationMessage("Your location found.");
       },
@@ -267,15 +290,15 @@ export default function MapExperience() {
         <div className="visual-discovery-heading"><div><p className="eyebrow">DISCOVER YOUR NEIGHBOURHOOD</p><h2>Kherli ka bazaar, ek nazar mein</h2></div><span>Tap a card to explore</span></div>
         <div className="visual-category-grid">
           <button className="visual-category-card" onClick={() => { setActiveCategory("Grocery"); setVisitedCategories(current => current.includes("Grocery") ? current : [...current, "Grocery"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=85" alt="Fresh vegetables at a local market" />
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=85" alt="Fresh vegetables at a local market" loading="lazy" />
             <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Grocery & Fresh</strong><small>Rozmarra ki zaroorat</small></span><span className="visual-card-arrow">↗</span>
           </button>
           <button className="visual-category-card" onClick={() => { setActiveCategory("Clothing"); setVisitedCategories(current => current.includes("Clothing") ? current : [...current, "Clothing"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85" alt="Clothing and fashion shopping" />
+            <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85" alt="Clothing and fashion shopping" loading="lazy" />
             <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Fashion & Style</strong><small>Apne local stores</small></span><span className="visual-card-arrow">↗</span>
           </button>
           <button className="visual-category-card" onClick={() => { setActiveCategory("Electronics"); setVisitedCategories(current => current.includes("Electronics") ? current : [...current, "Electronics"]); document.getElementById("shops")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85" alt="Smartphone and electronics" />
+            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85" alt="Smartphone and electronics" loading="lazy" />
             <span className="visual-card-shade" /><span className="visual-card-copy"><strong>Electronics</strong><small>Mobile & accessories</small></span><span className="visual-card-arrow">↗</span>
           </button>
         </div>
@@ -306,7 +329,7 @@ export default function MapExperience() {
           </div>
           <aside className="shop-list" id="shops">
             <div className="list-heading"><h3>Shops near you</h3><span>{filteredShops.length} found</span></div>
-            {filteredShops.length ? filteredShops.map((shop) => <button key={shop.id} className={selectedShop?.id === shop.id ? "shop-card selected" : "shop-card"} onClick={() => focusShop(shop)}><span className="shop-emoji">{shop.emoji}</span><span className="shop-info"><strong>{shop.name}</strong><small>{shop.category} · {shop.address}</small></span><span className="shop-arrow">›</span></button>) : <p className="empty-state">Is search mein koi dukaan nahi mili.</p>}
+            {shopsLoading ? <p className="empty-state" role="status">Approved shops load ho rahi hain…</p> : filteredShops.length ? filteredShops.map((shop) => <button key={shop.id} className={selectedShop?.id === shop.id ? "shop-card selected" : "shop-card"} onClick={() => focusShop(shop)}><span className="shop-emoji">{shop.logo_url ? <img src={shop.logo_url} alt="" loading="lazy" /> : shop.emoji}</span><span className="shop-info"><strong>{shop.name}</strong><small>{shop.category} · {shop.address}</small></span><span className="shop-arrow">›</span></button>) : <p className="empty-state">Is search mein koi dukaan nahi mili.</p>}
             <p className="demo-note">{shopsLoading ? "Approved aur active local shops load ho rahi hain..." : "Yahan TownMarket par approved aur active shops dikhengi."}</p>
           </aside>
         </div>

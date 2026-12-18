@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     const phone = typeof body.phone === "string" ? body.phone.replace(/\D/g, "").slice(-10) : "";
     const address = typeof body.address === "string" ? body.address.trim() : "";
     const orderType = body.order_type;
-    const items = Array.isArray(body.items) ? body.items : [];
+    const items: unknown[] = Array.isArray(body.items) ? body.items : [];
 
     if (name.length < 2 || name.length > 100) return NextResponse.json({ error: "Apna poora naam daalein." }, { status: 400 });
     if (!/^[6-9]\d{9}$/.test(phone)) return NextResponse.json({ error: "10 digit valid mobile number daalein." }, { status: 400 });
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     if (orderType === "delivery" && (address.length < 8 || address.length > 500)) return NextResponse.json({ error: "Delivery address 8 se 500 characters ke beech hona chahiye." }, { status: 400 });
     if (!items.length || items.length > 20) return NextResponse.json({ error: "Cart mein 1 se 20 products hone chahiye." }, { status: 400 });
 
-    const normalized = items.map((item: unknown) => {
+    const normalized: Array<{ product_id: string; variant_id: string | null; quantity: number }> = items.map((item: unknown) => {
       if (!item || typeof item !== "object" || Array.isArray(item)) return { product_id: "", variant_id: null, quantity: NaN };
       const value = item as { product_id?: unknown; quantity?: unknown; variant_id?: unknown };
       return {

@@ -280,7 +280,8 @@ export default function MapExperience() {
       </header>
       <nav className="mobile-bottom-nav" aria-label="Quick navigation"><a href="#top"><Home size={18} /><span>Home</span></a><a href="#map"><MapIcon size={18} /><span>Map</span></a><a href="/shops"><List size={18} /><span>Shops</span></a><a href="/products"><Store size={18} /><span>Products</span></a><a href="/cart"><Box size={18} /><span>Cart</span></a><a href="/vendor/register"><UserPlus size={18} /><span>Register</span></a></nav>
 
-      <section className="brand-cover" aria-label="Town Basket local shopping"><img src="/town-basket-cover.svg" alt="Town Basket — Your Town. More Choices. Better Deals." /></section>\n      <section className="welcome-section">
+      <section className="brand-cover" aria-label="Town Basket local shopping"><img src="/town-basket-cover.svg" alt="Town Basket — Your Town. More Choices. Better Deals." /></section>
+      <section className="welcome-section">
         <div>
           <p className="eyebrow">LOCAL SHOPPING, MADE SIMPLE</p>
           <h1>Apne shehar ki dukaan,<br /><span>ab aapke paas.</span></h1>

@@ -10,14 +10,14 @@ type PromoBannerProps = {
 };
 
 export default function PromoBanner({
-  eyebrow = "TOWNMARKET PROMOTION",
+  eyebrow = "TOWN BASKET PROMOTION",
   title = "Apni dukaan ko Kherli ke customers tak pahunchayein",
-  description = "Apne products, offers aur shop ko TownMarket par showcase karein.",
+  description = "Apne products, offers aur shop ko Town Basket par showcase karein.",
   buttonText = "Apni dukaan jodein",
   href = "/vendor/register",
 }: PromoBannerProps) {
   return (
-    <aside aria-label="TownMarket promotion" className="relative isolate my-6 overflow-hidden rounded-3xl border border-emerald-900/10 bg-gradient-to-r from-[#073f32] via-[#0b6848] to-[#15915b] px-5 py-6 text-white shadow-lg sm:px-8 sm:py-7">
+    <aside aria-label="Town Basket promotion" className="town-basket-promo relative isolate my-6 overflow-hidden rounded-3xl border border-emerald-900/10 bg-gradient-to-r from-[#073f32] via-[#0b6848] to-[#15915b] px-5 py-6 text-white shadow-lg sm:px-8 sm:py-7">
       <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full border-[22px] border-white/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-24 h-44 w-44 rounded-full bg-lime-300/10 blur-2xl" />
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -32,7 +32,7 @@ export default function PromoBanner({
           <Store size={17} /> {buttonText} <ArrowUpRight size={16} />
         </Link>
       </div>
-      <span className="sr-only">Sponsored promotional space for local businesses on TownMarket.</span>
+      <span className="sr-only">Sponsored promotional space for local businesses on Town Basket.</span>
     </aside>
   );
 }

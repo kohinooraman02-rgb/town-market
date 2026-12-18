@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Store } from "lucide-react";
+
+const slides = [
+  {
+    id: "town",
+    eyebrow: "WELCOME TO YOUR LOCAL MARKET",
+    title: "Your Town. Your Basket.",
+    description: "Apne shehar ki dukaano, products aur better deals ko ek hi jagah explore karein.",
+    action: "Explore local market",
+    href: "/shops",
+    image: "/town-basket-cover.svg",
+    imageAlt: "Town Basket local marketplace",
+    theme: "town",
+  },
+  {
+    id: "fashion",
+    eyebrow: "OUR FASHION BRAND PARTNER",
+    title: "BENCHERS PRIDE",
+    description: "Everyday fashion. Confident style. Discover the collection from our fashion partner.",
+    action: "Explore fashion",
+    href: "/products?category=Clothing",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=88",
+    imageAlt: "Fashion collection editorial",
+    theme: "fashion",
+  },
+  {
+    id: "shops",
+    eyebrow: "SUPPORT YOUR LOCAL SHOPS",
+    title: "Shop Local. Grow Together.",
+    description: "Kherli ke local sellers aur unki khaas variety ko discover karein.",
+    action: "Find nearby shops",
+    href: "/shops",
+    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=88",
+    imageAlt: "Modern local retail store",
+    theme: "shops",
+  },
+];
+
+export default function HeroBannerCarousel() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStart = useRef<number | null>(null);
+  const slide = slides[active];
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % slides.length), 5200);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const previous = () => setActive((current) => (current - 1 + slides.length) % slides.length);
+  const next = () => setActive((current) => (current + 1) % slides.length);
+
+  return (
+    <section
+      className={`tb-hero-carousel tb-hero-${slide.theme}`}
+      aria-label="Town Basket featured banners"
+      aria-roledescription="carousel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+      }}
+      onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }}
+      onTouchEnd={(event) => {
+        if (touchStart.current === null) return;
+        const delta = event.changedTouches[0]?.clientX - touchStart.current;
+        if (Math.abs(delta) > 45) (delta < 0 ? next : previous)();
+        touchStart.current = null;
+      }}
+    >
+      <div className="tb-hero-image" style={{ backgroundImage: slide.id === "town" ? "none" : `url("${slide.image}")` }} />
+      {slide.id === "town" ? <img className="tb-hero-town-art" src={slide.image} alt={slide.imageAlt} /> : null}
+      <div className="tb-hero-shade" />
+      <div className="tb-hero-content" key={slide.id}>
+        <span className="tb-hero-eyebrow">{slide.eyebrow}</span>
+        {slide.id === "fashion" ? (
+          <div className="tb-partner-wordmark" aria-label="Benchers Pride">
+            <span className="tb-partner-small">FASHION PARTNER</span>
+            <strong>BENCHERS <i>PRIDE</i></strong>
+          </div>
+        ) : <h2>{slide.title}</h2>}
+        {slide.id === "fashion" ? <h3 className="tb-fashion-headline">Style that speaks.</h3> : null}
+        <p>{slide.description}</p>
+        <a href={slide.href} className="tb-hero-cta">{slide.action}<ArrowRight size={17} /></a>
+      </div>
+      <div className="tb-hero-controls">
+        <div className="tb-hero-thumbnails" aria-label="Choose banner">
+          {slides.map((item, index) => (
+            <button key={item.id} type="button" className={index === active ? "tb-hero-thumb active" : "tb-hero-thumb"} onClick={() => setActive(index)} aria-label={`Show ${item.id === "fashion" ? "Benchers Pride fashion partner" : item.title} banner`} aria-current={index === active ? "true" : undefined}>
+              <span>{item.id === "fashion" ? "BP" : item.id === "town" ? "TB" : "LOCAL"}</span>
+              <small>{item.id === "fashion" ? "Fashion" : item.id === "town" ? "Town Basket" : "Local shops"}</small>
+            </button>
+          ))}
+        </div>
+        <div className="tb-hero-buttons">
+          <button type="button" onClick={previous} aria-label="Previous banner"><ChevronLeft size={18} /></button>
+          <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play banners" : "Pause banners"}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>
+          <button type="button" onClick={next} aria-label="Next banner"><ChevronRight size={18} /></button>
+        </div>
+      </div>
+      <div className="tb-hero-progress" aria-hidden="true"><span key={active} className={paused ? "paused" : ""} /></div>
+      <span className="sr-only" aria-live="polite">Banner {active + 1} of {slides.length}: {slide.eyebrow}</span>
+    </section>
+  );
+}

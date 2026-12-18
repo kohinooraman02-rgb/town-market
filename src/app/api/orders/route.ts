@@ -16,12 +16,11 @@ function authClient() {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 async function customerFromRequest(request: NextRequest) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "") || "";
-  if (!token) return { user: null, token: "" };
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
+  if (!token) return null;
   const { data, error } = await authClient().auth.getUser(token);
   if (error || !data.user) throw new Error("Customer login session invalid hai. Dobara login karein.");
-  return { user: data.user, token };
-}
+  return data.user;
 }
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -36,15 +35,14 @@ export async function POST(request: NextRequest) {
     const address = typeof body.address === "string" ? body.address.trim() : "";
     const orderType = body.order_type;
     const items: unknown[] = Array.isArray(body.items) ? body.items : [];
-
     if (name.length < 2 || name.length > 100) return NextResponse.json({ error: "Apna poora naam daalein." }, { status: 400 });
     if (!/^[6-9]\d{9}$/.test(phone)) return NextResponse.json({ error: "10 digit valid mobile number daalein." }, { status: 400 });
     if (orderType !== "delivery" && orderType !== "takeaway") return NextResponse.json({ error: "Delivery ya Takeaway select karein." }, { status: 400 });
     if (orderType === "delivery" && (address.length < 8 || address.length > 500)) return NextResponse.json({ error: "Delivery address 8 se 500 characters ke beech hona chahiye." }, { status: 400 });
     if (!items.length || items.length > 20) return NextResponse.json({ error: "Cart mein 1 se 20 products hone chahiye." }, { status: 400 });
 
-    const normalized: Array<{ product_id: string; variant_id: string | null; quantity: number }> = items.map((item: unknown) => {
-      if (!item || typeof item !== "object" || Array.isArray(item)) return { product_id: "", variant_id: null, quantity: NaN };
+    const normalized = items.map((item: unknown) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return { product_id: "", variant_id: null as string | null, quantity: NaN };
       const value = item as { product_id?: unknown; quantity?: unknown; variant_id?: unknown };
       return {
         product_id: typeof value.product_id === "string" ? value.product_id : "",
@@ -59,32 +57,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Same product ko cart mein ek hi line mein rakhein." }, { status: 400 });
     }
 
-    const { user } = await customerFromRequest(request);
+    const user = await customerFromRequest(request);
     const db = dbClient();
-    // Friendly early validation; the SQL function repeats this check inside
-    // the stock-locking transaction after marketplace_integrity_hardening.sql.
     const productIds = [...new Set(normalized.map(item => item.product_id))];
-    const { data: products, error: productError } = await db.from("products")
-      .select("id,shop_id,status").in("id", productIds);
+    const { data: products, error: productError } = await db.from("products").select("id,shop_id,status").in("id", productIds);
     if (productError) throw productError;
     if (!products || products.length !== productIds.length || products.some(product => product.status !== "approved")) {
       return NextResponse.json({ error: "Koi product ab available nahi hai. Cart refresh karein." }, { status: 409 });
     }
     const shopIds = [...new Set(products.map(product => product.shop_id))];
-    const { data: shops, error: shopError } = await db.from("shops")
-      .select("id").in("id", shopIds).eq("status", "approved").eq("is_active", true);
+    const { data: shops, error: shopError } = await db.from("shops").select("id").in("id", shopIds).eq("status", "approved").eq("is_active", true);
     if (shopError) throw shopError;
-    if (!shops || shops.length !== shopIds.length) {
-      return NextResponse.json({ error: "Shop abhi active nahi hai. Doosri shop se product choose karein." }, { status: 409 });
-    }
+    if (!shops || shops.length !== shopIds.length) return NextResponse.json({ error: "Shop abhi active nahi hai. Doosri shop se product choose karein." }, { status: 409 });
 
-    const token = randomBytes(32).toString("hex");
+    const trackingToken = randomBytes(32).toString("hex");
     const { data, error } = await db.rpc("create_townmarket_order", {
       p_customer_name: name,
       p_customer_phone: phone,
       p_delivery_address: address,
       p_order_type: orderType,
-      p_tracking_token_hash: hash(token),
+      p_tracking_token_hash: hash(trackingToken),
       p_items: normalized,
     });
     if (error) {
@@ -97,17 +89,16 @@ export async function POST(request: NextRequest) {
     const order = Array.isArray(data) ? data[0] : data;
     if (!order?.order_id || !order?.order_code) throw new Error("Order confirmation missing.");
     if (user) {
-      const { error: linkError } = await db.from("townmarket_orders")
-        .update({ customer_id: user.id }).eq("id", order.order_id);
+      const { error: linkError } = await db.from("townmarket_orders").update({ customer_id: user.id }).eq("id", order.order_id);
       if (linkError) {
         console.error("Customer order linking failed:", linkError);
-        throw new Error("Order bana, lekin account se link nahi ho paaya. Tracking token save rahega.");
+        return NextResponse.json({ error: "Order bana, lekin account history se link nahi ho paaya. Order number note karein." }, { status: 500 });
       }
     }
     return NextResponse.json({
       ok: true,
       order: { id: order.order_id, code: order.order_code, total: Number(order.total_amount) },
-      trackingToken: token,
+      trackingToken,
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Order creation failed:", error);
@@ -117,10 +108,22 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
+    const mine = request.nextUrl.searchParams.get("mine") === "1";
+    const db = dbClient();
+    if (mine) {
+      const user = await customerFromRequest(request);
+      if (!user) return NextResponse.json({ error: "Login required." }, { status: 401 });
+      const { data: orders, error } = await db.from("townmarket_orders")
+        .select("id,order_code,status,total_amount,created_at")
+        .eq("customer_id", user.id).order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return NextResponse.json({ orders: orders || [] }, { headers: { "Cache-Control": "no-store" } });
+    }
     const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
     const code = request.nextUrl.searchParams.get("code") || "";
-    if (token.length !== 64 || !/^TM-[A-F0-9]{10}$/.test(code)) return NextResponse.json({ error: "Valid order tracking details required." }, { status: 401 });
-    const db = dbClient();
+    if (token.length !== 64 || !/^TM-[A-F0-9]{10}$/.test(code)) {
+      return NextResponse.json({ error: "Valid order tracking details required." }, { status: 401 });
+    }
     const { data: order, error } = await db.from("townmarket_orders")
       .select("id,order_code,customer_name,customer_phone,delivery_address,order_type,total_amount,status,created_at,townmarket_order_items(product_name,variant_label,quantity,unit_price,shop:shops(shop_name))")
       .eq("order_code", code).eq("tracking_token_hash", hash(token)).maybeSingle();
@@ -128,7 +131,7 @@ export async function GET(request: NextRequest) {
     if (!order) return NextResponse.json({ error: "Order nahi mila." }, { status: 404 });
     return NextResponse.json({ order }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Order tracking failed:", error);
-    return NextResponse.json({ error: "Order tracking abhi available nahi hai." }, { status: 500 });
+    console.error("Order lookup failed:", error);
+    return NextResponse.json({ error: "Order details abhi available nahi hain." }, { status: 500 });
   }
 }

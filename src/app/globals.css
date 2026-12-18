@@ -444,3 +444,27 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
 @keyframes tm-signal{0%{box-shadow:0 0 0 0 #baffce88}100%{box-shadow:0 0 0 13px #baffce00}}
 @media(max-width:420px){.tm-loader-card{padding:23px 16px 20px;border-radius:23px}.tm-loader-card h2{font-size:25px}.tm-globe-scene{transform:scale(.92);margin-top:7px}.tm-journey{gap:6px}.tm-journey span{font-size:8px;padding:6px 8px}}
 @media(prefers-reduced-motion:reduce){.tm-globe,.tm-orbit,.tm-map-pin,.tm-signal{animation:none}}
+
+
+/* Town Basket identity refresh — forest green + warm orange */
+:root{--tm-green:#137a49;--tm-green-2:#209457;--tm-gold:#f59a2a;--tm-forest:#0b3f2b}
+.brand-logo{display:block;width:clamp(170px,22vw,225px);height:auto;max-height:54px;object-fit:contain;object-position:left center}
+.footer-logo{display:block;width:190px;max-width:80%;height:auto}
+.brand-mark,.footer-mark{background:#e8f5eb;color:#137a49}
+.brand-accent{color:#f27b1b}
+.header-join,.lead-submit,.locate-button,.map-actions .locate-button{background:linear-gradient(135deg,#16834f,#0d603b)}
+.category-chip.active{background:#e6f5e9;border-color:#b9e4c5;color:#116d42}
+.visual-card-arrow{color:#e87517}
+.join-banner{background:radial-gradient(circle at 90% 15%,#ff9b253d,transparent 30%),linear-gradient(115deg,#0c432e,#16764a 65%,#218c56)}
+.tm-loader-logo-image{width:46px;height:46px;display:block;flex:none;border-radius:13px;box-shadow:0 5px 18px #ff9b2540}
+.tm-loader-brand>span:last-child>span{color:#ffb34b}
+.tm-loader-kicker{color:#ffcb82}
+.tm-loader-card h2 em{color:#ffb34b}
+.tm-loader-track i{background:linear-gradient(90deg,#ff8d22,#ffd078)}
+.tm-loader-card{border-color:#ffcf8a30}
+.tm-navigation-loader{background:radial-gradient(circle at 50% 34%,#1b7149 0,#103b2b 43%,#071d16 100%)}
+.brand-cover{width:100%;margin:18px 0 8px;overflow:hidden;border-radius:22px;box-shadow:0 14px 38px #0d45251b;background:#0c5638}
+.brand-cover img{display:block;width:100%;height:auto;aspect-ratio:1600/620;object-fit:cover}
+.town-basket-promo{background:#0d603d url('/town-basket-promo.svg') center/cover no-repeat!important;border-color:#f5a04455!important}
+.town-basket-promo:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a4c32f2 0%,#0b6745df 58%,#0b674522 100%);z-index:-1;pointer-events:none}
+@media(max-width:600px){.brand-logo{width:158px;max-height:43px}.brand-cover{margin:12px 0 5px;border-radius:15px}.brand-cover img{min-height:145px;object-fit:cover;object-position:left center}.footer-logo{width:165px}}

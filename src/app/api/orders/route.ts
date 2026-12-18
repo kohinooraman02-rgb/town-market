@@ -13,30 +13,57 @@ const hash = (value: string) => createHash("sha256").update(value).digest("hex")
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Order details sahi nahi mile. Dobara try karein." }, { status: 400 });
+    }
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const phone = typeof body.phone === "string" ? body.phone.replace(/\D/g, "").slice(-10) : "";
     const address = typeof body.address === "string" ? body.address.trim() : "";
-    const orderType = body.order_type === "takeaway" ? "takeaway" : "delivery";
+    const orderType = body.order_type;
     const items = Array.isArray(body.items) ? body.items : [];
+
     if (name.length < 2 || name.length > 100) return NextResponse.json({ error: "Apna poora naam daalein." }, { status: 400 });
     if (!/^[6-9]\d{9}$/.test(phone)) return NextResponse.json({ error: "10 digit valid mobile number daalein." }, { status: 400 });
-    if (orderType === "delivery" && address.length < 8) return NextResponse.json({ error: "Delivery address kam se kam 8 characters ka hona chahiye." }, { status: 400 });
+    if (orderType !== "delivery" && orderType !== "takeaway") return NextResponse.json({ error: "Delivery ya Takeaway select karein." }, { status: 400 });
+    if (orderType === "delivery" && (address.length < 8 || address.length > 500)) return NextResponse.json({ error: "Delivery address 8 se 500 characters ke beech hona chahiye." }, { status: 400 });
     if (!items.length || items.length > 20) return NextResponse.json({ error: "Cart mein 1 se 20 products hone chahiye." }, { status: 400 });
-    const normalized = items.map((item: { product_id?: unknown; quantity?: unknown; variant_id?: unknown }) => ({
-      product_id: typeof item.product_id === "string" ? item.product_id : "",
-      variant_id: typeof item.variant_id === "string" && item.variant_id ? item.variant_id : null,
-      quantity: Number(item.quantity),
-    }));
-    if (normalized.some((item: { product_id: string; quantity: number }) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
+
+    const normalized = items.map((item: unknown) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return { product_id: "", variant_id: null, quantity: NaN };
+      const value = item as { product_id?: unknown; quantity?: unknown; variant_id?: unknown };
+      return {
+        product_id: typeof value.product_id === "string" ? value.product_id : "",
+        variant_id: typeof value.variant_id === "string" && value.variant_id ? value.variant_id : null,
+        quantity: Number(value.quantity),
+      };
+    });
+    if (normalized.some(item => !/^[0-9a-f-]{36}$/i.test(item.product_id) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
       return NextResponse.json({ error: "Cart mein kisi product ki quantity ya ID galat hai." }, { status: 400 });
     }
-    if (new Set(normalized.map((item: { product_id: string; variant_id: string | null }) => item.product_id + ":" + (item.variant_id || "base"))).size !== normalized.length) {
+    if (new Set(normalized.map(item => item.product_id + ":" + (item.variant_id || "base"))).size !== normalized.length) {
       return NextResponse.json({ error: "Same product ko cart mein ek hi line mein rakhein." }, { status: 400 });
     }
 
-    const token = randomBytes(32).toString("hex");
     const db = dbClient();
+    // Friendly early validation; the SQL function repeats this check inside
+    // the stock-locking transaction after marketplace_integrity_hardening.sql.
+    const productIds = [...new Set(normalized.map(item => item.product_id))];
+    const { data: products, error: productError } = await db.from("products")
+      .select("id,shop_id,status").in("id", productIds);
+    if (productError) throw productError;
+    if (!products || products.length !== productIds.length || products.some(product => product.status !== "approved")) {
+      return NextResponse.json({ error: "Koi product ab available nahi hai. Cart refresh karein." }, { status: 409 });
+    }
+    const shopIds = [...new Set(products.map(product => product.shop_id))];
+    const { data: shops, error: shopError } = await db.from("shops")
+      .select("id").in("id", shopIds).eq("status", "approved").eq("is_active", true);
+    if (shopError) throw shopError;
+    if (!shops || shops.length !== shopIds.length) {
+      return NextResponse.json({ error: "Shop abhi active nahi hai. Doosri shop se product choose karein." }, { status: 409 });
+    }
+
+    const token = randomBytes(32).toString("hex");
     const { data, error } = await db.rpc("create_townmarket_order", {
       p_customer_name: name,
       p_customer_phone: phone,

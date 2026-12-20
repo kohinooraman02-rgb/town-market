@@ -29,6 +29,16 @@ export async function PATCH(request: NextRequest) {
   const a = await access(request);
   if ("error" in a) return NextResponse.json({ error: a.error }, { status: a.status });
   const body = await request.json().catch(() => null);
+  if (body?.action === "manual_assign") {
+    const orderId = typeof body.order_id === "string" ? body.order_id : "";
+    const shopId = typeof body.shop_id === "string" ? body.shop_id : "";
+    if (!/^[0-9a-f-]{36}$/i.test(orderId) || !/^[0-9a-f-]{36}$/i.test(shopId)) {
+      return NextResponse.json({ error: "Valid order aur vendor select karein." }, { status: 400 });
+    }
+    const { error } = await a.db.rpc("admin_reassign_townmarket_order", { p_order_id: orderId, p_shop_id: shopId });
+    if (error) return NextResponse.json({ error: error.message || "Order transfer nahi hua." }, { status: 409 });
+    return NextResponse.json({ ok: true, message: "Order selected vendor ko transfer ho gaya." });
+  }
   if (!body || typeof body.auto_assign_enabled !== "boolean") return NextResponse.json({ error: "Invalid routing setting." }, { status: 400 });
   const responseMinutes = Number(body.vendor_response_minutes ?? 10);
   const attempts = Number(body.max_vendor_attempts ?? 3);

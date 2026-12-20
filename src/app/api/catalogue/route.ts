@@ -17,7 +17,11 @@ const PRODUCT_IMAGE_TAGS: Record<string,string> = {
 };
 function productImage(name:string, fallback:string|null) {
  const tags=PRODUCT_IMAGE_TAGS[name];
- return tags ? "https://loremflickr.com/640/640/"+tags.replace(/ /g,",") : fallback;
+ if(tags) return "https://loremflickr.com/640/640/"+tags.replace(/ /g,",");
+ if(fallback?.trim()) return fallback;
+ const safe=name.replace(/[<>&"]/g,"").slice(0,34);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f5e9"/><stop offset="1" stop-color="#fff0d9"/></linearGradient></defs><rect width="640" height="640" rx="48" fill="url(#g)"/><circle cx="320" cy="245" r="150" fill="#fff" opacity=".78"/><path d="M240 190h160l-14 210H254z" fill="#087456"/><path d="M270 190c0-68 100-68 100 0" fill="none" stroke="#064e3b" stroke-width="18" stroke-linecap="round"/><path d="M280 275h80M280 310h80" stroke="#fff" stroke-width="12" stroke-linecap="round"/><text x="320" y="475" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#073f32">${safe}</text><text x="320" y="530" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" letter-spacing="6" fill="#d97706">TOWN BASKET</text></svg>`;
+ return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
 }
 
 export async function GET() {

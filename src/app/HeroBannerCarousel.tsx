@@ -39,6 +39,28 @@ const slides = [
     imageAlt: "Modern local retail store",
     theme: "shops",
   },
+  {
+    id: "vendors",
+    eyebrow: "KHERLI SHOP OWNERS — JOIN TOWN BASKET",
+    title: "Your Shop Deserves to Be Seen.",
+    description: "Apni dukaan online laayein, products showcase karein aur local customers tak pahunch banayein.",
+    action: "Register your shop",
+    href: "/vendor/register",
+    image: "https://images.unsplash.com/photo-155674想?auto=format&fit=crop&w=1800&q=88",
+    imageAlt: "Small business owner serving a customer",
+    theme: "vendors",
+  },
+  {
+    id: "everyday",
+    eyebrow: "EVERYDAY NEEDS, LOCAL CHOICES",
+    title: "Find More Around You.",
+    description: "Grocery, Medical, Electronics aur Clothing — local options ko ek hi jagah explore karein.",
+    action: "Browse products",
+    href: "/products",
+    image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=88",
+    imageAlt: "Fresh grocery market produce",
+    theme: "everyday",
+  },
 ];
 
 export default function HeroBannerCarousel() {
@@ -87,6 +109,7 @@ export default function HeroBannerCarousel() {
           </div>
         ) : <h2>{slide.title}</h2>}
         {slide.id === "fashion" ? <h3 className="tb-fashion-headline">Style that speaks.</h3> : null}
+        {slide.id === "vendors" ? <span className="tb-vendor-offer">STARTING OFFER · 0% COMMISSION</span> : null}
         <p>{slide.description}</p>
         <a href={slide.href} className="tb-hero-cta">{slide.action}<ArrowRight size={17} /></a>
       </div>
@@ -94,8 +117,8 @@ export default function HeroBannerCarousel() {
         <div className="tb-hero-thumbnails" aria-label="Choose banner">
           {slides.map((item, index) => (
             <button key={item.id} type="button" className={index === active ? "tb-hero-thumb active" : "tb-hero-thumb"} onClick={() => setActive(index)} aria-label={`Show ${item.id === "fashion" ? "Benchers Pride fashion partner" : item.title} banner`} aria-current={index === active ? "true" : undefined}>
-              <span>{item.id === "fashion" ? <img src={benchersPrideLogo} alt="" /> : item.id === "town" ? "TB" : "LOCAL"}</span>
-              <small>{item.id === "fashion" ? "Fashion" : item.id === "town" ? "Town Basket" : "Local shops"}</small>
+              <span>{item.id === "fashion" ? <img src={benchersPrideLogo} alt="" /> : item.id === "town" ? "TB" : item.id === "vendors" ? <Store size={17} /> : item.id === "everyday" ? "SHOP" : "LOCAL"}</span>
+              <small>{item.id === "fashion" ? "Fashion" : item.id === "town" ? "Town Basket" : item.id === "vendors" ? "For sellers" : item.id === "everyday" ? "Daily needs" : "Local shops"}</small>
             </button>
           ))}
         </div>

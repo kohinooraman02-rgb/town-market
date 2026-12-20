@@ -15,6 +15,7 @@ alter table public.townmarket_order_items
 update public.townmarket_order_items set origin_shop_id=shop_id where origin_shop_id is null;
 
 alter table public.shops
+  add column if not exists is_active boolean not null default true,
   add column if not exists avg_accept_minutes numeric(8,2) not null default 15,
   add column if not exists avg_fulfil_minutes numeric(8,2) not null default 60,
   add column if not exists routing_enabled boolean not null default true;

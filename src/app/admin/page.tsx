@@ -22,7 +22,8 @@ const sections: { id: Section; title: string; hint: string; table: string }[] = 
   { id: "shops", title: "Shop Management", hint: "Manage approved, paused and suspended shops", table: "shops" },
   { id: "products", title: "Product Reviews", hint: "Review products before publishing", table: "products" },
   { id: "orders", title: "Customer Orders", hint: "Monitor orders and update fulfilment status", table: "townmarket_orders" },
-  { id: "activity", title: "Activity & Alerts", hint: "Recent admin activity", table: "admin_activity" },\n  { id: "fulfilment", title: "Smart Fulfilment", hint: "Vendor routing and response controls", table: "" },
+  { id: "activity", title: "Activity & Alerts", hint: "Recent admin activity", table: "admin_activity" },
+  { id: "fulfilment", title: "Smart Fulfilment", hint: "Vendor routing and response controls", table: "" },
 ];
 
 function show(value: unknown) {

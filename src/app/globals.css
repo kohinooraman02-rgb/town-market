@@ -553,8 +553,8 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
 .tb-hero-progress{position:absolute;right:0;bottom:0;left:0;height:4px;background:#ffffff38}
 .tb-hero-progress span{display:block;width:100%;height:100%;transform-origin:left;background:#ffad35;animation:tb-hero-progress 5.2s linear}
 .tb-hero-progress span.paused{animation-play-state:paused}
-.tb-partner-logo-wrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:7px;margin:18px 0 4px;padding:10px 14px 12px;border:1px solid #ffffff80;border-radius:14px;background:#fff;box-shadow:0 10px 28px #0004}.tb-partner-logo{display:block;width:clamp(180px,25vw,280px);height:76px;object-fit:contain;object-position:center;background:#fff;border-radius:6px}
-.tb-partner-small{font-size:8px;font-weight:900;letter-spacing:.22em;color:#9b6425}
+.tb-partner-logo-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:min(100%,390px);min-height:132px;margin:14px 0 8px;padding:14px 22px;border:2px solid #f2c77b;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#fffaf1 100%);box-shadow:0 16px 42px #0006,0 0 0 5px #ffffff18}.tb-partner-logo{display:block;width:100%;max-width:340px;height:88px;object-fit:contain;object-position:center;background:#fff;border-radius:10px;padding:4px}
+.tb-partner-small{font-size:9px;font-weight:950;letter-spacing:.2em;color:#87521c;text-align:center}
 
 .tb-hero-content .tb-fashion-headline{margin:8px 0 4px;color:#fff;font-size:clamp(25px,3.4vw,48px);font-weight:950;letter-spacing:-.04em;line-height:1.05}
 @keyframes tb-hero-content-in{from{opacity:0;transform:translate(12px,-48%)}to{opacity:1;transform:translate(0,-50%)}}
@@ -578,7 +578,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
  .tb-hero-thumb small{font-size:8px}
  .tb-hero-buttons{gap:4px}
  .tb-hero-buttons button{width:30px;height:30px}
- .tb-partner-logo-wrap{margin:12px 0 3px;padding:8px 10px 9px;gap:5px}.tb-partner-logo{width:clamp(160px,58vw,225px);height:58px}
+ .tb-partner-logo-wrap{width:min(100%,300px);min-height:105px;margin:9px 0 5px;padding:10px 14px;gap:6px}.tb-partner-logo{width:100%;height:68px;max-width:270px}
  .tb-hero-content .tb-fashion-headline{font-size:clamp(23px,6.5vw,32px)}
 }
 @media(max-width:380px){

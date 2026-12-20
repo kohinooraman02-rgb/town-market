@@ -11,7 +11,7 @@ type Product = {
   id: string; name: string; description: string | null; category: string | null;
   price: number; sale_price: number | null; stock_quantity: number; image_urls: string[] | null;
   attributes?: Record<string,string>; variants?: Variant[];
-  shop: { id: string; shop_name: string; category: string; address: string; status: string };
+  shop: { id: string; shop_name: string; category: string; address: string; status: string; avg_fulfil_minutes?: number };
 };
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
 const label = (v: Variant) => [v.color, v.size].filter(Boolean).join(" / ");
@@ -121,7 +121,7 @@ export default function ProductDetailPage() {
         {product.attributes&&Object.keys(product.attributes).length>0&&<div className="mt-4 flex flex-wrap gap-2">{Object.entries(product.attributes).filter(([,v])=>v).map(([key,value])=><span key={key} className="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-700"><strong className="capitalize">{key.replaceAll("_"," ")}:</strong> {value}</span>)}</div>}
         <p className={`mt-4 text-sm font-semibold ${stock>0?"text-emerald-800":"text-rose-600"}`}>{variants.length?(stock>0?`✓ ${stock<=2?`Only ${stock} left`:"In stock"} for selected option`:"Selected option is out of stock"):stock>0?`${stock} in stock`:"Out of stock"}</p>
         <div className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4"><div className="flex items-center gap-2 font-bold"><Store size={17}/>{product.shop.shop_name}</div><p className="mt-2 flex items-start gap-2 text-sm text-slate-500"><MapPin size={16} className="mt-0.5 shrink-0"/>{product.shop.address}</p><div className="mt-3 flex items-center gap-2 text-xs text-slate-500"><ShieldCheck size={15}/> Local seller · Shop confirmation</div></div>
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900"><Truck size={16} className="shrink-0"/> Delivery / takeaway availability shop se confirm hogi.</div>
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900"><Truck size={16} className="shrink-0"/> Estimated seller preparation: {Math.max(15, Math.round(Number(product.shop.avg_fulfil_minutes || 60) / 15) * 15)}–{Math.max(30, Math.round(Number(product.shop.avg_fulfil_minutes || 60) / 15) * 15 + 30)} minutes. Delivery / takeaway timing will be confirmed by the shop.</div>
         <p className="mt-4 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">Cash on Delivery / shop confirmation. Online payment abhi enable nahi hai.</p>
         <div className="mt-5 hidden flex-wrap gap-3 sm:flex"><button disabled={stock<=0} onClick={addToCart} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#087456] px-6 py-3 font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:bg-slate-300"><ShoppingCart size={18}/>{added?"Added to bag":"Add to bag"}</button><Link href="/cart" className="inline-flex min-h-12 items-center rounded-xl border border-emerald-700 px-5 py-3 font-bold text-emerald-800">View bag</Link></div>
         {added&&<p role="status" className="mt-3 text-sm font-semibold text-emerald-700">Selected colour/size cart mein add ho gaya.</p>}

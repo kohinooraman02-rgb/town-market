@@ -96,3 +96,53 @@ begin
 end; $$;
 revoke all on function public.respond_townmarket_vendor_offer(uuid,uuid,text) from public,anon,authenticated;
 grant execute on function public.respond_townmarket_vendor_offer(uuid,uuid,text) to service_role;
+
+
+-- Manual admin reassignment: atomically return old reserved stock, reserve the
+-- equivalent catalogue items at the selected shop, then move order item ownership.
+create or replace function public.admin_reassign_townmarket_order(p_order_id uuid,p_shop_id uuid)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_order public.townmarket_orders%rowtype;
+declare v_item public.townmarket_order_items%rowtype;
+declare v_product public.products%rowtype;
+declare v_price numeric(12,2);
+begin
+ select * into v_order from public.townmarket_orders where id=p_order_id for update;
+ if not found or v_order.status <> 'pending' then raise exception 'Only pending orders can be reassigned'; end if;
+ if not exists(select 1 from public.shops where id=p_shop_id and status='approved' and is_active=true) then
+   raise exception 'Selected vendor is not active';
+ end if;
+ if exists(select 1 from public.townmarket_order_items where order_id=p_order_id and shop_id=p_shop_id) then
+   raise exception 'Order is already assigned to this vendor';
+ end if;
+ -- Validate every replacement before changing stock.
+ for v_item in select * from public.townmarket_order_items where order_id=p_order_id for update loop
+   select * into v_product from public.products
+    where shop_id=p_shop_id and status='approved'
+      and lower(trim(name))=lower(trim(v_item.product_name))
+      and stock_quantity >= v_item.quantity
+    order by id limit 1 for update;
+   if not found then raise exception 'Selected vendor does not have a matching product with enough stock'; end if;
+   v_price := coalesce(v_product.sale_price,v_product.price);
+   if v_price <> v_item.unit_price then raise exception 'Replacement product price does not match the customer order'; end if;
+ end loop;
+ -- Return original reserved stock, then reserve equivalent stock from destination.
+ for v_item in select * from public.townmarket_order_items where order_id=p_order_id for update loop
+   update public.products set stock_quantity=stock_quantity+v_item.quantity,updated_at=now()
+    where id=v_item.product_id;
+   select * into v_product from public.products
+    where shop_id=p_shop_id and status='approved'
+      and lower(trim(name))=lower(trim(v_item.product_name))
+      and stock_quantity >= v_item.quantity
+      and coalesce(sale_price,price)=v_item.unit_price
+    order by id limit 1 for update;
+   update public.products set stock_quantity=stock_quantity-v_item.quantity,updated_at=now()
+    where id=v_product.id;
+   update public.townmarket_order_items set origin_shop_id=coalesce(origin_shop_id,shop_id),
+    shop_id=p_shop_id,product_id=v_product.id where id=v_item.id;
+ end loop;
+ update public.townmarket_orders set assignment_mode='manual',assignment_status='assigned',
+  assigned_shop_id=p_shop_id,assignment_expires_at=null,updated_at=now() where id=p_order_id;
+end; $$;
+revoke all on function public.admin_reassign_townmarket_order(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.admin_reassign_townmarket_order(uuid,uuid) to service_role;

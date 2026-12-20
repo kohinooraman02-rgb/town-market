@@ -88,6 +88,20 @@ export async function POST(request: NextRequest) {
     }
     const order = Array.isArray(data) ? data[0] : data;
     if (!order?.order_id || !order?.order_code) throw new Error("Order confirmation missing.");
+    let routingStarted = false;
+    try {
+      const [settingsResult, productResult] = await Promise.all([
+        db.from("townmarket_routing_settings").select("auto_assign_enabled").eq("id", true).maybeSingle(),
+        db.from("products").select("shop_id").eq("id", normalized[0].product_id).maybeSingle(),
+      ]);
+      if (settingsResult.data?.auto_assign_enabled && productResult.data?.shop_id) {
+        const { error: offerError } = await db.rpc("start_townmarket_vendor_offer", { p_order_id: order.order_id, p_shop_id: productResult.data.shop_id });
+        if (offerError) throw offerError;
+        routingStarted = true;
+      }
+    } catch (routingError) {
+      console.error("Initial vendor offer could not be started:", routingError);
+    }
     let accountLinked = false;
     let linkFailed = false;
     if (user) {
@@ -103,6 +117,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       ok: true,
       accountLinked,
+      ...(routingStarted ? { routing: "vendor_offer_sent" } : {}),
       ...(user && linkFailed ? { warning: "Order place ho gaya hai, lekin account history se link nahi hua. Tracking number save kar liya gaya hai." } : {}),
       order: { id: order.order_id, code: order.order_code, total: Number(order.total_amount) },
       trackingToken,

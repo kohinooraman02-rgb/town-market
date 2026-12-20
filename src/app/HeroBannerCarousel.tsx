@@ -46,7 +46,7 @@ const slides = [
     description: "Apni dukaan online laayein, products showcase karein aur local customers tak pahunch banayein.",
     action: "Register your shop",
     href: "/vendor/register",
-    image: "https://images.unsplash.com/photo-155674想?auto=format&fit=crop&w=1800&q=88",
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=88",
     imageAlt: "Small business owner serving a customer",
     theme: "vendors",
   },

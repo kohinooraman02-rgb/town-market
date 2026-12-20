@@ -307,7 +307,7 @@ export default function AdminPage() {
         <header className="mt-7 rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-400/10 to-white/[0.03] p-6 sm:p-8">
           <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-xs font-semibold text-emerald-200">OWNER DASHBOARD</span>
           <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Admin Control Center</h1>
-          <p className="mt-2 text-sm text-slate-300">Signed in as {ADMIN_EMAIL}</p>
+          <p className="mt-2 text-sm text-slate-300">Signed in as {ADMIN_EMAIL}</p><Link href="/admin/catalogue" className="mt-4 inline-flex rounded-xl bg-orange-400 px-4 py-2.5 text-sm font-bold text-slate-950">Manage Master Catalogue →</Link>
         </header>
 
         <nav className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">

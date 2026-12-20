@@ -40,7 +40,20 @@ export async function PATCH(request: NextRequest) {
       });
       if (error) throw error;
       if (!data) return NextResponse.json({ error: "Offer expire ho chuka hai ya kisi aur vendor ko assign ho gaya. Refresh karein." }, { status: 409 });
-      return NextResponse.json({ ok: true, decision: body.decision });
+      let rerouted = false;
+      if (body.decision === "rejected" && process.env.CRON_SECRET) {
+        try {
+          const response = await fetch(new URL("/api/routing/worker", request.nextUrl.origin), {
+            method: "POST",
+            headers: { authorization: "Bearer " + process.env.CRON_SECRET },
+            cache: "no-store",
+          });
+          rerouted = response.ok;
+        } catch (routingError) {
+          console.error("Immediate rerouting after vendor rejection failed:", routingError);
+        }
+      }
+      return NextResponse.json({ ok: true, decision: body.decision, rerouted });
     }
 
     const next = typeof body?.status === "string" ? body.status : "";

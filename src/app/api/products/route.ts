@@ -17,6 +17,7 @@ type ShopRow = {
   address: string;
   status: string;
   is_active: boolean;
+  avg_fulfil_minutes?: number;
 };
 
 function database() {
@@ -32,7 +33,7 @@ async function approvedShops(db: ReturnType<typeof database>, shopIds: string[])
   if (!shopIds.length) return new Map<string, ShopRow>();
   const { data, error } = await db
     .from("shops")
-    .select("id,shop_name,category,address,status,is_active")
+    .select("id,shop_name,category,address,status,is_active,avg_fulfil_minutes")
     .in("id", shopIds)
     .eq("status", "approved")
     .eq("is_active", true);

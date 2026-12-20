@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 const ADMIN_EMAIL = "bencherspride@gmail.com";
 
 async function access(request: NextRequest) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "") || "";
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anon = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)?.trim();
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();

@@ -35,7 +35,7 @@ export async function GET() {
   const {data:shops,error:shopError}=shopIds.length?await db.from("shops").select("id,shop_name,address,category").in("id",shopIds).eq("status","approved").eq("is_active",true):{data:[],error:null};
   if(shopError) throw shopError;
   const shopMap=new Map((shops||[]).map(s=>[s.id,s]));
-  const products=(catalogue||[]).map(p=>({...p,image_url:productImage(p.name,p.image_url),shops:(listings||[]).filter(l=>l.catalogue_product_id===p.id&&shopMap.has(l.shop_id)).map(l=>({listing_id:l.id,price:l.price,sale_price:l.sale_price,stock_quantity:l.stock_quantity,image:(l.image_urls||[])[0]||p.image_url,shop:shopMap.get(l.shop_id)}))}));
+  const products=(catalogue||[]).map(p=>({...p,image_url:productImage(p.name,p.image_url),shops:(listings||[]).filter(l=>l.catalogue_product_id===p.id&&shopMap.has(l.shop_id)).map(l=>({listing_id:l.id,price:l.price,sale_price:l.sale_price,stock_quantity:l.stock_quantity,image:(l.image_urls||[]).find((u:string)=>typeof u==="string"&&u.trim())||productImage(p.name,p.image_url),shop:shopMap.get(l.shop_id)}))}));
   return NextResponse.json({products},{headers:{"Cache-Control":"no-store"}});
  } catch(e) { console.error("Master catalogue failed",e); return NextResponse.json({error:"Master catalogue abhi load nahi ho paaya. Admin migration apply karein."},{status:503}); }
 }

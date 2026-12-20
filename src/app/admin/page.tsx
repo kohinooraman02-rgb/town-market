@@ -46,7 +46,10 @@ export default function AdminPage() {
   const [message, setMessage] = useState("");
   const [section, setSection] = useState<Section>("applications");
   const [rows, setRows] = useState<Row[]>([]);
-  const [loadingRows, setLoadingRows] = useState(false);\n  const [routingEnabled, setRoutingEnabled] = useState(false);\n  const [responseMinutes, setResponseMinutes] = useState(10);\n  const [maxAttempts, setMaxAttempts] = useState(3);
+  const [loadingRows, setLoadingRows] = useState(false);
+  const [routingEnabled, setRoutingEnabled] = useState(false);
+  const [responseMinutes, setResponseMinutes] = useState(10);
+  const [maxAttempts, setMaxAttempts] = useState(3);
 
   const loadRows = useCallback(async (selected: Section) => {
     const client = getSupabase();
@@ -100,6 +103,24 @@ export default function AdminPage() {
   useEffect(() => {
     if (signedIn) void loadRows(section);
   }, [signedIn, section, loadRows]);
+
+  async function saveRoutingSettings() {
+    const client = getSupabase();
+    const token = (await client?.auth.getSession())?.data.session?.access_token;
+    if (!token) { setMessage("Admin session expire ho gaya. Dobara login karein."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/admin/fulfilment", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ auto_assign_enabled: routingEnabled, vendor_response_minutes: responseMinutes, max_vendor_attempts: maxAttempts }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Settings save nahi hui.");
+      setMessage("Fulfilment settings save ho gayi.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Settings save failed."); }
+    finally { setBusy(false); }
+  }
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

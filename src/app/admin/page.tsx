@@ -293,7 +293,7 @@ export default function AdminPage() {
               <label className="text-sm text-slate-300">Maximum vendor attempts<input type="number" min={1} max={10} value={maxAttempts} onChange={(e) => setMaxAttempts(Number(e.target.value))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-white" /></label>
             </div>
             <button disabled={busy} onClick={() => void saveRoutingSettings()} className="mt-5 rounded-xl bg-emerald-400 px-4 py-3 text-sm font-bold text-slate-950 disabled:opacity-50">Save fulfilment settings</button>
-          </div> : {loadingRows ? <p className="py-12 text-center text-slate-400">Database se records aa rahe hain…</p> :
+          </div> : loadingRows ? <p className="py-12 text-center text-slate-400">Database se records aa rahe hain…</p> :
             rows.length === 0 ? <p className="py-12 text-center text-slate-400">Abhi is section mein koi record nahi hai.</p> :
             <div className="mt-5 space-y-3">
               {rows.map((row, index) => {

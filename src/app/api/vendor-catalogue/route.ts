@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from "next/server";import {currentVendor,vendorDb} from "@/lib/vendor-auth";
+export const runtime="nodejs";
+export async function GET(request:NextRequest){try{const vendor=await currentVendor(request);if(!vendor)return NextResponse.json({error:"Login karein."},{status:401});const {data,error}=await vendorDb().from("townmarket_catalogue_products").select("id,name,category_id,category:townmarket_catalogue_categories(id,name)").eq("is_active",true).order("name");if(error)throw error;return NextResponse.json({products:data||[]},{headers:{"Cache-Control":"no-store"}})}catch(e){console.error("Vendor catalogue lookup failed",e);return NextResponse.json({error:"Master catalogue load nahi hua."},{status:503})}}

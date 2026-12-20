@@ -7,6 +7,17 @@ export async function GET(request: NextRequest) {
   try {
     const vendor = await currentVendor(request);
     if (!vendor) return NextResponse.json({ error: "Login karein." }, { status: 401 });
+    if (process.env.CRON_SECRET) {
+      try {
+        await fetch(new URL("/api/routing/worker", request.nextUrl.origin), {
+          method: "POST",
+          headers: { authorization: "Bearer " + process.env.CRON_SECRET },
+          cache: "no-store",
+        });
+      } catch (routingError) {
+        console.error("Routing worker poll failed:", routingError);
+      }
+    }
     const db = vendorDb();
     const [{ data: items, error: itemError }, { data: offers, error: offerError }] = await Promise.all([
       db.from("townmarket_order_items")

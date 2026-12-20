@@ -2,7 +2,8 @@
 import {useEffect,useState,FormEvent} from "react";
 import {useRouter} from "next/navigation";
 import SmartProductFields, { ProductVariant } from "./SmartProductFields";
-type MasterProduct={id:string;name:string;category_id:string;category?:{id:string;name:string}};\ntype Product={id:string;catalogue_product_id?:string|null;name:string;description:string|null;category:string|null;price:number;sale_price:number|null;stock_quantity:number;image_urls:string[];attributes?:Record<string,string>;variants?:ProductVariant[];status:string};
+type MasterProduct={id:string;name:string;category_id:string;category?:{id:string;name:string}};
+type Product={id:string;catalogue_product_id?:string|null;name:string;description:string|null;category:string|null;price:number;sale_price:number|null;stock_quantity:number;image_urls:string[];attributes?:Record<string,string>;variants?:ProductVariant[];status:string};
 type VendorOffer={id:string;order_id:string;offer_status:string;attempt:number;expires_at:string;order:{id:string;order_code:string;customer_name:string;customer_phone:string;delivery_address:string|null;order_type:string;total_amount:number;status:string;created_at:string}};
 type VendorOrderItem={id:string;product_name:string;variant_label?:string|null;quantity:number;unit_price:number;order:{id:string;order_code:string;customer_name:string;customer_phone:string;delivery_address:string|null;order_type:string;total_amount:number;status:string;created_at:string}};
 type Shop={id:string;shop_name:string;name:string;owner_name:string;phone:string;whatsapp_number:string;email:string|null;category:string;address:string;description:string|null;logo_url?:string|null;cover_url?:string|null;latitude?:number|null;longitude?:number|null};

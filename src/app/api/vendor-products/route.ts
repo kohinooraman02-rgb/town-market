@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     const vendor = await currentVendor(request);
     if (!vendor) return NextResponse.json({ error: "Login karein." }, { status: 401 });
     const { data, error } = await vendorDb().from("products")
-      .select("id,name,description,category,price,sale_price,stock_quantity,image_urls,attributes,variants,status,pending_changes,created_at,updated_at")
+      .select("id,catalogue_product_id,name,description,category,price,sale_price,stock_quantity,image_urls,attributes,variants,status,pending_changes,created_at,updated_at")
       .eq("shop_id", vendor.shop.id).order("created_at", { ascending: false });
     if (error) throw error;
     return NextResponse.json({ products: data || [] }, { headers: { "Cache-Control": "no-store" } });
@@ -89,7 +89,7 @@ export async function PATCH(request: NextRequest) {
 
     const db = vendorDb();
     const { data: current, error: readError } = await db.from("products")
-      .select("id,name,description,category,price,sale_price,stock_quantity,image_urls,attributes,variants,status,pending_changes")
+      .select("id,catalogue_product_id,name,description,category,price,sale_price,stock_quantity,image_urls,attributes,variants,status,pending_changes")
       .eq("id", body.id).eq("shop_id", vendor.shop.id).maybeSingle();
     if (readError) throw readError;
     if (!current) return NextResponse.json({ error: "Product nahi mila." }, { status: 404 });

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 const ADMIN_EMAIL = "bencherspride@gmail.com";
-type Section = "applications" | "shops" | "products" | "orders" | "activity";
+type Section = "applications" | "shops" | "products" | "orders" | "activity" | "fulfilment";
 type Row = Record<string, any>;
 
 let supabase: SupabaseClient | null = null;
@@ -22,7 +22,7 @@ const sections: { id: Section; title: string; hint: string; table: string }[] = 
   { id: "shops", title: "Shop Management", hint: "Manage approved, paused and suspended shops", table: "shops" },
   { id: "products", title: "Product Reviews", hint: "Review products before publishing", table: "products" },
   { id: "orders", title: "Customer Orders", hint: "Monitor orders and update fulfilment status", table: "townmarket_orders" },
-  { id: "activity", title: "Activity & Alerts", hint: "Recent admin activity", table: "admin_activity" },
+  { id: "activity", title: "Activity & Alerts", hint: "Recent admin activity", table: "admin_activity" },\n  { id: "fulfilment", title: "Smart Fulfilment", hint: "Vendor routing and response controls", table: "" },
 ];
 
 function show(value: unknown) {
@@ -45,7 +45,7 @@ export default function AdminPage() {
   const [message, setMessage] = useState("");
   const [section, setSection] = useState<Section>("applications");
   const [rows, setRows] = useState<Row[]>([]);
-  const [loadingRows, setLoadingRows] = useState(false);
+  const [loadingRows, setLoadingRows] = useState(false);\n  const [routingEnabled, setRoutingEnabled] = useState(false);\n  const [responseMinutes, setResponseMinutes] = useState(10);\n  const [maxAttempts, setMaxAttempts] = useState(3);
 
   const loadRows = useCallback(async (selected: Section) => {
     const client = getSupabase();
@@ -283,7 +283,16 @@ export default function AdminPage() {
           </div>
 
           {message && <p role="status" className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/10 p-3 text-sm text-amber-100">{message}</p>}
-          {loadingRows ? <p className="py-12 text-center text-slate-400">Database se records aa rahe hain…</p> :
+          {section === "fulfilment" ? <div className="mt-5 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
+            <h3 className="text-lg font-bold">Vendor assignment controls</h3>
+            <p className="mt-1 text-sm text-slate-400">Auto mode ko enable karne se pehle Supabase routing migration aur scheduled routing worker configure hona zaroori hai.</p>
+            <label className="mt-5 flex items-center gap-3 text-sm"><input type="checkbox" checked={routingEnabled} onChange={(e) => setRoutingEnabled(e.target.checked)} className="h-5 w-5 accent-emerald-400" /> Automatic vendor assignment ON</label>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className="text-sm text-slate-300">Vendor response window (minutes)<input type="number" min={2} max={120} value={responseMinutes} onChange={(e) => setResponseMinutes(Number(e.target.value))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-white" /></label>
+              <label className="text-sm text-slate-300">Maximum vendor attempts<input type="number" min={1} max={10} value={maxAttempts} onChange={(e) => setMaxAttempts(Number(e.target.value))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-white" /></label>
+            </div>
+            <button disabled={busy} onClick={() => void saveRoutingSettings()} className="mt-5 rounded-xl bg-emerald-400 px-4 py-3 text-sm font-bold text-slate-950 disabled:opacity-50">Save fulfilment settings</button>
+          </div> : {loadingRows ? <p className="py-12 text-center text-slate-400">Database se records aa rahe hain…</p> :
             rows.length === 0 ? <p className="py-12 text-center text-slate-400">Abhi is section mein koi record nahi hai.</p> :
             <div className="mt-5 space-y-3">
               {rows.map((row, index) => {

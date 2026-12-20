@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
     try { product = validateProduct(body); }
     catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Product details sahi nahi hain." }, { status: 400 }); }
     const variantStock = product.variants.reduce((sum: number, v: any) => sum + v.stock_quantity, 0);
-    if (product.catalogue_product_id) { const { data: master, error: masterError } = await vendorDb().from("townmarket_catalogue_products").select("id,name,is_active").eq("id", product.catalogue_product_id).eq("is_active", true).maybeSingle(); if (masterError || !master) return NextResponse.json({ error: "Selected master catalogue product available nahi hai." }, { status: 400 }); }
+    if (product.catalogue_product_id) { const { data: master, error: masterError } = await vendorDb().from("townmarket_catalogue_products").select("id,name,is_active,category_id").eq("id", product.catalogue_product_id).eq("is_active", true).maybeSingle(); if (masterError || !master) return NextResponse.json({ error: "Selected master catalogue product available nahi hai." }, { status: 400 }); product.name = master.name; const { data: category } = await vendorDb().from("townmarket_catalogue_categories").select("name").eq("id", (master as any).category_id || "").maybeSingle(); if (category?.name) product.category = category.name; }
     const insert = { ...product, stock_quantity: product.variants.length ? variantStock : product.stock_quantity, shop_id: vendor.shop.id, status: "pending" };
     const { data, error } = await vendorDb().from("products").insert(insert).select("id").single();
     if (error) throw error;

@@ -50,6 +50,8 @@ export default function AdminPage() {
   const [routingEnabled, setRoutingEnabled] = useState(false);
   const [responseMinutes, setResponseMinutes] = useState(10);
   const [maxAttempts, setMaxAttempts] = useState(3);
+  const [availableShops, setAvailableShops] = useState<Row[]>([]);
+  const [assignmentChoice, setAssignmentChoice] = useState<Record<string, string>>({});
 
   const loadRows = useCallback(async (selected: Section) => {
     const client = getSupabase();
@@ -74,6 +76,11 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Database se data nahi aa paya.");
       setRows((result.data ?? []) as Row[]);
+      if (selected === "orders") {
+        const shopResponse = await fetch("/api/admin/data?table=shops", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+        const shopResult = await shopResponse.json();
+        if (shopResponse.ok) setAvailableShops((shopResult.data ?? []).filter((shop: Row) => shop.status === "approved" && shop.is_active !== false));
+      }
     } catch (error) {
       setRows([]);
       setMessage("Database se data nahi aa paya: " + (error instanceof Error ? error.message : "Network error"));
@@ -103,6 +110,23 @@ export default function AdminPage() {
   useEffect(() => {
     if (signedIn) void loadRows(section);
   }, [signedIn, section, loadRows]);
+
+  async function manuallyAssignOrder(orderId: string) {
+    const shopId = assignmentChoice[orderId];
+    if (!shopId) { setMessage("Pehle vendor select karein."); return; }
+    const client = getSupabase();
+    const token = (await client?.auth.getSession())?.data.session?.access_token;
+    if (!token) { setMessage("Admin session expire ho gaya. Dobara login karein."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/admin/fulfilment", { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: "manual_assign", order_id: orderId, shop_id: shopId }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Vendor transfer nahi hua.");
+      setMessage(result.message || "Order vendor ko transfer ho gaya.");
+      await loadRows("orders");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Vendor transfer failed."); }
+    finally { setBusy(false); }
+  }
 
   async function saveRoutingSettings() {
     const client = getSupabase();
@@ -345,6 +369,16 @@ export default function AdminPage() {
                     {section === "products" && status === "approved" && <p className="mt-4 text-xs text-emerald-200">Product approved and published.</p>}
                     {section === "products" && row.pending_changes && Object.keys(row.pending_changes).length > 0 && <div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 p-3"><p className="font-semibold text-amber-100">Vendor changes waiting for approval</p><pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-slate-200">{JSON.stringify(row.pending_changes, null, 2)}</pre><div className="mt-3 flex flex-wrap gap-2"><button disabled={busy} onClick={() => void reviewProductChanges(row.id, "approve")} className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Approve Changes</button><button disabled={busy} onClick={() => void reviewProductChanges(row.id, "reject")} className="rounded-lg border border-rose-400/40 px-3 py-2 text-xs text-rose-200 disabled:opacity-50">Reject Changes</button></div></div>}
                     {section === "products" && status === "rejected" && <p className="mt-4 text-xs text-rose-200">Product rejected. Vendor must edit and resubmit it for review.</p>}
+                    {section === "orders" && status === "pending" && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-300/5 p-3">
+                      <label className="text-xs text-slate-300">Assign vendor
+                        <select value={assignmentChoice[String(row.id)] || ""} onChange={(e) => setAssignmentChoice((old) => ({ ...old, [String(row.id)]: e.target.value }))} className="ml-2 max-w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-white">
+                          <option value="">Select approved shop</option>
+                          {availableShops.map((shop) => <option key={String(shop.id)} value={String(shop.id)}>{show(shop.shop_name ?? shop.name)} · {show(shop.category)}</option>)}
+                        </select>
+                      </label>
+                      <button disabled={busy || availableShops.length === 0} onClick={() => void manuallyAssignOrder(String(row.id))} className="rounded-lg bg-sky-300 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">Transfer order</button>
+                      {availableShops.length === 0 && <span className="text-xs text-amber-200">No approved active shops found.</span>}
+                    </div>}
                     {section === "orders" && (() => {
                       const delivery = row.order_type === "delivery";
                       const transitions: Record<string, string[]> = {

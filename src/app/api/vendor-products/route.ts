@@ -13,7 +13,7 @@ function validateProduct(body: any) {
   const salePrice = body.sale_price === "" || body.sale_price == null ? null : Number(body.sale_price);
   const images = Array.isArray(body.image_urls) ? body.image_urls : [];
   const attributes = body.attributes && typeof body.attributes === "object" && !Array.isArray(body.attributes) ? body.attributes : {};
-  const variants = Array.isArray(body.variants) ? body.variants : [];
+  const variants = Array.isArray(body.variants) ? body.variants : [];\n  const catalogue_product_id = typeof body.catalogue_product_id === "string" && body.catalogue_product_id ? body.catalogue_product_id : null;
   if (name.length < 2 || name.length > 120) throw new Error("Product ka naam 2 se 120 characters ka hona chahiye.");
   if (description.length > 1000 || category.length > 80) throw new Error("Description ya category bahut lambi hai.");
   if (!Number.isFinite(price) || price <= 0 || price > 10000000) throw new Error("Product ki valid price daalein.");
@@ -38,7 +38,7 @@ function validateProduct(body: any) {
   });
   const uniqueVariantKeys = cleanVariants.map((v: any) => (v.color + "|" + v.size).toLowerCase());
   if (new Set(uniqueVariantKeys).size !== uniqueVariantKeys.length) throw new Error("Same Colour aur Size ka variant do baar add nahi kar sakte.");
-  return { name, description: description || null, category: category || null, price, sale_price: salePrice, stock_quantity: stock, image_urls: images, attributes, variants: cleanVariants };
+  return { name, description: description || null, category: category || null, price, sale_price: salePrice, stock_quantity: stock, image_urls: images, attributes, variants: cleanVariants, catalogue_product_id };
 }
 
 export async function GET(request: NextRequest) {
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
     try { product = validateProduct(body); }
     catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Product details sahi nahi hain." }, { status: 400 }); }
     const variantStock = product.variants.reduce((sum: number, v: any) => sum + v.stock_quantity, 0);
-    const insert = { ...product, stock_quantity: product.variants.length ? variantStock : product.stock_quantity, shop_id: vendor.shop.id, status: "pending" };
+    if (product.catalogue_product_id) { const { data: master, error: masterError } = await vendorDb().from("townmarket_catalogue_products").select("id,name,is_active").eq("id", product.catalogue_product_id).eq("is_active", true).maybeSingle(); if (masterError || !master) return NextResponse.json({ error: "Selected master catalogue product available nahi hai." }, { status: 400 }); }\n    const insert = { ...product, stock_quantity: product.variants.length ? variantStock : product.stock_quantity, shop_id: vendor.shop.id, status: "pending" };
     const { data, error } = await vendorDb().from("products").insert(insert).select("id").single();
     if (error) throw error;
     return NextResponse.json({ ok: true, id: data.id, status: "pending" });
@@ -92,7 +92,7 @@ export async function PATCH(request: NextRequest) {
     if (readError) throw readError;
     if (!current) return NextResponse.json({ error: "Product nahi mila." }, { status: 404 });
 
-    const reviewFields = ["name", "description", "category", "price", "sale_price", "image_urls", "attributes"] as const;
+    const reviewFields = ["name", "description", "category", "price", "sale_price", "image_urls", "attributes", "catalogue_product_id"] as const;
     const changed: Record<string, unknown> = {};
     for (const key of reviewFields) {
       if (JSON.stringify(current[key] ?? null) !== JSON.stringify(product[key] ?? null)) changed[key] = product[key];

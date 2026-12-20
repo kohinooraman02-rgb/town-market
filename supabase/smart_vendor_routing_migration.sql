@@ -23,11 +23,11 @@ alter table public.shops
 create table if not exists public.townmarket_routing_settings (
   id boolean primary key default true check (id),
   auto_assign_enabled boolean not null default false,
-  vendor_response_minutes integer not null default 10 check (vendor_response_minutes between 2 and 120),
+  vendor_response_minutes integer not null default 5 check (vendor_response_minutes between 2 and 120),
   max_vendor_attempts integer not null default 3 check (max_vendor_attempts between 1 and 10),
   updated_at timestamptz not null default now()
 );
-insert into public.townmarket_routing_settings(id) values(true) on conflict(id) do nothing;
+insert into public.townmarket_routing_settings(id, vendor_response_minutes) values(true, 5) on conflict(id) do update set vendor_response_minutes=5, updated_at=now();
 
 create table if not exists public.townmarket_order_vendor_offers (
   id uuid primary key default gen_random_uuid(),

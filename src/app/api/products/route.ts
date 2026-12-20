@@ -31,12 +31,18 @@ function database() {
 
 async function approvedShops(db: ReturnType<typeof database>, shopIds: string[]) {
   if (!shopIds.length) return new Map<string, ShopRow>();
-  const { data, error } = await db
+  let { data, error } = await db
     .from("shops")
     .select("id,shop_name,category,address,status,is_active,avg_fulfil_minutes")
     .in("id", shopIds)
     .eq("status", "approved")
     .eq("is_active", true);
+  if (error && /avg_fulfil_minutes|column .* does not exist/i.test(error.message || "")) {
+    const fallback = await db.from("shops").select("id,shop_name,category,address,status,is_active")
+      .in("id", shopIds).eq("status", "approved").eq("is_active", true);
+    data = (fallback.data || []).map(shop => ({ ...shop, avg_fulfil_minutes: 60 })) as typeof data;
+    error = fallback.error;
+  }
   if (error) throw error;
   return new Map((data ?? []).map((shop) => [shop.id, shop as ShopRow]));
 }

@@ -16,11 +16,18 @@ const PRODUCT_IMAGE_TAGS: Record<string,string> = {
  "आलू":"potatoes vegetable","प्याज":"onions vegetable","टमाटर":"tomatoes vegetable","हरी मिर्च":"green chilli peppers","अदरक":"fresh ginger root","लहसुन":"garlic bulbs","नींबू":"fresh lemons","धनिया पत्ती":"fresh coriander leaves","पालक":"fresh spinach leaves","भिंडी":"fresh okra","बैंगन":"eggplant aubergine","गोभी":"cauliflower","खीरा":"fresh cucumber","गाजर":"fresh carrots","सेब":"red apples"
 };
 function productImage(name:string, fallback:string|null) {
- const tags=PRODUCT_IMAGE_TAGS[name];
- if(tags) return "https://loremflickr.com/640/640/"+tags.replace(/ /g,",");
- if(fallback?.trim()) return fallback;
- const safe=name.replace(/[<>&"]/g,"").slice(0,34);
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f5e9"/><stop offset="1" stop-color="#fff0d9"/></linearGradient></defs><rect width="640" height="640" rx="48" fill="url(#g)"/><circle cx="320" cy="245" r="150" fill="#fff" opacity=".78"/><path d="M240 190h160l-14 210H254z" fill="#087456"/><path d="M270 190c0-68 100-68 100 0" fill="none" stroke="#064e3b" stroke-width="18" stroke-linecap="round"/><path d="M280 275h80M280 310h80" stroke="#fff" stroke-width="12" stroke-linecap="round"/><text x="320" y="475" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#073f32">${safe}</text><text x="320" y="530" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" letter-spacing="6" fill="#d97706">TOWN BASKET</text></svg>`;
+ const n=name.toLowerCase();
+ const icon = /दाल|चना|राजमा|मटर|लोबिया|मूंग|उड़द|अरहर|मसूर/.test(n) ? "🫘" :
+  /चावल|आटा|मैदा|सूजी|बेसन|दलिया|पोहा|मुरमुरा|साबूदाना|सत्तू/.test(n) ? "🌾" :
+  /तेल|घी|मक्खन|शहद|जैम|सॉस|अचार/.test(n) ? "🫙" :
+  /मसाला|हल्दी|मिर्च|जीरा|धनिया|लौंग|इलायची|दालचीनी/.test(n) ? "🌶️" :
+  /चाय|कॉफी|दूध|दही|छाछ|लस्सी|जूस|पानी|ड्रिंक|शरबत/.test(n) ? "🥛" :
+  /बिस्कुट|नमकीन|भुजिया|चिप्स|पॉपकॉर्न|स्नैक|रस्क/.test(n) ? "🍪" :
+  /नूडल|पास्ता|मैकरोनी|ब्रेड|ओट्स|कॉर्न फ्लेक्स/.test(n) ? "🥣" :
+  /साबुन|शैम्पू|टूथपेस्ट|हैंडवॉश|क्रीम|डिटर्जेंट|क्लीनर/.test(n) ? "🧴" :
+  /आलू|प्याज|टमाटर|मिर्च|अदरक|लहसुन|नींबू|पालक|भिंडी|बैंगन|गोभी|खीरा|गाजर|सेब/.test(n) ? "🥬" : "🛍️";
+ const safe=name.replace(/[<>&"]/g,"").slice(0,32);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f5e9"/><stop offset="1" stop-color="#fff1dc"/></linearGradient><linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f7faf7"/></linearGradient></defs><rect width="640" height="640" rx="44" fill="url(#bg)"/><circle cx="320" cy="260" r="174" fill="url(#card)"/><circle cx="320" cy="260" r="142" fill="#eaf6ee"/><text x="320" y="326" text-anchor="middle" font-size="178" font-family="Arial,sans-serif">${icon}</text><rect x="68" y="454" width="504" height="104" rx="24" fill="#fff" opacity=".94"/><text x="320" y="496" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#124b3b">${safe}</text><text x="320" y="532" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="4" fill="#d97706">TOWN BASKET</text></svg>`;
  return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
 }
 

@@ -17,18 +17,21 @@ const PRODUCT_IMAGE_TAGS: Record<string,string> = {
 };
 function productImage(name:string, fallback:string|null) {
  const n=name.toLowerCase();
- const icon = /दाल|चना|राजमा|मटर|लोबिया|मूंग|उड़द|अरहर|मसूर/.test(n) ? "🫘" :
-  /चावल|आटा|मैदा|सूजी|बेसन|दलिया|पोहा|मुरमुरा|साबूदाना|सत्तू/.test(n) ? "🌾" :
-  /तेल|घी|मक्खन|शहद|जैम|सॉस|अचार/.test(n) ? "🫙" :
-  /मसाला|हल्दी|मिर्च|जीरा|धनिया|लौंग|इलायची|दालचीनी/.test(n) ? "🌶️" :
-  /चाय|कॉफी|दूध|दही|छाछ|लस्सी|जूस|पानी|ड्रिंक|शरबत/.test(n) ? "🥛" :
-  /बिस्कुट|नमकीन|भुजिया|चिप्स|पॉपकॉर्न|स्नैक|रस्क/.test(n) ? "🍪" :
-  /नूडल|पास्ता|मैकरोनी|ब्रेड|ओट्स|कॉर्न फ्लेक्स/.test(n) ? "🥣" :
-  /साबुन|शैम्पू|टूथपेस्ट|हैंडवॉश|क्रीम|डिटर्जेंट|क्लीनर/.test(n) ? "🧴" :
-  /आलू|प्याज|टमाटर|मिर्च|अदरक|लहसुन|नींबू|पालक|भिंडी|बैंगन|गोभी|खीरा|गाजर|सेब/.test(n) ? "🥬" : "🛍️";
- const safe=name.replace(/[<>&"]/g,"").slice(0,32);
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f5e9"/><stop offset="1" stop-color="#fff1dc"/></linearGradient><linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f7faf7"/></linearGradient></defs><rect width="640" height="640" rx="44" fill="url(#bg)"/><circle cx="320" cy="260" r="174" fill="url(#card)"/><circle cx="320" cy="260" r="142" fill="#eaf6ee"/><text x="320" y="326" text-anchor="middle" font-size="178" font-family="Arial,sans-serif">${icon}</text><rect x="68" y="454" width="504" height="104" rx="24" fill="#fff" opacity=".94"/><text x="320" y="496" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#124b3b">${safe}</text><text x="320" y="532" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="4" fill="#d97706">TOWN BASKET</text></svg>`;
- return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+ // Curated, real product/lifestyle photographs hosted on Unsplash's image CDN.
+ const photo = /आलू|प्याज|टमाटर|मिर्च|अदरक|लहसुन|नींबू|पालक|भिंडी|बैंगन|गोभी|खीरा|गाजर|सेब|फल|सब्ज/.test(n)
+  ? "photo-1540420773420-3366772f4999"
+  : /दूध|दही|छाछ|लस्सी|पनीर|चीज|मक्खन|क्रीम/.test(n)
+  ? "photo-1563636619-e9143da7973b"
+  : /चाय|कॉफी/.test(n)
+  ? "photo-1445116572660-236099ec97a0"
+  : /बिस्कुट|नमकीन|भुजिया|चिप्स|पॉपकॉर्न|स्नैक|रस्क/.test(n)
+  ? "photo-1621939514649-280e2aa2f5a0"
+  : /साबुन|शैम्पू|टूथपेस्ट|हैंडवॉश|क्रीम|डिटर्जेंट|क्लीनर/.test(n)
+  ? "photo-1608248543803-ba4f8c70ae0b"
+  : /तेल|घी|मसाला|हल्दी|मिर्च|जीरा|धनिया|लौंग|इलायची|दालचीनी|दाल|चना|राजमा|मटर|लोबिया|मूंग|उड़द|अरहर|मसूर|चावल|आटा|मैदा|सूजी|बेसन|दलिया|पोहा|मुरमुरा|साबूदाना|सत्तू/.test(n)
+  ? "photo-1586201375761-83865001e31c"
+  : "photo-1542838132-92c53300491e";
+ return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=900&q=85`;
 }
 
 export async function GET() {

@@ -1160,3 +1160,28 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
 @media(max-width:650px){.tb-modern-hero{grid-template-columns:1.05fr .95fr;height:218px;min-height:218px;margin:10px 0 14px;padding:18px 15px;border-radius:17px}.tb-modern-copy{align-self:center}.tb-modern-eyebrow{font-size:7px;letter-spacing:1px;gap:6px}.tb-modern-copy h2{font-size:clamp(20px,5.5vw,27px);letter-spacing:-.8px;margin:10px 0 7px}.tb-modern-copy p{font-size:9px;line-height:1.45;max-width:210px}.tb-modern-cta{margin-top:12px;padding:8px 10px;font-size:9px;gap:6px}.tb-artwork{width:100%;height:160px;transform:scale(.92)}.tb-art-basket{width:98px;height:98px;border-radius:27px}.tb-art-basket svg{width:47px;height:47px}.tb-art-basket:after{bottom:18px;font-size:6px}.tb-art-tile{gap:4px;padding:6px 7px;border-radius:9px;font-size:8px}.tb-art-tile small{font-size:7px}.tb-art-grocery{top:4px;left:-3px}.tb-art-grocery span{font-size:16px}.tb-art-fashion{right:-6px;top:8px}.tb-art-fashion svg,.tb-art-tech svg,.tb-art-medical svg{width:18px;height:18px}.tb-art-tech{right:-8px;bottom:4px}.tb-art-medical{left:-8px;bottom:4px}.tb-art-seller .tb-art-store{width:124px;height:125px}.tb-art-store svg{width:40px;height:40px}.tb-art-store b{font-size:9px}.tb-art-float-a{top:2px;left:-5px;padding:7px}.tb-art-float-b{right:-6px;bottom:1px;font-size:18px;padding:8px}.tb-modern-controls{left:15px;right:15px;bottom:8px}.tb-modern-arrows button{width:25px;height:25px}.tb-modern-hero:before{right:-30%;top:-280px}}
 @media(max-width:380px){.tb-modern-hero{height:205px;min-height:205px;padding:15px 12px}.tb-modern-copy h2{font-size:20px}.tb-modern-copy p{font-size:8px}.tb-artwork{transform:scale(.84)}.tb-modern-controls{left:12px;right:12px}}
 @media(prefers-reduced-motion:reduce){.tb-modern-copy{animation:none}.tb-modern-cta,.tb-modern-dots button{transition:none}}
+
+
+/* Town Basket — refined homepage rhythm and useful compact trust row */
+.tb-trust-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 17px;padding:11px 15px;border:1px solid #e2ece4;border-radius:15px;background:linear-gradient(110deg,#fff,#f4faf5)}
+.tb-trust-row>div{display:flex;align-items:center;justify-content:center;gap:9px;color:#16804b}.tb-trust-row span{display:grid;gap:2px}.tb-trust-row b{color:#214b32;font-size:11px}.tb-trust-row small{color:#829087;font-size:9px}
+.visual-discovery,.home-products-showcase,.seller-showcase,.explore-panel{margin:13px 0!important;padding:20px!important;border-radius:19px!important;box-shadow:0 6px 22px #173d2508!important}
+.visual-discovery-heading,.seller-showcase-heading{margin-bottom:13px!important}
+.visual-category-grid{gap:9px!important}.visual-category-card{height:clamp(112px,12vw,150px)!important;border-radius:13px!important}
+.home-products-showcase .seller-showcase-heading h2,.seller-showcase-heading h2{font-size:clamp(20px,2.4vw,27px)!important}
+.home-products-grid{gap:11px!important}.home-product-image{aspect-ratio:1.12/1!important}.home-product-info{padding:10px!important;gap:5px!important}
+.tb-town-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0!important}.tb-request-card,.tb-rewards-card{padding:19px!important;border-radius:17px!important}
+.seller-showcase-grid{gap:11px!important}.seller-feature-image{height:145px!important}.seller-feature-info{padding:11px!important}
+.explore-panel{padding:19px!important}.explore-top h2{font-size:23px!important}.town-map{height:370px!important}
+.join-banner{margin:13px 0!important;padding:19px 22px!important;border-radius:17px!important}.market-footer{margin-top:14px!important;padding:22px 18px!important}
+@media(max-width:760px){
+ .tb-trust-row{gap:5px;margin-bottom:11px;padding:9px 6px;border-radius:12px}.tb-trust-row>div{gap:5px}.tb-trust-row svg{width:14px;height:14px;flex:none}.tb-trust-row b{font-size:9px}.tb-trust-row small{font-size:7px}
+ .visual-discovery,.home-products-showcase,.seller-showcase,.explore-panel{margin:10px 0!important;padding:13px!important;border-radius:15px!important}
+ .visual-category-grid{gap:8px!important}.visual-category-card{height:105px!important;border-radius:11px!important}
+ .home-products-grid{gap:8px!important}.home-product-image{aspect-ratio:1.12/1!important}.home-product-info{padding:8px!important}.home-product-info>strong{font-size:10px!important;min-height:28px!important}
+ .tb-town-actions{grid-template-columns:1fr;gap:9px;margin:10px 0!important}.tb-request-card,.tb-rewards-card{padding:15px!important;border-radius:14px!important}
+ .seller-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.seller-feature-image{height:105px!important}.seller-feature-info{padding:8px!important;gap:5px!important}
+ .explore-panel{padding:12px!important}.explore-top h2{font-size:19px!important}.town-map{height:285px!important}
+ .join-banner{margin:10px 0!important;padding:15px!important}.market-footer{margin-top:10px!important;padding:18px 12px!important}
+}
+@media(max-width:380px){.tb-trust-row b{font-size:8px}.tb-trust-row small{font-size:6px}.visual-category-card{height:96px!important}.town-map{height:260px!important}}

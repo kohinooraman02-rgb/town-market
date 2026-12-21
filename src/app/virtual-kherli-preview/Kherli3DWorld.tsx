@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type WorldShop = { id:string; name:string; category:string; position:[number,number] | null };
+type WorldShop = { id:string; name:string; category:string; description:string; address:string; position:[number,number] | null; emoji:string; logo_url?:string; cover_url?:string };
 type Props = { shops:WorldShop[]; onEnterShop:(shop:WorldShop)=>void; onExit:()=>void };
 
 export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {

@@ -99,7 +99,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+6.4,player.position.z+10.5),.075);camera.lookAt(player.position.x,1.2,player.position.z-1.8);
           let nearest:WorldShop|null=null, best=Infinity;
           shopMeshes.forEach(mesh=>{const s=mesh.userData.shop;const idx=shopsSorted.findIndex(a=>a.id===s.id);const pos=mesh.position;const dist=Math.hypot(player.position.x-pos.x,player.position.z-pos.z);if(dist<best){best=dist;nearest=s;}});
-          const found=best<8?nearest:null;if(nearbyRef.current?.id!==found?.id){nearbyRef.current=found;setNearby(found);}
+          const found=best<8?nearest:null;const currentNearby=nearbyRef.current as WorldShop|null;if(currentNearby?.id!==found?.id){nearbyRef.current=found;setNearby(found);}
           renderer.render(scene,camera);
         };
         nearbyRef.current=null;setStatus("Kherli 3D bazaar · Walk with WASD / touch pad · E to enter shop");loop();

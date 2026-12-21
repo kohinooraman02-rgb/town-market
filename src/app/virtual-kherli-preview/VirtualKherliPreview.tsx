@@ -50,7 +50,19 @@ export default function VirtualKherliPreview() {
     if (!container.current || map.current) return;
     const instance = new maplibregl.Map({
       container: container.current,
-      style: "https://tiles.openfreemap.org/styles/liberty",
+      style: {
+        version: 8,
+        sources: {
+          "kherli-base": {
+            type: "raster",
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            attribution: "© OpenStreetMap contributors",
+            maxzoom: 19,
+          },
+        },
+        layers: [{ id: "kherli-base-raster", type: "raster", source: "kherli-base" }],
+      },
       center: KHERLI,
       zoom: 16.2,
       pitch: 62,

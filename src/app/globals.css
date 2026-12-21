@@ -1061,3 +1061,29 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
  .visual-category-card{height:120px}
  .town-map{height:300px}
 }
+
+
+/* Explore Products banner — compact responsive sizing */
+.visual-discovery{padding:18px 20px!important;margin:16px 0!important;border-radius:19px!important}
+.visual-discovery-heading{margin-bottom:12px!important;align-items:center!important}
+.visual-discovery-heading h2{font-size:clamp(19px,2.2vw,25px)!important;line-height:1.15!important;margin:3px 0!important}
+.visual-section-subtitle{font-size:11px!important;margin-top:4px!important}
+.visual-discovery .section-link{font-size:11px!important;padding:7px 10px!important;border:1px solid #dce9df;border-radius:999px;background:#f7fbf7}
+.visual-category-grid{gap:10px!important}
+.visual-category-card{height:clamp(105px,12vw,145px)!important;border-radius:13px!important}
+.visual-card-copy{left:12px!important;bottom:10px!important}
+.visual-card-copy strong{font-size:12px!important}
+.visual-card-copy small{font-size:9px!important}
+@media(max-width:760px){
+ .visual-discovery{padding:13px!important;margin:11px 0!important;border-radius:15px!important}
+ .visual-discovery-heading{margin-bottom:9px!important;gap:8px!important}
+ .visual-discovery-heading h2{font-size:18px!important}
+ .visual-section-subtitle{font-size:10px!important;line-height:1.35!important}
+ .visual-discovery .section-link{padding:6px 8px!important;font-size:10px!important}
+ .visual-category-grid{gap:8px!important}
+ .visual-category-card{height:104px!important;border-radius:11px!important}
+ .visual-card-copy{left:9px!important;bottom:8px!important}
+ .visual-card-copy strong{font-size:11px!important}
+ .visual-card-copy small{font-size:8px!important}
+}
+@media(max-width:380px){.visual-category-card{height:94px!important}}

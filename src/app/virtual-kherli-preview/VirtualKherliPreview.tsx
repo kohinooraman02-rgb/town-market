@@ -81,6 +81,19 @@ export default function VirtualKherliPreview() {
     instance.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     instance.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     instance.on("load", () => {
+      // Warm atmospheric depth for the tilted miniature-town camera.
+      try {
+        instance.setFog({
+          range: [0.8, 8],
+          color: "#f4ead8",
+          "high-color": "#b9d2d7",
+          "horizon-blend": 0.16,
+          "space-color": "#d8e5df",
+          "star-intensity": 0,
+        });
+      } catch {
+        // Fog is a visual enhancement; keep the map functional on older renderers.
+      }
       try {
         const style = instance.getStyle();
         const buildingSource = style.sources?.openmaptiles ? "openmaptiles" : Object.keys(style.sources || {}).find((key) => {

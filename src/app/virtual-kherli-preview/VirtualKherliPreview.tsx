@@ -33,6 +33,8 @@ export default function VirtualKherliPreview() {
   const [mapReady, setMapReady] = useState(false);
   const [satellite, setSatellite] = useState(false);
   const [showList, setShowList] = useState(false);
+  const [geometryStatus, setGeometryStatus] = useState<"loading" | "ready" | "empty" | "unavailable">("loading");
+  const [geometryCount, setGeometryCount] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -113,7 +115,11 @@ export default function VirtualKherliPreview() {
           return response.json();
         })
         .then((geojson) => {
-          if (!map.current || map.current !== instance || !geojson?.features?.length) return;
+          if (!map.current || map.current !== instance) return;
+          const features = Array.isArray(geojson?.features) ? geojson.features : [];
+          setGeometryCount(features.length);
+          setGeometryStatus(features.length ? "ready" : "empty");
+          if (!features.length) return;
           if (!instance.getSource("kherli-osm-geometry")) {
             instance.addSource("kherli-osm-geometry", {
               type: "geojson",
@@ -187,7 +193,10 @@ export default function VirtualKherliPreview() {
             });
           }
         })
-        .catch(() => { /* Base Kherli map stays available if public geometry mirrors are busy. */ });
+        .catch(() => {
+          setGeometryStatus("unavailable");
+          // The base Kherli map and registered shop pins remain usable.
+        });
 
       setMapReady(true);
     });
@@ -269,7 +278,7 @@ export default function VirtualKherliPreview() {
       </header>
       <section className="vk-search">
         <div className="vk-searchbox"><Search size={18}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Shop ya category search karein"/>{query && <button onClick={() => setQuery("")}><X size={16}/></button>}</div>
-        <div className="vk-chips"><span>Bajaja Bazaar</span><span>Jawahar Chowk</span><span>Railway Station Road</span></div>
+        <div className="vk-chips"><button type="button" onClick={() => setQuery("Bajaja Bazaar")}>Bajaja Bazaar</button><button type="button" onClick={() => setQuery("Jawahar Chowk")}>Jawahar Chowk</button><button type="button" onClick={() => setQuery("Railway Station Road")}>Railway Station Road</button></div>
       </section>
       <div className="vk-map-actions">
         <button onClick={toggleSatellite}>{satellite ? "3D map view" : "Satellite imagery"}</button>
@@ -287,7 +296,7 @@ export default function VirtualKherliPreview() {
         <Link className="vk-enter" href={`/shops/${encodeURIComponent(selected.id)}?from=virtual-kherli`}>Enter shop <ArrowRight size={17}/></Link>
         <a className="vk-directions" href={selected.position ? `https://www.google.com/maps/dir/?api=1&destination=${selected.position[1]},${selected.position[0]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions to shop</a>
       </aside>}
-      <div className="vk-footer"><span>●</span> Kherli real geography · 3D detail loading from mapped building data</div>
+      <div className="vk-footer"><span>●</span> {geometryStatus === "loading" ? "Kherli map · loading mapped 3D details…" : geometryStatus === "ready" ? "Kherli map · " + geometryCount.toLocaleString() + " mapped building and road features" : geometryStatus === "empty" ? "Kherli map · detailed 3D map data is limited here" : "Kherli map · detailed 3D map data temporarily unavailable"}</div>
       <Link className="vk-back" href="/"><ArrowLeft size={16}/> Main Town Basket</Link>
     </main>
   );

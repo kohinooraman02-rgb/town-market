@@ -1,6 +1,5 @@
 "use client";
 
-import PromoBanner from "./PromoBanner";
 import HeroBannerCarousel from "./HeroBannerCarousel";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -334,14 +333,7 @@ export default function MapExperience() {
       <nav className="mobile-bottom-nav" aria-label="Quick navigation"><a href="#top"><Home size={18} /><span>Home</span></a><a href="#map"><MapIcon size={18} /><span>Map</span></a><a href="/shops"><List size={18} /><span>Shops</span></a><a href="/products"><Store size={18} /><span>Products</span></a><a href="/cart"><Box size={18} /><span>Cart</span></a><a href="/vendor/register"><UserPlus size={18} /><span>Register</span></a></nav>
 
       <HeroBannerCarousel />
-      <section className="welcome-section">
-        <div>
-          <p className="eyebrow">LOCAL SHOPPING, MADE SIMPLE</p>
-          <h1>Apne shehar ki dukaan,<br /><span>ab aapke paas.</span></h1>
-          <p className="welcome-copy">Nearby shops dekhein, dukaan khojein aur apne local market ko explore karein.</p>
-        </div>
-        <div className="shop-count"><strong>{filteredShops.length}</strong><span>active shops<br />on the map</span></div>
-      </section>
+      <section className="tb-trust-row" aria-label="Town Basket benefits"><div><Store size={17}/><span><b>Local shops</b><small>Kherli ke sellers</small></span></div><div><ShoppingBag size={17}/><span><b>Easy shopping</b><small>Products in one place</small></span></div><div><ShieldCheck size={17}/><span><b>Cash on Delivery</b><small>Pay when delivered</small></span></div></section>
       <section className="visual-discovery" aria-label="Shop by category">
         <div className="visual-discovery-heading"><div><p className="eyebrow">EXPLORE TOWN BASKET</p><h2>Har zaroorat, ek hi basket mein</h2><p className="visual-section-subtitle">Apne town ke local stores se apni pasand ki cheezein khojein.</p></div><a href="/products" className="section-link">All products <ArrowRight size={15} /></a></div>
         <div className="visual-category-grid">
@@ -377,21 +369,9 @@ export default function MapExperience() {
         {productsLoading ? <div className="home-products-empty">Products load ho rahe hain…</div> : featuredProducts.length ? <div className="home-products-grid">{featuredProducts.map((product) => { const amount = Number(product.sale_price ?? product.price); const oldAmount = Number(product.price); return <a href={`/products/${product.id}`} className="home-product-card" key={product.id}><span className="home-product-image">{product.image_urls?.[0] ? <img src={product.image_urls[0]} alt={product.name} loading="lazy" /> : <span aria-hidden="true">🛍️</span>}</span><span className="home-product-info"><small>{product.category || "Local pick"}</small><strong>{product.name}</strong><b>₹{amount.toLocaleString("en-IN")}{product.sale_price != null && oldAmount > amount ? <del>₹{oldAmount.toLocaleString("en-IN")}</del> : null}</b><em>{product.shop.shop_name} <span>· In stock</span></em></span></a>; })}</div> : <div className="home-products-empty"><strong>Local products jald hi yahan dikhenge.</strong><span>Approved sellers ke products yahan automatically show honge.</span><a href="/vendor/login">Seller login <ArrowRight size={14} /></a></div>}
       </section>
 
-      <section className="tb-daily-deals" aria-label="Aaj Kherli Mein">
-        <div className="tb-feature-heading"><div><span className="tb-feature-kicker"><Flame size={14}/> AAPKE TOWN KE LOCAL FINDS</span><h2>Aaj Kherli Mein</h2><p>Town Basket par listed products aur unki current prices.</p></div><a href="/products">Saare products <ArrowRight size={15}/></a></div>
-        {productsLoading ? <div className="tb-feature-empty">Local products load ho rahe hain…</div> : featuredProducts.length ? <div className="tb-deal-grid">{featuredProducts.slice(0,4).map(product => { const price=Number(product.sale_price ?? product.price); const old=Number(product.price); const discounted=product.sale_price != null && old>price; return <a className="tb-deal-card" href={`/products/${product.id}`} key={product.id}><span className="tb-deal-photo">{product.image_urls?.[0] ? <img src={product.image_urls[0]} alt={product.name} loading="lazy"/> : <span>🧺</span>}{discounted && <b>PRICE DROP</b>}</span><span className="tb-deal-copy"><small>{product.category || "Local product"}</small><strong>{product.name}</strong><b>₹{price.toLocaleString("en-IN")} {discounted && <del>₹{old.toLocaleString("en-IN")}</del>}</b><em>{product.shop.shop_name}</em></span></a>; })}</div> : <div className="tb-feature-empty"><strong>Local deals are coming soon.</strong><span>Approved sellers ke products yahan automatically dikhte hain.</span><a href="/vendor/register">Apni shop list karein <ArrowRight size={14}/></a></div>}
-      </section>
-
       <section className="tb-town-actions" aria-label="Town Basket community features">
         <article className="tb-request-card"><div className="tb-action-icon"><Send size={20}/></div><span className="tb-feature-kicker">PRODUCT NAHI MILA?</span><h2>Humse mangwa kar dekhein.</h2><p>Jo product website par nahi mil raha, uska naam bhejein. Hum local sellers tak aapki demand pahunchane ki koshish karenge.</p><form onSubmit={shareProductRequest}><input value={requestedProduct} onChange={e=>setRequestedProduct(e.target.value)} placeholder="Jaise: school bag, mixer, kurta…" maxLength={120} aria-label="Product you want" required/><button type="submit" disabled={requestBusy || !requestedProduct.trim()}>{requestBusy ? "Opening…" : "Request share karein"} <ArrowRight size={16}/></button></form><small>Share karne se pehle aap khud recipient choose karenge.</small></article>
         <article className="tb-rewards-card"><div className="tb-action-icon"><Gift size={20}/></div><span className="tb-feature-kicker">TOWN BASKET CLUB</span><h2>Local shopping ka apna club.</h2><p>Rewards programme ki taiyari chal rahi hai. Launch updates aur naye local finds ke liye Town Basket ko follow karein.</p><a href="#join">Town Basket se judein <ArrowRight size={16}/></a><span className="tb-coming-soon"><Sparkles size={13}/> Rewards programme — coming soon</span></article>
-      </section>
-
-      <section className="tb-trending-strip" aria-label="Kherli local picks"><div><span className="tb-feature-kicker"><Sparkles size={14}/> DISCOVER LOCAL</span><h2>Kherli ke local picks</h2><p>Live catalogue se chuninda products — naye options dekhte rahein.</p></div><a href="/products">Explore catalogue <ArrowRight size={15}/></a></section>
-
-      <section className="basket-deals-strip" aria-label="Town Basket shopping benefits">
-        <div className="basket-deals-copy"><span className="basket-deals-kicker">THE LOCAL ADVANTAGE</span><h2>Local shops. More variety. <em>Better choices.</em></h2><p>Apne aas-paas ke sellers discover karein, products dekhein aur local market ko support karein.</p><a href="/products">Explore products <ArrowRight size={16} /></a></div>
-        <div className="basket-benefits"><div><span>01</span><strong>Nearby sellers</strong><small>Apne town ke businesses</small></div><div><span>02</span><strong>More categories</strong><small>Har zaroorat ke options</small></div><div><span>03</span><strong>Local offers</strong><small>Shop se seedha updates</small></div></div>
       </section>
 
       <section className="seller-showcase" aria-label="Local shops on Town Basket">
@@ -399,7 +379,6 @@ export default function MapExperience() {
         {shopsLoading ? <p className="seller-showcase-empty">Local shops load ho rahi hain…</p> : shops.length ? <div className="seller-showcase-grid">{shops.slice(0,3).map(shop => <a className="seller-feature-card" href={`/shops/${shop.id}`} key={shop.id}><span className="seller-feature-image">{shop.cover_url ? <img src={shop.cover_url} alt="" loading="lazy" /> : shop.logo_url ? <img src={shop.logo_url} alt="" loading="lazy" /> : <><img src={/medical|pharmacy|chemist/i.test(shop.category) ? "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&q=80" : /cloth|fashion|garment|apparel/i.test(shop.category) ? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=80" : /electronic|mobile|computer/i.test(shop.category) ? "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80" : "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80"} alt="" loading="lazy" /><span className="seller-image-label"><Store size={14}/>{shop.category}</span></>}</span><span className="seller-feature-info"><small>{shop.category}</small><strong>{shop.name}</strong><span>{shop.address}</span><em>View shop <ArrowRight size={13} /></em></span></a>)}</div> : <div className="seller-showcase-empty"><Store size={22} /><strong>Local shops aa rahi hain!</strong><span>Apni dukaan register karein aur Town Basket par apni digital pehchaan banayein.</span><a href="/vendor/register">Register your shop <ArrowRight size={14} /></a></div>}
       </section>
 
-      <PromoBanner eyebrow="LOCAL BUSINESS SPOTLIGHT" title="Kherli ke local brands ko ab milegi online pehchaan" description="Town Basket par apni dukaan register karein aur local customers ko apne products aur offers dikhayein." />
 
       <section className="explore-panel" id="explore">
         <div className="explore-top">

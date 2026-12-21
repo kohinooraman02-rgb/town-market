@@ -98,8 +98,18 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           if(dx||dz){player.rotation.y=Math.atan2(dx,dz);torso.rotation.x=Math.sin(clock.elapsedTime*12)*.04;}
           camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+6.4,player.position.z+10.5),.075);camera.lookAt(player.position.x,1.2,player.position.z-1.8);
           let nearest:WorldShop|null=null, best=Infinity;
-          shopMeshes.forEach(mesh=>{const s=mesh.userData.shop;const idx=shopsSorted.findIndex(a=>a.id===s.id);const pos=mesh.position;const dist=Math.hypot(player.position.x-pos.x,player.position.z-pos.z);if(dist<best){best=dist;nearest=s;}});
-          const found=best<8?nearest:null;const currentNearby=nearbyRef.current as WorldShop|null;if(currentNearby?.id!==found?.id){nearbyRef.current=found;setNearby(found);}
+          for (const mesh of shopMeshes) {
+            const candidate = mesh.userData.shop as WorldShop;
+            const pos = mesh.position;
+            const dist = Math.hypot(player.position.x-pos.x,player.position.z-pos.z);
+            if (dist < best) { best = dist; nearest = candidate; }
+          }
+          const found:WorldShop|null = best < 8 ? nearest : null;
+          const currentNearby = nearbyRef.current as WorldShop|null;
+          if ((currentNearby ? currentNearby.id : null) !== (found ? found.id : null)) {
+            nearbyRef.current = found;
+            setNearby(found);
+          }
           renderer.render(scene,camera);
         };
         nearbyRef.current=null;setStatus("Kherli 3D bazaar · Walk with WASD / touch pad · E to enter shop");loop();

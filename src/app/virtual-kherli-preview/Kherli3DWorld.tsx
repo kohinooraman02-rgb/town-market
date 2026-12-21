@@ -40,7 +40,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           aerial.onload = () => {
             if (!alive) return;
             const canvas = document.createElement("canvas");
-            canvas.width = 1024; canvas.height = 884;
+            canvas.width = 1024; canvas.height = 1003;
             const ctx = canvas.getContext("2d");
             if (!ctx) return;
             ctx.drawImage(aerial, 0, 0, canvas.width, canvas.height);
@@ -57,7 +57,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
             const aerialGround = new THREE.Mesh(
-              new THREE.PlaneGeometry(182, 157),
+              new THREE.PlaneGeometry(178.5, 175),
               new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
             );
             aerialGround.rotation.x = -Math.PI / 2;

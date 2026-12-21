@@ -37,7 +37,9 @@ export default function VirtualKherliPreview() {
   const [geometryCount, setGeometryCount] = useState(0);
   const [google3D, setGoogle3D] = useState(false);
   const [google3DStatus, setGoogle3DStatus] = useState("");
-  const google3DRef = useRef<HTMLElement | null>(null);\n  const avatarMarker = useRef<maplibregl.Marker | null>(null);\n  const [walking, setWalking] = useState(false);
+  const google3DRef = useRef<HTMLElement | null>(null);
+  const avatarMarker = useRef<maplibregl.Marker | null>(null);
+  const [walking, setWalking] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -276,7 +278,8 @@ export default function VirtualKherliPreview() {
     map.current?.easeTo({ center: next, duration: 260, pitch: 62 });
     setWalking(true);
   };
-\n  const visibleShops = useMemo(() => shops.filter((shop) =>
+
+  const visibleShops = useMemo(() => shops.filter((shop) =>
     `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(query.toLowerCase().trim())
   ), [shops, query]);
 

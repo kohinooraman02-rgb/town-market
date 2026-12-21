@@ -85,8 +85,67 @@ export default function VirtualKherliPreview() {
           });
         }
       } catch (e) {
-        console.warn("3D building layer unavailable for this basemap:", e);
+        console.warn("3D vector building layer unavailable:", e);
       }
+
+      // Load mapped Kherli building footprints and roads from OpenStreetMap.
+      fetch("/api/kherli-map", { cache: "force-cache" })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("Kherli OSM geometry unavailable");
+          return response.json();
+        })
+        .then((geojson) => {
+          if (!map.current || map.current !== instance || !geojson?.features?.length) return;
+          if (!instance.getSource("kherli-osm-geometry")) {
+            instance.addSource("kherli-osm-geometry", {
+              type: "geojson",
+              data: geojson,
+              promoteId: "id",
+            });
+          }
+          if (!instance.getLayer("kherli-osm-buildings-3d")) {
+            instance.addLayer({
+              id: "kherli-osm-buildings-3d",
+              type: "fill-extrusion",
+              source: "kherli-osm-geometry",
+              filter: ["==", ["get", "kind"], "building"],
+              paint: {
+                "fill-extrusion-color": ["case", ["has", "name"], "#e7c99a", "#cbb994"],
+                "fill-extrusion-opacity": 0.96,
+                "fill-extrusion-height": ["coalesce", ["get", "height"], 3.2],
+                "fill-extrusion-base": 0,
+              },
+            });
+          }
+          if (!instance.getLayer("kherli-osm-roads-casing")) {
+            instance.addLayer({
+              id: "kherli-osm-roads-casing",
+              type: "line",
+              source: "kherli-osm-geometry",
+              filter: ["==", ["get", "kind"], "road"],
+              paint: {
+                "line-color": "#fff4d9",
+                "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.2, 18, 5],
+                "line-opacity": 0.9,
+              },
+            });
+          }
+          if (!instance.getLayer("kherli-osm-roads")) {
+            instance.addLayer({
+              id: "kherli-osm-roads",
+              type: "line",
+              source: "kherli-osm-geometry",
+              filter: ["==", ["get", "kind"], "road"],
+              paint: {
+                "line-color": "#d59a59",
+                "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.35, 18, 1.8],
+                "line-opacity": 0.95,
+              },
+            });
+          }
+        })
+        .catch((geometryError) => console.warn("Kherli building/road overlay unavailable:", geometryError));
+
       setMapReady(true);
     });
     return () => {

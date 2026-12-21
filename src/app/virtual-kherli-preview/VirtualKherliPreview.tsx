@@ -1,0 +1,183 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import maplibregl from "maplibre-gl";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, LocateFixed, MapPin, MessageCircle, Search, Store, X } from "lucide-react";
+
+type Shop = {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  address: string;
+  position: [number, number] | null;
+  emoji: string;
+  logo_url?: string;
+  cover_url?: string;
+};
+
+const KHERLI: [number, number] = [77.0338, 27.2065];
+
+export default function VirtualKherliPreview() {
+  const container = useRef<HTMLDivElement | null>(null);
+  const map = useRef<maplibregl.Map | null>(null);
+  const markers = useRef<maplibregl.Marker[]>([]);
+  const [shops, setShops] = useState<Shop[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<Shop | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+  const [satellite, setSatellite] = useState(true);
+  const [showList, setShowList] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/shops", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Approved shops load nahi ho paayi.");
+        return data.shops as Shop[];
+      })
+      .then((data) => { if (live) setShops(data); })
+      .catch((e) => { if (live) setError(e instanceof Error ? e.message : "Shop list unavailable."); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!container.current || map.current) return;
+    const instance = new maplibregl.Map({
+      container: container.current,
+      style: "https://tiles.openfreemap.org/styles/liberty",
+      center: KHERLI,
+      zoom: 16.2,
+      pitch: 62,
+      bearing: -16,
+      maxPitch: 75,
+      maxZoom: 20,
+      renderWorldCopies: false,
+    });
+    map.current = instance;
+    instance.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+    instance.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+    instance.on("load", () => {
+      try {
+        const style = instance.getStyle();
+        const buildingSource = style.sources?.openmaptiles ? "openmaptiles" : Object.keys(style.sources || {}).find((key) => {
+          const source = style.sources?.[key] as { type?: string; url?: string } | undefined;
+          return source?.type === "vector";
+        });
+        if (buildingSource && !instance.getLayer("virtual-kherli-3d-buildings")) {
+          instance.addLayer({
+            id: "virtual-kherli-3d-buildings",
+            source: buildingSource,
+            "source-layer": "building",
+            type: "fill-extrusion",
+            minzoom: 14,
+            paint: {
+              "fill-extrusion-color": "#c9c5b8",
+              "fill-extrusion-opacity": 0.78,
+              "fill-extrusion-height": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], ["get", "height"], 7], 0, 3, 60, 60],
+              "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], ["get", "min_height"], 0],
+            },
+          });
+        }
+      } catch (e) {
+        console.warn("3D building layer unavailable for this basemap:", e);
+      }
+      setMapReady(true);
+    });
+    return () => {
+      markers.current.forEach((marker) => marker.remove());
+      instance.remove();
+      map.current = null;
+    };
+  }, []);
+
+  const visibleShops = useMemo(() => shops.filter((shop) =>
+    `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(query.toLowerCase().trim())
+  ), [shops, query]);
+
+  useEffect(() => {
+    if (!map.current || !mapReady) return;
+    markers.current.forEach((marker) => marker.remove());
+    markers.current = visibleShops.filter((shop): shop is Shop & { position: [number, number] } => Boolean(shop.position))
+      .map((shop) => {
+        const el = document.createElement("button");
+        el.className = "vk-shop-pin";
+        el.type = "button";
+        el.title = shop.name;
+        el.textContent = shop.emoji || "🏪";
+        el.addEventListener("click", () => {
+          setSelected(shop);
+          map.current?.flyTo({ center: shop.position, zoom: 18.5, pitch: 62, duration: 900 });
+        });
+        return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(shop.position).addTo(map.current!);
+      });
+  }, [visibleShops, mapReady]);
+
+  const focus = (shop: Shop) => {
+    setSelected(shop);
+    if (shop.position) map.current?.flyTo({ center: shop.position, zoom: 18.5, pitch: 62, duration: 900 });
+  };
+
+  const locate = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      map.current?.flyTo({ center: [coords.longitude, coords.latitude], zoom: 18, pitch: 62, duration: 900 });
+    });
+  };
+
+  const toggleSatellite = () => {
+    if (!map.current) return;
+    const current = !satellite;
+    setSatellite(current);
+    // Liberty is the vector street/building layer; satellite is an optional imagery overlay.
+    if (current && !map.current.getSource("vk-imagery")) {
+      map.current.addSource("vk-imagery", {
+        type: "raster",
+        tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+        tileSize: 256,
+        attribution: "Imagery © Esri and its imagery providers",
+        maxzoom: 19,
+      });
+      map.current.addLayer({ id: "vk-imagery-layer", type: "raster", source: "vk-imagery", paint: { "raster-opacity": 1 } }, map.current.getStyle().layers?.find((l) => l.type === "symbol")?.id);
+    } else if (map.current.getLayer("vk-imagery-layer")) {
+      map.current.setLayoutProperty("vk-imagery-layer", "visibility", current ? "visible" : "none");
+    }
+  };
+
+  return (
+    <main className="vk-shell">
+      <div className="vk-map" ref={container} />
+      <header className="vk-topbar">
+        <Link href="/" className="vk-brand"><span className="vk-brand-icon">🧺</span><span><b>Town Basket</b><small>Virtual Kherli · Preview</small></span></Link>
+        <div className="vk-live"><i /> Kherli Market</div>
+      </header>
+      <section className="vk-search">
+        <div className="vk-searchbox"><Search size={18}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Shop ya category search karein"/>{query && <button onClick={() => setQuery("")}><X size={16}/></button>}</div>
+        <div className="vk-chips"><span>Bajaja Bazaar</span><span>Jawahar Chowk</span><span>Railway Station Road</span></div>
+      </section>
+      <div className="vk-map-actions">
+        <button onClick={toggleSatellite}>{satellite ? "Satellite view" : "Street view"}</button>
+        <button onClick={locate}><LocateFixed size={16}/> My location</button>
+        <button onClick={() => { map.current?.flyTo({ center: KHERLI, zoom: 16.2, pitch: 62, bearing: -16, duration: 900 }); setSelected(null); }}>Kherli centre</button>
+      </div>
+      <button className="vk-list-toggle" onClick={() => setShowList((v) => !v)}><Store size={17}/> {showList ? "Hide shops" : `Shops (${visibleShops.length})`}</button>
+      {showList && <aside className="vk-shop-list"><div className="vk-list-head"><b>Approved local shops</b><button onClick={() => setShowList(false)}><X size={17}/></button></div>{loading ? <p>Shops load ho rahi hain…</p> : error ? <p>{error}</p> : visibleShops.length ? visibleShops.map((shop) => <button className="vk-shop-row" key={shop.id} onClick={() => focus(shop)}><span>{shop.logo_url ? <img src={shop.logo_url} alt=""/> : shop.emoji}</span><span><b>{shop.name}</b><small>{shop.category} · {shop.address}</small></span><ArrowRight size={16}/></button>) : <p>Abhi approved shops nahi mili.</p>}</aside>}
+      {selected && <aside className="vk-shop-card">
+        <button className="vk-close" onClick={() => setSelected(null)} aria-label="Close shop"><X size={18}/></button>
+        <div className="vk-shop-title"><span>{selected.logo_url ? <img src={selected.logo_url} alt=""/> : selected.emoji}</span><div><small>LOCAL KHERLI SHOP</small><h2>{selected.name}</h2><p>{selected.category}</p></div></div>
+        <p className="vk-address"><MapPin size={15}/>{selected.address}</p>
+        <div className="vk-ai"><div className="vk-avatar">🤖</div><div><b>AI Shopkeeper</b><small>Virtual assistant · real shop owner nahi</small></div><span>Online</span></div>
+        <p className="vk-ai-copy">Namaste! Main is dukaan ka AI assistant hoon. Products, price aur availability dekhne ke liye shop kholiye.</p>
+        <Link className="vk-enter" href={`/shops/${encodeURIComponent(selected.id)}?from=virtual-kherli`}>Enter shop <ArrowRight size={17}/></Link>
+        <a className="vk-directions" href={selected.position ? `https://www.google.com/maps/dir/?api=1&destination=${selected.position[1]},${selected.position[0]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions to shop</a>
+      </aside>}
+      <div className="vk-footer"><span>●</span> Real approved shop locations only · Building shapes depend on available map data</div>
+      <Link className="vk-back" href="/"><ArrowLeft size={16}/> Main Town Basket</Link>
+    </main>
+  );
+}

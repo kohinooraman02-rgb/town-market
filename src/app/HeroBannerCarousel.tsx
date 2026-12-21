@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Store } from "lucide-react";
 
-const benchersPrideLogo = "https://jvchlmwihyprbsoxkqed.supabase.co/storage/v1/object/public/product-images/8357e31e-e37f-4c54-91a7-9a9680d1a9f6/branding/logo-2d222712-ae83-4ed6-aa65-1fc940b2751b.jpg";
+const benchersPrideLogo = "/benchers-pride-logo.svg";
 
 const slides = [
   {

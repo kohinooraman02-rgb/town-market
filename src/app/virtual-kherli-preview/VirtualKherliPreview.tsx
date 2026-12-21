@@ -18,6 +18,8 @@ type Shop = {
 };
 
 const KHERLI: [number, number] = [77.0338, 27.2065];
+// Town-only viewport around Kherli's built-up municipal area.
+const KHERLI_BOUNDS: [[number, number], [number, number]] = [[77.008, 27.184], [77.060, 27.229]];
 
 export default function VirtualKherliPreview() {
   const container = useRef<HTMLDivElement | null>(null);
@@ -64,14 +66,18 @@ export default function VirtualKherliPreview() {
         layers: [{ id: "kherli-base-raster", type: "raster", source: "kherli-base" }],
       },
       center: KHERLI,
-      zoom: 17.5,
-      pitch: 70,
-      bearing: -16,
-      maxPitch: 78,
-      maxZoom: 20,
+      zoom: 13,
+      pitch: 58,
+      bearing: -12,
+      minZoom: 12.7,
+      maxPitch: 72,
+      maxZoom: 19,
+      maxBounds: KHERLI_BOUNDS,
       renderWorldCopies: false,
     });
     map.current = instance;
+    // Show all of Kherli first and prevent panning into surrounding towns.
+    instance.fitBounds(KHERLI_BOUNDS, { padding: { top: 150, right: 35, bottom: 125, left: 35 }, duration: 0 });
     instance.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     instance.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     instance.on("load", () => {
@@ -183,7 +189,7 @@ export default function VirtualKherliPreview() {
         el.textContent = shop.emoji || "🏪";
         el.addEventListener("click", () => {
           setSelected(shop);
-          map.current?.flyTo({ center: shop.position, zoom: 19.5, pitch: 70, duration: 900 });
+          map.current?.flyTo({ center: shop.position, zoom: 18.8, pitch: 65, duration: 900 });
         });
         return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(shop.position).addTo(map.current!);
       });
@@ -197,7 +203,7 @@ export default function VirtualKherliPreview() {
   const locate = () => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(({ coords }) => {
-      map.current?.flyTo({ center: [coords.longitude, coords.latitude], zoom: 19, pitch: 70, duration: 900 });
+      map.current?.flyTo({ center: [coords.longitude, coords.latitude], zoom: 18, pitch: 65, duration: 900 });
     });
   };
 
@@ -236,7 +242,7 @@ export default function VirtualKherliPreview() {
       <div className="vk-map-actions">
         <button onClick={toggleSatellite}>{satellite ? "3D map view" : "Satellite imagery"}</button>
         <button onClick={locate}><LocateFixed size={16}/> My location</button>
-        <button onClick={() => { map.current?.flyTo({ center: KHERLI, zoom: 17.5, pitch: 70, bearing: -16, duration: 900 }); setSelected(null); }}>Kherli centre</button>
+        <button onClick={() => { map.current?.flyTo({ center: KHERLI, zoom: 13.8, pitch: 58, bearing: -12, duration: 900 }); setSelected(null); }}>Kherli centre</button>
       </div>
       <button className="vk-list-toggle" onClick={() => setShowList((v) => !v)}><Store size={17}/> {showList ? "Hide shops" : `Shops (${visibleShops.length})`}</button>
       {showList && <aside className="vk-shop-list"><div className="vk-list-head"><b>Approved local shops</b><button onClick={() => setShowList(false)}><X size={17}/></button></div>{loading ? <p>Shops load ho rahi hain…</p> : error ? <p>{error}</p> : visibleShops.length ? visibleShops.map((shop) => <button className="vk-shop-row" key={shop.id} onClick={() => focus(shop)}><span>{shop.logo_url ? <img src={shop.logo_url} alt=""/> : shop.emoji}</span><span><b>{shop.name}</b><small>{shop.category} · {shop.address}</small></span><ArrowRight size={16}/></button>) : <p>Abhi approved shops nahi mili.</p>}</aside>}

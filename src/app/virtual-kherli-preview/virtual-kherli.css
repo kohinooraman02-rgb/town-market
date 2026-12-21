@@ -13,3 +13,8 @@
 .vk-enter{background:linear-gradient(100deg,#187747,#2a9254)}
 .vk-footer{background:rgba(255,255,250,.94);border-color:#f0dfc2}
 @media(max-width:600px){.vk-brand{padding:7px 9px}.vk-brand-icon{width:34px;height:34px}.vk-brand small{font-size:9px}.vk-live{max-width:120px}}
+
+/* Soft illustrated-cartography treatment while retaining real OSM street geometry. */
+.vk-map .maplibregl-canvas{filter:saturate(1.16) contrast(1.035) sepia(.07)}
+.vk-map .maplibregl-ctrl-group{border:1px solid #ead8b7;border-radius:12px;overflow:hidden;box-shadow:0 5px 18px #17392322}
+.vk-map .maplibregl-ctrl button{background:#fffaf0}

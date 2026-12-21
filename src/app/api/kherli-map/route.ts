@@ -45,31 +45,36 @@ function toFeature(element: any) {
 }
 
 export async function GET() {
-  const query = `[out:json][timeout:16];(way["building"](${BBOX});way["highway"](${BBOX}););out geom;`;
+  const query = `[out:json][timeout:22];(way["building"](${BBOX});way["highway"](${BBOX}););out geom;`;
   for (const endpoint of ENDPOINTS) {
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-        body: "data=" + encodeURIComponent(query),
-        signal: AbortSignal.timeout(18000),
-        cache: "no-store",
-      });
-      if (!response.ok) continue;
-      const data = await response.json();
-      const features = (data.elements || []).map(toFeature).filter(Boolean);
-      return NextResponse.json(
-        { type: "FeatureCollection", features, source: "© OpenStreetMap contributors", bbox: BBOX },
-        { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } }
-      );
-    } catch {
-      // Try the next public Overpass mirror; the base map remains usable regardless.
+    // Try POST first (preferred for larger Overpass queries), then GET for
+    // mirrors/proxies that reject form-encoded POST requests.
+    for (const method of ["POST", "GET"] as const) {
+      try {
+        const url = method === "GET" ? endpoint + "?data=" + encodeURIComponent(query) : endpoint;
+        const response = await fetch(url, {
+          method,
+          headers: method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" } : { "Accept": "application/json" },
+          ...(method === "POST" ? { body: "data=" + encodeURIComponent(query) } : {}),
+          signal: AbortSignal.timeout(24000),
+          cache: "no-store",
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        if (!Array.isArray(data.elements)) continue;
+        const features = data.elements.map(toFeature).filter(Boolean);
+        return NextResponse.json(
+          { type: "FeatureCollection", features, source: "© OpenStreetMap contributors", bbox: BBOX, geometryPending: features.length === 0 },
+          { headers: { "Cache-Control": features.length ? "public, s-maxage=86400, stale-while-revalidate=604800" : "public, s-maxage=120, stale-while-revalidate=300" } }
+        );
+      } catch {
+        // Continue to the next method/mirror; the base map remains usable.
+      }
     }
   }
 
-  // Never block the map or show an API error banner if public geometry mirrors are busy.
   return NextResponse.json(
     { type: "FeatureCollection", features: [], source: "© OpenStreetMap contributors", bbox: BBOX, geometryPending: true },
-    { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=1800" } }
+    { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300" } }
   );
 }

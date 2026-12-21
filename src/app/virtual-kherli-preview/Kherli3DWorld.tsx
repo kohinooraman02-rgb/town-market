@@ -82,13 +82,52 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
             }
           }
         }catch(e){console.warn("Mapped building footprints unavailable",e);}
+        // Street life: market stalls, hanging lights, signboards, carts and parked scooters.
+        // These props are placed clear of the walking lane and keep the bazaar readable on mobile.
+        const metal=mat("#42494a"),wood=mat("#8b5834"),cloth=mat("#e7a34d");
+        for(let i=0;i<18;i++){
+          const z=-94+i*11;
+          for(const side of [-1,1]){
+            const x=side*10.1;
+            // Small produce/tea counter on alternating shop fronts.
+            if((i+(side===1?1:0))%3===0){
+              box(1.5,.95,2.2,wood,x,.62,z);
+              box(1.65,.12,2.35,"#d8b47b",x,1.15,z);
+              for(let n=0;n<5;n++){
+                const fruit=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(["#d94d35","#e8b83e","#5b9b4d"][n%3]));
+                fruit.position.set(x-.48+(n%3)*.42,1.34,z-.55+Math.floor(n/3)*.7);scene.add(fruit);
+              }
+              const canopy=box(2.25,.12,2.8,cloth,x,2.45,z);canopy.rotation.z=side*.08;
+              for(let n=0;n<4;n++)box(.12,.8,.12,metal,x-side*.88+n*.58,1.95,z);
+            }
+            // Warm hanging street lanterns.
+            if(i%2===0){
+              const pole=box(.12,3.8,.12,metal,side*9.1,1.9,z+3.5);
+              const arm=box(.85,.1,.1,metal,side*8.75,3.65,z+3.5);
+              const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:"#ffce75",emissive:"#ff9b32",emissiveIntensity:1.1}));
+              glow.position.set(side*8.35,3.45,z+3.5);scene.add(glow);
+            }
+          }
+          // A few parked scooters add scale and everyday Indian street character.
+          if(i%4===1){
+            const scooter=new THREE.Group();
+            const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.85,4,8),mat("#277c65"));body.rotation.z=Math.PI/2;body.position.y=.75;scooter.add(body);
+            for(const wx of [-.55,.55]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.25,.07,8,16),metal);wheel.rotation.y=Math.PI/2;wheel.position.set(wx,.35,0);scooter.add(wheel);}
+            scooter.position.set(i%8===1?-9.5:9.5,0,z);scooter.rotation.y=i%8===1?Math.PI/2:-Math.PI/2;scene.add(scooter);
+          }
+        }
         // Registered shops are highlighted with a branded sign and clickable entrance.
         const liveShops=shops.slice(0,24);
         liveShops.forEach((shop,i)=>{
           const side=i%2===0?-1:1,z=24-Math.floor(i/2)*13.5,x=side*8.28;
           const sign=label(shop.name,shopPalette[i%shopPalette.length]);sign.position.set(x,5.2,z);scene.add(sign);
           box(.35,.5,5.8,shopPalette[i%shopPalette.length],side*8.05,3.85,z);
-          const hit=new THREE.Mesh(new THREE.BoxGeometry(1.5,5.8,6.3),new THREE.MeshBasicMaterial({transparent:true,opacity:0}));hit.position.set(side*8.2,2.9,z);hit.userData.shop=shop;scene.add(hit);shopHits.push(hit);
+          // Branded entrance frame, lit threshold and a visible doorway make the live shop easy to spot.
+          box(.18,3.45,.18,"#f4d8a6",side*7.98,1.72,z-1.28);
+          box(.18,3.45,.18,"#f4d8a6",side*7.98,1.72,z+1.28);
+          box(.2,.18,2.75,"#f4d8a6",side*7.98,3.42,z);
+          const threshold=box(.8,.12,2.7,"#e8b45b",side*7.72,.12,z);
+          const hit=new THREE.Mesh(new THREE.BoxGeometry(1.8,5.8,6.3),new THREE.MeshBasicMaterial({transparent:true,opacity:0}));hit.position.set(side*8.2,2.9,z);hit.userData.shop=shop;scene.add(hit);shopHits.push(hit);
         });
         // Detailed stylised human avatar with head, face, hair, torso, arms, hands and feet.
         player=new THREE.Group();const skin=mat("#b97851"),shirt=mat("#e87935"),pants=mat("#263f59"),shoe=mat("#24282a"),hair=mat("#30251f"),white=mat("#fff1d8"),eye=mat("#201914");

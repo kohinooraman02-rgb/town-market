@@ -41,6 +41,8 @@ export default function VirtualKherliPreview() {
   const avatarMarker = useRef<maplibregl.Marker | null>(null);
   const [walking, setWalking] = useState(false);
   const [showStreet, setShowStreet] = useState(false);
+  const [shopProducts, setShopProducts] = useState<Array<{id:string;name:string;price:number;sale_price?:number|null;image_urls?:string[]|null;stock_quantity?:number}>>([]);
+  const [productsLoading, setProductsLoading] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -55,6 +57,22 @@ export default function VirtualKherliPreview() {
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
   }, []);
+
+  useEffect(() => {
+    if (!selected) { setShopProducts([]); return; }
+    let live = true;
+    setProductsLoading(true);
+    fetch(`/api/shops/${encodeURIComponent(selected.id)}`, { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Products unavailable");
+        return Array.isArray(data.products) ? data.products : [];
+      })
+      .then((products) => { if (live) setShopProducts(products.slice(0, 4)); })
+      .catch(() => { if (live) setShopProducts([]); })
+      .finally(() => { if (live) setProductsLoading(false); });
+    return () => { live = false; };
+  }, [selected?.id]);
 
   useEffect(() => {
     if (!container.current || map.current) return;
@@ -441,6 +459,10 @@ export default function VirtualKherliPreview() {
         <p className="vk-address"><MapPin size={15}/>{selected.address}</p>
         <div className="vk-ai"><div className="vk-avatar">🤖</div><div><b>AI Shopkeeper</b><small>Virtual assistant · real shop owner nahi</small></div><span>Online</span></div>
         <p className="vk-ai-copy">Namaste! Main is dukaan ka AI assistant hoon. Products, price aur availability dekhne ke liye shop kholiye.</p>
+        <div className="vk-mini-products">
+          <div className="vk-mini-products-head"><b>Available products</b><small>{productsLoading ? "Loading…" : shopProducts.length ? "In stock" : "View full catalogue"}</small></div>
+          {productsLoading ? <p className="vk-products-empty">Products load ho rahe hain…</p> : shopProducts.length ? <div className="vk-mini-products-grid">{shopProducts.map((product) => <Link href={`/products/${encodeURIComponent(product.id)}`} className="vk-mini-product" key={product.id}><span>{product.image_urls?.[0] ? <img src={product.image_urls[0]} alt="" /> : "🛍️"}</span><b>{product.name}</b><strong>₹{Number(product.sale_price || product.price).toLocaleString("en-IN")}</strong></Link>)}</div> : <p className="vk-products-empty">Product list dekhne ke liye shop catalogue kholiye.</p>}
+        </div>
         <Link className="vk-enter" href={`/shops/${encodeURIComponent(selected.id)}?from=virtual-kherli`}>Enter shop <ArrowRight size={17}/></Link>
         <a className="vk-directions" href={selected.position ? `https://www.google.com/maps/dir/?api=1&destination=${selected.position[1]},${selected.position[0]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions to shop</a>
       </aside>}

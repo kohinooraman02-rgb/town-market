@@ -1,5 +1,4 @@
-import "./virtual-kherli.css";
 "use client";
-import dynamic from "next/dynamic";
-const VirtualKherliPreview = dynamic(() => import("./VirtualKherliPreview"), { ssr: false });
+import "./virtual-kherli.css";
+import VirtualKherliPreview from "./VirtualKherliPreview";
 export default function Page() { return <VirtualKherliPreview />; }

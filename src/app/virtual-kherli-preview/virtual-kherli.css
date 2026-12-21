@@ -33,3 +33,6 @@
 /* Optional Google Maps 3D demo layer; OSM remains the default fallback. */
 .vk-google-3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;background:#dce5dc}
 .vk-map-actions{z-index:6}
+
+/* Keep Google 3D controls above the optional map canvas on narrow screens. */
+.vk-map-actions button{cursor:pointer}

@@ -34,7 +34,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
         const THREE=await load("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js");
         if(!alive||!host.current)return;
         scene=new THREE.Scene(); scene.background=new THREE.Color("#9bd3ec"); scene.fog=new THREE.Fog("#c8d9ce",38,125);
-        camera=new THREE.PerspectiveCamera(68,host.current.clientWidth/host.current.clientHeight,.1,220);
+        camera=new THREE.PerspectiveCamera(92,host.current.clientWidth/host.current.clientHeight,.1,220);
         renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.7)); renderer.setSize(host.current.clientWidth,host.current.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
         host.current.appendChild(renderer.domElement);
         scene.add(new THREE.HemisphereLight("#e8f6ff","#8b6849",2.1));
@@ -47,12 +47,12 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
         for(let z=-68;z<70;z+=12){const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,5),lineMat);dash.position.set(0,.05,z);scene.add(dash);}
         const colors=["#e6bd83","#d79b70","#e8d5a8","#c78c66","#d7b88a","#e3c99d"];
         const makeBuilding=(side:number,z:number,frontage:number,depth:number,h:number,color:string)=>{
-          const x=side*8.7;
+          const x=side*7.8;
           const body=new THREE.Mesh(new THREE.BoxGeometry(depth,h,frontage),mat(color)); body.position.set(x,h/2,z); body.castShadow=true;body.receiveShadow=true;scene.add(body);
           const roof=new THREE.Mesh(new THREE.BoxGeometry(depth+.25,.28,frontage+.25),mat("#985f43")); roof.position.set(x,h+.12,z);roof.castShadow=true;scene.add(roof);
-          const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),mat("#62402d"));door.rotation.y=Math.PI/2;door.position.set(side*(8.7-depth/2-.07),h>6?1.2:1.18,z);scene.add(door);
-          const awning=new THREE.Mesh(new THREE.BoxGeometry(.9,.38,frontage*.84),mat("#b74736"));awning.position.set(side*(8.7-depth/2-.48),3.1,z);scene.add(awning);
-          const trim=new THREE.Mesh(new THREE.BoxGeometry(.12,h*.78,frontage*.76),mat("#f0d6a7"));trim.position.set(side*(8.7-depth/2-.01),h*.55,z);scene.add(trim);
+          const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),mat("#62402d"));door.rotation.y=Math.PI/2;door.position.set(side*(7.8-depth/2-.07),h>6?1.2:1.18,z);scene.add(door);
+          const awning=new THREE.Mesh(new THREE.BoxGeometry(.9,.38,frontage*.84),mat("#b74736"));awning.position.set(side*(7.8-depth/2-.48),3.1,z);scene.add(awning);
+          const trim=new THREE.Mesh(new THREE.BoxGeometry(.12,h*.78,frontage*.76),mat("#f0d6a7"));trim.position.set(side*(7.8-depth/2-.01),h*.55,z);scene.add(trim);
         };
         for(let i=0;i<18;i++){
           const z=-60+i*7.1, color=colors[i%colors.length];
@@ -66,10 +66,10 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
         const shopsSorted=shops.filter(s=>s.position).slice(0,24);
         shopsSorted.forEach((shop,i)=>{
           const side=i%2===0?-1:1, z=26-Math.floor(i/2)*10;
-          const x=side*6.05;
+          const x=side*5.25;
           const label=makeLabel(THREE,shop.name,i%3===0?"#c85d36":"#176b43"); label.position.set(x,4.7,z);scene.add(label);
-          const awning=new THREE.Mesh(new THREE.BoxGeometry(.9,.55,5.7),mat(i%2?"#e5a04b":"#b94e39"));awning.position.set(side*5.8,3.25,z);awning.castShadow=true;scene.add(awning);
-          const hit=new THREE.Mesh(new THREE.BoxGeometry(1.3,5.6,6.2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));hit.position.set(side*5.95,2.8,z);hit.userData.shop=shop;scene.add(hit);shopMeshes.push(hit);
+          const awning=new THREE.Mesh(new THREE.BoxGeometry(.9,.55,5.7),mat(i%2?"#e5a04b":"#b94e39"));awning.position.set(side*4.95,3.25,z);awning.castShadow=true;scene.add(awning);
+          const hit=new THREE.Mesh(new THREE.BoxGeometry(1.3,5.6,6.2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));hit.position.set(side*5.1,2.8,z);hit.userData.shop=shop;scene.add(hit);shopMeshes.push(hit);
         });
         // Player avatar: a small visible character with a third-person follow camera.
         player=new THREE.Group();
@@ -79,8 +79,8 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
         const hair=new THREE.Mesh(new THREE.SphereGeometry(.39,12,8,0,Math.PI*2,0,Math.PI/2),dark);hair.position.y=2.73;player.add(hair);
         [-.25,.25].forEach(x=>{const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.65,3,6),pants);leg.position.set(x,.55,0);player.add(leg);});
         const eyeMat=mat("#241d1a");[-.13,.13].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),eyeMat);eye.position.set(x,2.57,.34);player.add(eye);});
-        player.position.set(0,0,28);scene.add(player);
-        camera.position.set(0,8,38);camera.lookAt(player.position);
+        player.position.set(0,0,48);scene.add(player);
+        camera.position.set(0,6.5,60);camera.lookAt(0,1.5,42);
         const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
         renderer.domElement.addEventListener("pointerdown",(ev:PointerEvent)=>{
           const rect=renderer.domElement.getBoundingClientRect();pointer.x=((ev.clientX-rect.left)/rect.width)*2-1;pointer.y=-((ev.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
@@ -98,7 +98,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;
           const len=Math.hypot(dx,dz)||1;player.position.x=THREE.MathUtils.clamp(player.position.x+dx/len*speed*dt,-5.8,5.8);player.position.z=THREE.MathUtils.clamp(player.position.z+dz/len*speed*dt,-68,68);
           if(dx||dz){player.rotation.y=Math.atan2(dx,dz);torso.rotation.x=Math.sin(clock.elapsedTime*12)*.04;}
-          camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+8.2,player.position.z+17.5),.075);camera.lookAt(player.position.x,1.35,player.position.z-2.8);
+          camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+6.5,player.position.z+12),.075);camera.lookAt(player.position.x,1.5,player.position.z-5.5);
           let nearest:WorldShop|null=null, best=Infinity;
           for (const mesh of shopMeshes) {
             const candidate = mesh.userData.shop as WorldShop;
@@ -114,7 +114,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           }
           renderer.render(scene,camera);
         };
-        nearbyRef.current=null;setStatus("Kherli 3D bazaar · Walk with WASD / touch pad · E to enter shop");loop();
+        nearbyRef.current=null;setStatus("Bazaar ready · Use arrow pad to walk · Tap a shop to open");loop();
         return ()=>{window.removeEventListener("keydown",onKey);window.removeEventListener("keyup",onUp);window.removeEventListener("resize",resize);cancelAnimationFrame(animation);renderer.dispose();renderer.domElement.remove();};
       } catch(e){if(alive)setStatus("3D engine load nahi hua. Internet connection check karein.");console.error(e);}
     };
@@ -124,5 +124,5 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
 
   const press=(key:string)=>{window.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true}));};
   const release=(key:string)=>{window.dispatchEvent(new KeyboardEvent("keyup",{key,bubbles:true}));};
-  return <section className="vk-3d-world"><div className="vk-3d-canvas" ref={host}/><header className="vk-3d-head"><div><b>🧺 Town Basket · Kherli 3D</b><small>{status}</small></div><button onClick={onExit}>✕ Exit 3D</button></header><div className="vk-3d-hud"><span>WASD / arrows · Shift to run</span>{nearby&&<button onClick={()=>onEnterShop(nearby)}>ENTER {nearby.name} · press E</button>}</div><div className="vk-3d-pad"><button onTouchStart={()=>press("w")} onTouchEnd={()=>release("w")} onMouseDown={()=>press("w")} onMouseUp={()=>release("w")}>▲</button><div><button onTouchStart={()=>press("a")} onTouchEnd={()=>release("a")} onMouseDown={()=>press("a")} onMouseUp={()=>release("a")}>◀</button><button onTouchStart={()=>press("s")} onTouchEnd={()=>release("s")} onMouseDown={()=>press("s")} onMouseUp={()=>release("s")}>▼</button><button onTouchStart={()=>press("d")} onTouchEnd={()=>release("d")} onMouseDown={()=>press("d")} onMouseUp={()=>release("d")}>▶</button></div></div>{help&&<div className="vk-3d-help"><b>Welcome to Kherli!</b><p>Walk through the bazaar, approach a registered shop and press E, or tap a shop front to open its real Town Basket catalogue.</p><button onClick={()=>setHelp(false)}>Start exploring</button></div>}</section>;
+  return <section className="vk-3d-world"><div className="vk-3d-canvas" ref={host}/><header className="vk-3d-head"><div><b>🧺 Town Basket · Kherli 3D</b><small>{status}</small></div><button onClick={onExit}>✕ Exit 3D</button></header><div className="vk-3d-hud"><span>Use arrow buttons to walk · Tap shop to enter</span>{nearby&&<button onClick={()=>onEnterShop(nearby)}>ENTER {nearby.name} · press E</button>}</div><div className="vk-3d-pad"><button onTouchStart={()=>press("w")} onTouchEnd={()=>release("w")} onMouseDown={()=>press("w")} onMouseUp={()=>release("w")}>▲</button><div><button onTouchStart={()=>press("a")} onTouchEnd={()=>release("a")} onMouseDown={()=>press("a")} onMouseUp={()=>release("a")}>◀</button><button onTouchStart={()=>press("s")} onTouchEnd={()=>release("s")} onMouseDown={()=>press("s")} onMouseUp={()=>release("s")}>▼</button><button onTouchStart={()=>press("d")} onTouchEnd={()=>release("d")} onMouseDown={()=>press("d")} onMouseUp={()=>release("d")}>▶</button></div></div>{help&&<div className="vk-3d-help"><b>Welcome to Kherli!</b><p>Walk through the bazaar, approach a registered shop and press E, or tap a shop front to open its real Town Basket catalogue.</p><button onClick={()=>setHelp(false)}>Start exploring</button></div>}</section>;
 }

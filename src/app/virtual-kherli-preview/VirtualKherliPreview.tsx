@@ -35,6 +35,9 @@ export default function VirtualKherliPreview() {
   const [showList, setShowList] = useState(false);
   const [geometryStatus, setGeometryStatus] = useState<"loading" | "ready" | "empty" | "unavailable">("loading");
   const [geometryCount, setGeometryCount] = useState(0);
+  const [google3D, setGoogle3D] = useState(false);
+  const [google3DStatus, setGoogle3DStatus] = useState("");
+  const google3DRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -261,6 +264,77 @@ export default function VirtualKherliPreview() {
       });
   }, [visibleShops, mapReady]);
 
+
+  const toggleGoogle3D = async () => {
+    if (google3D) {
+      google3DRef.current?.remove();
+      google3DRef.current = null;
+      setGoogle3D(false);
+      setGoogle3DStatus("");
+      return;
+    }
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_DEMO_KEY;
+    if (!key) {
+      setGoogle3DStatus("Google Maps Demo Key add karne ke baad 3D view chalega. OSM map active hai.");
+      return;
+    }
+    try {
+      setGoogle3DStatus("Google 3D map load ho raha hai…");
+      const w = window as any;
+      if (!w.google?.maps?.importLibrary) {
+        await new Promise<void>((resolve, reject) => {
+          const existing = document.querySelector<HTMLScriptElement>('script[data-town-basket-google-maps]');
+          if (existing) {
+            existing.addEventListener("load", () => resolve(), { once: true });
+            existing.addEventListener("error", () => reject(new Error("Google Maps script load nahi hua.")), { once: true });
+            return;
+          }
+          const script = document.createElement("script");
+          script.dataset.townBasketGoogleMaps = "true";
+          script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=alpha";
+          script.async = true;
+          script.defer = true;
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error("Google Maps script load nahi hua."));
+          document.head.appendChild(script);
+        });
+      }
+      const library = await w.google.maps.importLibrary("maps3d");
+      const Map3DElement = library.Map3DElement;
+      if (!Map3DElement) throw new Error("Google 3D Maps library is unavailable for this key.");
+      const element = new Map3DElement({
+        center: { lat: KHERLI[1], lng: KHERLI[0], altitude: 0 },
+        range: 1850,
+        tilt: 65,
+        heading: 18,
+        mode: "SATELLITE",
+      });
+      element.className = "vk-google-3d";
+      element.setAttribute("aria-label", "Google 3D map of Kherli");
+      visibleShops.forEach((shop) => {
+        if (!shop.position) return;
+        try {
+          const Marker3DElement = library.Marker3DElement;
+          if (!Marker3DElement) return;
+          const marker = new Marker3DElement({
+            position: { lat: shop.position[1], lng: shop.position[0], altitude: 0 },
+            label: shop.name,
+            altitudeMode: "CLAMP_TO_GROUND",
+          });
+          element.append(marker);
+        } catch (markerError) {
+          console.warn("Google 3D shop marker unavailable:", markerError);
+        }
+      });
+      container.current?.appendChild(element);
+      google3DRef.current = element;
+      setGoogle3D(true);
+      setGoogle3DStatus("Google 3D terrain · custom shop markers");
+    } catch (e) {
+      setGoogle3DStatus(e instanceof Error ? e.message : "Google 3D map unavailable; OSM view active.");
+    }
+  };
+
   const focus = (shop: Shop) => {
     setSelected(shop);
     if (shop.position) map.current?.flyTo({ center: shop.position, zoom: 19, pitch: 65, duration: 900 });
@@ -306,7 +380,8 @@ export default function VirtualKherliPreview() {
         <div className="vk-chips"><button type="button" onClick={() => setQuery("Bajaja Bazaar")}>Bajaja Bazaar</button><button type="button" onClick={() => setQuery("Jawahar Chowk")}>Jawahar Chowk</button><button type="button" onClick={() => setQuery("Railway Station Road")}>Railway Station Road</button></div>
       </section>
       <div className="vk-map-actions">
-        <button onClick={toggleSatellite}>{satellite ? "3D map view" : "Satellite imagery"}</button>
+        <button onClick={toggleSatellite}>{satellite ? "Illustrated map" : "Satellite imagery"}</button>
+        <button onClick={toggleGoogle3D}>{google3D ? "Exit Google 3D" : "Google 3D demo"}</button>
         <button onClick={locate}><LocateFixed size={16}/> My location</button>
         <button onClick={() => { map.current?.flyTo({ center: KHERLI, zoom: 13.8, pitch: 58, bearing: -12, duration: 900 }); setSelected(null); }}>Kherli centre</button>
       </div>
@@ -321,7 +396,7 @@ export default function VirtualKherliPreview() {
         <Link className="vk-enter" href={`/shops/${encodeURIComponent(selected.id)}?from=virtual-kherli`}>Enter shop <ArrowRight size={17}/></Link>
         <a className="vk-directions" href={selected.position ? `https://www.google.com/maps/dir/?api=1&destination=${selected.position[1]},${selected.position[0]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions to shop</a>
       </aside>}
-      <div className="vk-footer"><span>●</span> {geometryStatus === "loading" ? "Kherli map · loading mapped 3D details…" : geometryStatus === "ready" ? "Kherli map · " + geometryCount.toLocaleString() + " mapped building and road features" : geometryStatus === "empty" ? "Kherli map · detailed 3D map data is limited here" : "Kherli map · detailed 3D map data temporarily unavailable"}</div>
+      <div className="vk-footer"><span>●</span> {google3DStatus || (geometryStatus === "loading" ? "Kherli map · loading mapped 3D details…" : geometryStatus === "ready" ? "Kherli map · " + geometryCount.toLocaleString() + " mapped building and road features" : geometryStatus === "empty" ? "Kherli map · detailed 3D map data is limited here" : "Kherli map · detailed 3D map data temporarily unavailable")}</div>
       <Link className="vk-back" href="/"><ArrowLeft size={16}/> Main Town Basket</Link>
     </main>
   );

@@ -11,41 +11,44 @@ const ENDPOINTS = [
 ];
 
 function toFeature(element: any) {
-  if (!Array.isArray(element.geometry) || element.geometry.length < 2) return null;
-  const coordinates = element.geometry.map((point: any) => [point.lon, point.lat]);
   const tags = element.tags || {};
-  if (tags.building) {
-    const first = coordinates[0];
-    const last = coordinates[coordinates.length - 1];
-    if (first[0] !== last[0] || first[1] !== last[1]) coordinates.push(first);
-    const levels = Math.max(1, Number(tags["building:levels"] || 1));
-    const taggedHeight = Number.parseFloat(String(tags.height || ""));
-    return {
-      type: "Feature",
-      id: element.id,
-      properties: {
-        kind: "building",
-        building: String(tags.building),
-        name: String(tags.name || ""),
-        levels,
-        height: Number.isFinite(taggedHeight) && taggedHeight > 0 ? taggedHeight : Math.max(4.2, levels * 3.2),
-      },
-      geometry: { type: "Polygon", coordinates: [coordinates] },
-    };
+  if (!tags.building) return null;
+
+  // OSM buildings are usually closed ways; some larger footprints are
+  // multipolygon relations. Preserve every outer ring where available.
+  let rings: number[][][] = [];
+  if (element.type === "way" && Array.isArray(element.geometry) && element.geometry.length >= 4) {
+    rings = [element.geometry.map((point: any) => [point.lon, point.lat])];
+  } else if (element.type === "relation" && Array.isArray(element.members)) {
+    rings = element.members
+      .filter((member: any) => member.role === "outer" && Array.isArray(member.geometry) && member.geometry.length >= 4)
+      .map((member: any) => member.geometry.map((point: any) => [point.lon, point.lat]));
   }
-  if (tags.highway) {
-    return {
-      type: "Feature",
-      id: element.id,
-      properties: { kind: "road", highway: String(tags.highway), name: String(tags.name || "") },
-      geometry: { type: "LineString", coordinates },
-    };
-  }
-  return null;
+  rings = rings.filter((ring) => ring.length >= 4);
+  if (!rings.length) return null;
+  rings = rings.map((ring) => {
+    const first = ring[0], last = ring[ring.length - 1];
+    if (first[0] !== last[0] || first[1] !== last[1]) ring.push(first);
+    return ring;
+  });
+  const levels = Math.max(1, Number(tags["building:levels"] || 1));
+  const taggedHeight = Number.parseFloat(String(tags.height || ""));
+  return {
+    type: "Feature",
+    id: element.id,
+    properties: {
+      kind: "building",
+      building: String(tags.building),
+      name: String(tags.name || ""),
+      levels,
+      height: Number.isFinite(taggedHeight) && taggedHeight > 0 ? taggedHeight : Math.max(4.2, levels * 3.2),
+    },
+    geometry: { type: rings.length > 1 ? "MultiPolygon" : "Polygon", coordinates: rings.length > 1 ? rings.map((ring) => [ring]) : [rings[0]] },
+  };
 }
 
 export async function GET() {
-  const query = `[out:json][timeout:22];(way["building"](${BBOX});way["highway"](${BBOX}););out geom;`;
+  const query = `[out:json][timeout:25];(way["building"](${BBOX});relation["building"](${BBOX});way["highway"](${BBOX}););out geom;`;
   for (const endpoint of ENDPOINTS) {
     // Try POST first (preferred for larger Overpass queries), then GET for
     // mirrors/proxies that reject form-encoded POST requests.

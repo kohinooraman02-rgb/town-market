@@ -140,10 +140,10 @@ export default function MapExperience() {
         sources: {
           "town-market-streets": {
             type: "raster",
-            tiles: ["https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"],
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
             tileSize: 256,
             maxzoom: 19,
-            attribution: "© OpenStreetMap contributors © CARTO",
+            attribution: "© OpenStreetMap contributors",
           },
         },
         layers: [
@@ -396,7 +396,7 @@ export default function MapExperience() {
 
       <section className="seller-showcase" aria-label="Local shops on Town Basket">
         <div className="seller-showcase-heading"><div><p className="eyebrow">MEET YOUR LOCAL SELLERS</p><h2>Apne town ki dukanein discover karein</h2><p>Local businesses ko support karein aur naye stores explore karein.</p></div><a href="/shops" className="section-link">Saari shops <ArrowRight size={15} /></a></div>
-        {shopsLoading ? <p className="seller-showcase-empty">Local shops load ho rahi hain…</p> : shops.length ? <div className="seller-showcase-grid">{shops.slice(0,3).map(shop => <a className="seller-feature-card" href={`/shops/${shop.id}`} key={shop.id}><span className="seller-feature-image">{shop.cover_url ? <img src={shop.cover_url} alt="" loading="lazy" /> : shop.logo_url ? <img src={shop.logo_url} alt="" loading="lazy" /> : <Store size={28} />}</span><span className="seller-feature-info"><small>{shop.category}</small><strong>{shop.name}</strong><span>{shop.address}</span><em>View shop <ArrowRight size={13} /></em></span></a>)}</div> : <div className="seller-showcase-empty"><Store size={22} /><strong>Local shops aa rahi hain!</strong><span>Apni dukaan register karein aur Town Basket par apni digital pehchaan banayein.</span><a href="/vendor/register">Register your shop <ArrowRight size={14} /></a></div>}
+        {shopsLoading ? <p className="seller-showcase-empty">Local shops load ho rahi hain…</p> : shops.length ? <div className="seller-showcase-grid">{shops.slice(0,3).map(shop => <a className="seller-feature-card" href={`/shops/${shop.id}`} key={shop.id}><span className="seller-feature-image">{shop.cover_url ? <img src={shop.cover_url} alt="" loading="lazy" /> : shop.logo_url ? <img src={shop.logo_url} alt="" loading="lazy" /> : <><img src={/medical|pharmacy|chemist/i.test(shop.category) ? "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&q=80" : /cloth|fashion|garment|apparel/i.test(shop.category) ? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=80" : /electronic|mobile|computer/i.test(shop.category) ? "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80" : "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80"} alt="" loading="lazy" /><span className="seller-image-label"><Store size={14}/>{shop.category}</span></>}</span><span className="seller-feature-info"><small>{shop.category}</small><strong>{shop.name}</strong><span>{shop.address}</span><em>View shop <ArrowRight size={13} /></em></span></a>)}</div> : <div className="seller-showcase-empty"><Store size={22} /><strong>Local shops aa rahi hain!</strong><span>Apni dukaan register karein aur Town Basket par apni digital pehchaan banayein.</span><a href="/vendor/register">Register your shop <ArrowRight size={14} /></a></div>}
       </section>
 
       <PromoBanner eyebrow="LOCAL BUSINESS SPOTLIGHT" title="Kherli ke local brands ko ab milegi online pehchaan" description="Town Basket par apni dukaan register karein aur local customers ko apne products aur offers dikhayein." />

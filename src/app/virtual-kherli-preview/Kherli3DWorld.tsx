@@ -50,7 +50,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           const x=side*8.7;
           const body=new THREE.Mesh(new THREE.BoxGeometry(depth,h,frontage),mat(color)); body.position.set(x,h/2,z); body.castShadow=true;body.receiveShadow=true;scene.add(body);
           const roof=new THREE.Mesh(new THREE.BoxGeometry(depth+.25,.28,frontage+.25),mat("#985f43")); roof.position.set(x,h+.12,z);roof.castShadow=true;scene.add(roof);
-          const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),mat("#62402d"));door.rotation.y=Math.PI/2;door.position.set(side*(depth/2+8.7-.07),h>6?1.2:1.18,z);scene.add(door);
+          const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),mat("#62402d"));door.rotation.y=Math.PI/2;door.position.set(side*(8.7-depth/2-.07),h>6?1.2:1.18,z);scene.add(door);
           const awning=new THREE.Mesh(new THREE.BoxGeometry(.9,.38,frontage*.84),mat("#b74736"));awning.position.set(side*(8.7-depth/2-.48),3.1,z);scene.add(awning);
           const trim=new THREE.Mesh(new THREE.BoxGeometry(.12,h*.78,frontage*.76),mat("#f0d6a7"));trim.position.set(side*(8.7-depth/2-.01),h*.55,z);scene.add(trim);
         };

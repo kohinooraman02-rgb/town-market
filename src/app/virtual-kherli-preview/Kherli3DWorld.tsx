@@ -41,21 +41,23 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
         const sun=new THREE.DirectionalLight("#fff0cf",3.0); sun.position.set(-24,42,18); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
         const mat=(color:string,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
         const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat("#d8c49b")); ground.rotation.x=-Math.PI/2; ground.position.y=-.08; ground.receiveShadow=true; scene.add(ground);
-        const road=new THREE.Mesh(new THREE.PlaneGeometry(15,150),mat("#6b6660")); road.rotation.x=-Math.PI/2; road.position.set(0,.015,0); road.receiveShadow=true; scene.add(road);
+        const road=new THREE.Mesh(new THREE.PlaneGeometry(12,150),mat("#6b6660")); road.rotation.x=-Math.PI/2; road.position.set(0,.015,0); road.receiveShadow=true; scene.add(road);
         const sidewalkMat=mat("#c7a77a"), lineMat=mat("#f7dfaa");
-        [-8.2,8.2].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.22,150),sidewalkMat);p.position.set(x,.1,0);p.receiveShadow=true;scene.add(p);});
+        [-6.8,6.8].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(1.2,.22,150),sidewalkMat);p.position.set(x,.1,0);p.receiveShadow=true;scene.add(p);});
         for(let z=-68;z<70;z+=12){const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,5),lineMat);dash.position.set(0,.05,z);scene.add(dash);}
         const colors=["#e6bd83","#d79b70","#e8d5a8","#c78c66","#d7b88a","#e3c99d"];
-        const makeBuilding=(x:number,z:number,w:number,d:number,h:number,color:string)=>{
-          const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color)); body.position.set(x,h/2,z); body.castShadow=true;body.receiveShadow=true;scene.add(body);
-          const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.28,d+.25),mat("#985f43")); roof.position.set(x,h+.12,z);roof.castShadow=true;scene.add(roof);
-          const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),mat("#62402d"));door.position.set(x,h>6?1.2:1.18,z+d/2+.07);scene.add(door);
-          const awning=new THREE.Mesh(new THREE.BoxGeometry(w*.84,.38,.9),mat("#b74736"));awning.position.set(x,3.1,z+d/2+.5);scene.add(awning);
+        const makeBuilding=(side:number,z:number,frontage:number,depth:number,h:number,color:string)=>{
+          const x=side*8.7;
+          const body=new THREE.Mesh(new THREE.BoxGeometry(depth,h,frontage),mat(color)); body.position.set(x,h/2,z); body.castShadow=true;body.receiveShadow=true;scene.add(body);
+          const roof=new THREE.Mesh(new THREE.BoxGeometry(depth+.25,.28,frontage+.25),mat("#985f43")); roof.position.set(x,h+.12,z);roof.castShadow=true;scene.add(roof);
+          const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),mat("#62402d"));door.rotation.y=Math.PI/2;door.position.set(side*(depth/2+8.7-.07),h>6?1.2:1.18,z);scene.add(door);
+          const awning=new THREE.Mesh(new THREE.BoxGeometry(.9,.38,frontage*.84),mat("#b74736"));awning.position.set(side*(8.7-depth/2-.48),3.1,z);scene.add(awning);
+          const trim=new THREE.Mesh(new THREE.BoxGeometry(.12,h*.78,frontage*.76),mat("#f0d6a7"));trim.position.set(side*(8.7-depth/2-.01),h*.55,z);scene.add(trim);
         };
         for(let i=0;i<18;i++){
           const z=-60+i*7.1, color=colors[i%colors.length];
-          makeBuilding(-13.2,z,7.2,5.8,5.5+(i%3)*1.1,color);
-          makeBuilding(13.2,z+2.2,7.2,5.8,5.2+(i%4)*.7,colors[(i+2)%colors.length]);
+          makeBuilding(-1,z,7.2,5.8,5.5+(i%3)*1.1,color);
+          makeBuilding(1,z+2.2,7.2,5.8,5.2+(i%4)*.7,colors[(i+2)%colors.length]);
           if(i%2===0){
             const tree=new THREE.Group(); const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.8,7),mat("#765039"));trunk.position.y=.9;tree.add(trunk);
             const crown=new THREE.Mesh(new THREE.SphereGeometry(1.15,10,8),mat("#4d8b54"));crown.position.y=2.5;crown.castShadow=true;tree.add(crown);tree.position.set(i%4===0?-20:20,0,z+2);scene.add(tree);
@@ -63,11 +65,11 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
         }
         const shopsSorted=shops.filter(s=>s.position).slice(0,24);
         shopsSorted.forEach((shop,i)=>{
-          const side=i%2===0?-1:1, z=-52+Math.floor(i/2)*9;
-          const x=side*13.2;
-          const label=makeLabel(THREE,shop.name,i%3===0?"#c85d36":"#176b43"); label.position.set(x,4.5,z+3.05);scene.add(label);
-          const awning=new THREE.Mesh(new THREE.BoxGeometry(5.7,.55,1.5),mat(i%2?"#e5a04b":"#b94e39"));awning.position.set(x,3.25,z+3.2);awning.castShadow=true;scene.add(awning);
-          const hit=new THREE.Mesh(new THREE.BoxGeometry(6.2,5.6,1.3),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));hit.position.set(x,2.8,z+3.6);hit.userData.shop=shop;scene.add(hit);shopMeshes.push(hit);
+          const side=i%2===0?-1:1, z=26-Math.floor(i/2)*10;
+          const x=side*6.05;
+          const label=makeLabel(THREE,shop.name,i%3===0?"#c85d36":"#176b43"); label.position.set(x,4.7,z);scene.add(label);
+          const awning=new THREE.Mesh(new THREE.BoxGeometry(.9,.55,5.7),mat(i%2?"#e5a04b":"#b94e39"));awning.position.set(side*5.8,3.25,z);awning.castShadow=true;scene.add(awning);
+          const hit=new THREE.Mesh(new THREE.BoxGeometry(1.3,5.6,6.2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));hit.position.set(side*5.95,2.8,z);hit.userData.shop=shop;scene.add(hit);shopMeshes.push(hit);
         });
         // Player avatar: a small visible character with a third-person follow camera.
         player=new THREE.Group();
@@ -96,7 +98,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;
           const len=Math.hypot(dx,dz)||1;player.position.x=THREE.MathUtils.clamp(player.position.x+dx/len*speed*dt,-5.8,5.8);player.position.z=THREE.MathUtils.clamp(player.position.z+dz/len*speed*dt,-68,68);
           if(dx||dz){player.rotation.y=Math.atan2(dx,dz);torso.rotation.x=Math.sin(clock.elapsedTime*12)*.04;}
-          camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+6.4,player.position.z+10.5),.075);camera.lookAt(player.position.x,1.2,player.position.z-1.8);
+          camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+8.2,player.position.z+17.5),.075);camera.lookAt(player.position.x,1.35,player.position.z-2.8);
           let nearest:WorldShop|null=null, best=Infinity;
           for (const mesh of shopMeshes) {
             const candidate = mesh.userData.shop as WorldShop;

@@ -5,7 +5,7 @@ import HeroBannerCarousel from "./HeroBannerCarousel";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type RasterLayerSpecification } from "maplibre-gl";
-import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus, Camera, ShoppingBag, ShoppingCart, LogIn } from "lucide-react";
+import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus, Camera, ShoppingBag, ShoppingCart, LogIn, Gift, Flame, Send, Sparkles } from "lucide-react";
 
 type HomeProduct = {
   id: string;
@@ -56,6 +56,8 @@ export default function MapExperience() {
   const [savingLead, setSavingLead] = useState(false);
   const [siteNotice, setSiteNotice] = useState("");
   const [visitedCategories, setVisitedCategories] = useState<string[]>([]);
+  const [requestedProduct, setRequestedProduct] = useState("");
+  const [requestBusy, setRequestBusy] = useState(false);
 
   useEffect(() => {
     if (sessionStorage.getItem("townmarket-welcome-seen") === "yes") setShowWelcome(false);
@@ -293,6 +295,27 @@ export default function MapExperience() {
     } catch { /* User cancelled the share sheet. */ }
   };
 
+  const shareProductRequest = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = requestedProduct.trim();
+    if (!name) return;
+    setRequestBusy(true);
+    const message = `Town Basket product request — Kherli\\nMujhe ye product chahiye: ${name}\\nPlease let me know if a local seller can arrange it.\\n${window.location.origin}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Town Basket product request", text: message });
+        setRequestedProduct("");
+        setSiteNotice("Product request share karne ke liye shukriya!");
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(message);
+        setSiteNotice("Request text copy ho gaya. Ise Town Basket team ko WhatsApp par bhej dein.");
+      } else {
+        setSiteNotice("Share option available nahi hai. Request ko copy karke WhatsApp par bhejein.");
+      }
+    } catch { /* Share sheet closed by the visitor. */ }
+    finally { setRequestBusy(false); }
+  };
+
   const goToMarket = () => mapRef.current?.flyTo({ center: [77.0331, 27.2027], zoom: 15.3, pitch: is3D ? 58 : 0, bearing: is3D ? -18 : 0, duration: 1200 });
 
   const focusShop = (shop: Shop) => {
@@ -353,6 +376,18 @@ export default function MapExperience() {
         <div className="seller-showcase-heading"><div><p className="eyebrow">SHOP FROM YOUR TOWN</p><h2>Trending products in your town</h2><p>Local sellers ke available products dekhein aur seedha order karein.</p></div><a href="/products" className="section-link">View all products <ArrowRight size={15} /></a></div>
         {productsLoading ? <div className="home-products-empty">Products load ho rahe hain…</div> : featuredProducts.length ? <div className="home-products-grid">{featuredProducts.map((product) => { const amount = Number(product.sale_price ?? product.price); const oldAmount = Number(product.price); return <a href={`/products/${product.id}`} className="home-product-card" key={product.id}><span className="home-product-image">{product.image_urls?.[0] ? <img src={product.image_urls[0]} alt={product.name} loading="lazy" /> : <span aria-hidden="true">🛍️</span>}</span><span className="home-product-info"><small>{product.category || "Local pick"}</small><strong>{product.name}</strong><b>₹{amount.toLocaleString("en-IN")}{product.sale_price != null && oldAmount > amount ? <del>₹{oldAmount.toLocaleString("en-IN")}</del> : null}</b><em>{product.shop.shop_name} <span>· In stock</span></em></span></a>; })}</div> : <div className="home-products-empty"><strong>Local products jald hi yahan dikhenge.</strong><span>Approved sellers ke products yahan automatically show honge.</span><a href="/vendor/login">Seller login <ArrowRight size={14} /></a></div>}
       </section>
+
+      <section className="tb-daily-deals" aria-label="Aaj Kherli Mein">
+        <div className="tb-feature-heading"><div><span className="tb-feature-kicker"><Flame size={14}/> AAPKE TOWN KE LOCAL FINDS</span><h2>Aaj Kherli Mein</h2><p>Town Basket par listed products aur unki current prices.</p></div><a href="/products">Saare products <ArrowRight size={15}/></a></div>
+        {productsLoading ? <div className="tb-feature-empty">Local products load ho rahe hain…</div> : featuredProducts.length ? <div className="tb-deal-grid">{featuredProducts.slice(0,4).map(product => { const price=Number(product.sale_price ?? product.price); const old=Number(product.price); const discounted=product.sale_price != null && old>price; return <a className="tb-deal-card" href={`/products/${product.id}`} key={product.id}><span className="tb-deal-photo">{product.image_urls?.[0] ? <img src={product.image_urls[0]} alt={product.name} loading="lazy"/> : <span>🧺</span>}{discounted && <b>PRICE DROP</b>}</span><span className="tb-deal-copy"><small>{product.category || "Local product"}</small><strong>{product.name}</strong><b>₹{price.toLocaleString("en-IN")} {discounted && <del>₹{old.toLocaleString("en-IN")}</del>}</b><em>{product.shop.shop_name}</em></span></a>; })}</div> : <div className="tb-feature-empty"><strong>Local deals are coming soon.</strong><span>Approved sellers ke products yahan automatically dikhte hain.</span><a href="/vendor/register">Apni shop list karein <ArrowRight size={14}/></a></div>}
+      </section>
+
+      <section className="tb-town-actions" aria-label="Town Basket community features">
+        <article className="tb-request-card"><div className="tb-action-icon"><Send size={20}/></div><span className="tb-feature-kicker">PRODUCT NAHI MILA?</span><h2>Humse mangwa kar dekhein.</h2><p>Jo product website par nahi mil raha, uska naam bhejein. Hum local sellers tak aapki demand pahunchane ki koshish karenge.</p><form onSubmit={shareProductRequest}><input value={requestedProduct} onChange={e=>setRequestedProduct(e.target.value)} placeholder="Jaise: school bag, mixer, kurta…" maxLength={120} aria-label="Product you want" required/><button type="submit" disabled={requestBusy || !requestedProduct.trim()}>{requestBusy ? "Opening…" : "Request share karein"} <ArrowRight size={16}/></button></form><small>Share karne se pehle aap khud recipient choose karenge.</small></article>
+        <article className="tb-rewards-card"><div className="tb-action-icon"><Gift size={20}/></div><span className="tb-feature-kicker">TOWN BASKET CLUB</span><h2>Local shopping ka apna club.</h2><p>Rewards programme ki taiyari chal rahi hai. Launch updates aur naye local finds ke liye Town Basket ko follow karein.</p><a href="#join">Town Basket se judein <ArrowRight size={16}/></a><span className="tb-coming-soon"><Sparkles size={13}/> Rewards programme — coming soon</span></article>
+      </section>
+
+      <section className="tb-trending-strip" aria-label="Kherli local picks"><div><span className="tb-feature-kicker"><Sparkles size={14}/> DISCOVER LOCAL</span><h2>Kherli ke local picks</h2><p>Live catalogue se chuninda products — naye options dekhte rahein.</p></div><a href="/products">Explore catalogue <ArrowRight size={15}/></a></section>
 
       <section className="basket-deals-strip" aria-label="Town Basket shopping benefits">
         <div className="basket-deals-copy"><span className="basket-deals-kicker">THE LOCAL ADVANTAGE</span><h2>Local shops. More variety. <em>Better choices.</em></h2><p>Apne aas-paas ke sellers discover karein, products dekhein aur local market ko support karein.</p><a href="/products">Explore products <ArrowRight size={16} /></a></div>

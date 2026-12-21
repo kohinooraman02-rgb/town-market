@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
+import Kherli3DWorld from "./Kherli3DWorld";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, LocateFixed, MapPin, Search, Store, X, Footprints } from "lucide-react";
 
@@ -41,6 +42,7 @@ export default function VirtualKherliPreview() {
   const avatarMarker = useRef<maplibregl.Marker | null>(null);
   const [walking, setWalking] = useState(false);
   const [showStreet, setShowStreet] = useState(false);
+  const [show3DWorld, setShow3DWorld] = useState(false);
   const [shopProducts, setShopProducts] = useState<Array<{id:string;name:string;price:number;sale_price?:number|null;image_urls?:string[]|null;stock_quantity?:number}>>([]);
   const [productsLoading, setProductsLoading] = useState(false);
 
@@ -298,6 +300,9 @@ export default function VirtualKherliPreview() {
     setWalking(true);
   };
 
+  const enterWorldShop = useCallback((shop: Shop) => { setSelected(shop); setShow3DWorld(false); }, []);
+  const exitWorld = useCallback(() => setShow3DWorld(false), []);
+
   const visibleShops = useMemo(() => shops.filter((shop) =>
     `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(query.toLowerCase().trim())
   ), [shops, query]);
@@ -442,7 +447,9 @@ export default function VirtualKherliPreview() {
         <div className="vk-searchbox"><Search size={18}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Shop ya category search karein"/>{query && <button onClick={() => setQuery("")}><X size={16}/></button>}</div>
         <div className="vk-chips"><button type="button" onClick={() => setQuery("Bajaja Bazaar")}>Bajaja Bazaar</button><button type="button" onClick={() => setQuery("Jawahar Chowk")}>Jawahar Chowk</button><button type="button" onClick={() => setQuery("Railway Station Road")}>Railway Station Road</button></div>
       </section>
+      <button className="vk-street-toggle" onClick={() => { setShow3DWorld(true); setShowStreet(false); }}>{ "🎮 Enter walkable 3D Kherli" }</button>
       <button className="vk-street-toggle" onClick={() => setShowStreet((v) => !v)}>{showStreet ? "Close market street" : "🏘️ Explore market street"}</button>
+      {show3DWorld && <Kherli3DWorld shops={visibleShops} onEnterShop={enterWorldShop} onExit={exitWorld} />}
       {showStreet && <section className="vk-street-scene" aria-label="Illustrated Kherli market street"><div className="vk-street-sky"><span>KH​ERLI · LOCAL MARKET</span><b>Apne shehar ki dukaano mein aaiye</b><small>Illustrated shop fronts · actual registered shops and products</small></div><div className="vk-street-road"><div className="vk-street-lane">BAZAAR ROAD</div><div className="vk-facade-row">{visibleShops.filter((shop) => shop.position).slice(0, 8).map((shop, index) => <button className={`vk-facade vk-facade-${index % 4}`} key={shop.id} onClick={() => { focus(shop); setShowStreet(false); }}><span className="vk-facade-awning">{shop.emoji || "🏪"}</span><b>{shop.name}</b><small>{shop.category}</small><i>ENTER SHOP →</i></button>)}</div>{visibleShops.filter((shop) => shop.position).length === 0 && <p className="vk-street-empty">Approved, location-mapped shops yahan dikhengi.</p>}</div><p className="vk-street-note">Yeh Town Basket ka illustrated concept view hai, dukaano ki real photographs ya exact building replicas nahi.</p></section>}
       <div className="vk-map-actions">
         <button onClick={toggleSatellite}>{satellite ? "Illustrated map" : "Satellite imagery"}</button>

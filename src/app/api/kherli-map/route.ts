@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const revalidate = 86400;
 
-const BBOX = "27.19,77.02,27.22,77.05";
+const BBOX = "27.184,77.008,27.229,77.060";
 const ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",

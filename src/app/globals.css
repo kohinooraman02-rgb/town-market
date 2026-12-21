@@ -673,3 +673,106 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
 .tb-trending-strip h2{font-size:20px}
 @media(max-width:760px){.tb-deal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tb-town-actions{grid-template-columns:1fr;gap:10px}.tb-feature-heading{align-items:flex-start}.tb-request-card form{flex-direction:column}.tb-request-card form button{width:100%}.tb-trending-strip{align-items:flex-start;flex-direction:column;padding:18px}.tb-feature-heading h2{font-size:22px}.tb-deal-copy{padding:9px}.tb-deal-copy strong{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.tb-deal-card{transition:none}}
+
+
+/* Town Basket — complete premium storefront pass */
+.market-shell{max-width:1440px;padding-bottom:34px}
+.market-header{height:78px;padding-inline:clamp(14px,3.4vw,48px);border-radius:0 0 18px 18px}
+.brand-logo{display:block;width:clamp(142px,14vw,190px);height:48px;object-fit:contain;object-position:left center}
+.tb-hero-carousel{margin-top:20px;border-radius:26px;box-shadow:0 22px 55px #123f2b24}
+.tb-hero-shade{background:linear-gradient(90deg,#063b29f7 0%,#0b573be8 40%,#092d1e25 100%)}
+.welcome-section{margin:0 0 22px;padding:clamp(36px,5vw,66px) clamp(18px,3vw,38px);border:1px solid #dcebe0;border-radius:24px;background:radial-gradient(circle at 88% 8%,#d5efdc 0,transparent 34%),linear-gradient(115deg,#f1faf3,#fffaf2 100%);box-shadow:0 16px 42px #173d250c}
+.welcome-section:before{display:none}
+.welcome-section h1{max-width:850px;color:#123e2a;font-weight:950;letter-spacing:-2.6px}
+.welcome-section h1 span{color:#218452}
+.welcome-copy{max-width:570px;color:#63786a;font-size:15px;line-height:1.7}
+.shop-count{min-width:145px;box-shadow:0 10px 25px #176d4310}
+.visual-discovery,.home-products-showcase,.tb-daily-deals,.seller-showcase{margin:24px 0;padding:clamp(19px,3vw,34px);border:1px solid #e1ebe3;border-radius:24px;background:#fff;box-shadow:0 14px 40px #183e250b}
+.visual-discovery{background:linear-gradient(145deg,#fff 0%,#f8fcf8 100%)}
+.visual-discovery-heading h2,.seller-showcase-heading h2,.seller-showcase-heading h2{font-size:clamp(22px,2.7vw,30px);letter-spacing:-1px}
+.visual-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.visual-category-card{height:clamp(155px,17vw,220px);border-radius:19px}
+.visual-category-card:focus-visible{outline-offset:4px}
+.home-products-showcase{background:linear-gradient(150deg,#fff,#f7fbf7)}
+.home-products-grid{gap:15px}
+.home-product-card,.tb-deal-card{border-color:#e4ece5;border-radius:18px;box-shadow:0 4px 16px #173d2508}
+.home-product-image,.tb-deal-photo{aspect-ratio:4/4.25;background:linear-gradient(145deg,#f3f7f3,#edf5ee)}
+.home-product-info,.tb-deal-copy{padding:14px}
+.home-product-info>strong,.tb-deal-copy strong{font-size:13px;line-height:1.45}
+.home-product-info>b,.tb-deal-copy>b{font-size:17px}
+.tb-daily-deals{background:linear-gradient(120deg,#f3faf4,#fff 62%,#fff8ef)}
+.tb-deal-grid{gap:15px}
+.tb-deal-photo{aspect-ratio:1/1}
+.tb-deal-card:hover,.home-product-card:hover,.seller-feature-card:hover{transform:translateY(-5px);box-shadow:0 17px 32px #173d251c}
+.tb-town-actions{gap:16px;margin:24px 0}
+.tb-request-card,.tb-rewards-card{border-radius:23px;padding:clamp(22px,3vw,34px)}
+.tb-request-card{background:radial-gradient(circle at 100% 0,#e4f4e8 0,transparent 38%),#fff}
+.tb-rewards-card{box-shadow:0 17px 38px #123f2b22}
+.tb-trending-strip{margin:24px 0;padding:25px 29px;border-radius:21px;background:linear-gradient(105deg,#eaf6ed,#fff5e8);border-color:#dcebe0}
+.basket-deals-strip{margin:24px 0;padding:clamp(24px,4vw,42px);border-radius:25px;background:linear-gradient(120deg,#103d2a,#176b45 70%,#208653);box-shadow:0 18px 42px #123f2b20}
+.basket-deals-copy h2{max-width:600px;font-size:clamp(27px,3.2vw,40px);letter-spacing:-1.3px}
+.basket-benefits>div{padding:15px 16px;background:#ffffff15}
+.seller-showcase-grid{gap:15px}
+.seller-feature-card{border-radius:18px}
+.seller-feature-image{height:145px}
+.seller-feature-info{padding:15px}
+.explore-panel{margin-top:25px;padding:clamp(17px,3vw,32px);border:1px solid #e0ebe2;border-radius:24px;background:#fff;box-shadow:0 14px 40px #183e250b}
+.explore-top h2{font-size:clamp(21px,2.5vw,28px);letter-spacing:-.7px}
+.town-map{border-radius:18px}
+.shop-list{border-radius:17px;background:#fbfdfb}
+.shop-card{padding:13px 7px}
+.join-banner{margin:24px 0 0;padding:clamp(22px,3vw,34px);border-radius:22px;box-shadow:0 15px 35px #123f2b18}
+.market-footer{margin-top:22px;border-radius:22px;padding:27px 18px 20px}
+.section-link{display:inline-flex;align-items:center;gap:6px;color:#147849;text-decoration:none;font-size:11px;font-weight:900;white-space:nowrap}
+@media(max-width:760px){
+ .market-shell{padding:0 12px 100px}
+ .market-header{height:66px;margin:0 -12px;padding:0 12px;border-radius:0 0 14px 14px}
+ .brand-logo{width:130px;height:42px}
+ .tb-hero-carousel{margin:12px 0 9px;border-radius:17px}
+ .welcome-section{margin:12px 0 15px;padding:24px 16px;border-radius:18px;align-items:flex-start}
+ .welcome-section h1{font-size:clamp(28px,8vw,38px);letter-spacing:-1.5px}
+ .welcome-copy{font-size:11px;line-height:1.55}
+ .shop-count{min-width:0;padding:8px 10px;border-radius:12px}
+ .visual-discovery,.home-products-showcase,.tb-daily-deals,.seller-showcase{margin:14px 0;padding:15px;border-radius:18px}
+ .visual-discovery-heading,.seller-showcase-heading{align-items:flex-start;gap:9px}
+ .visual-discovery-heading h2,.seller-showcase-heading h2{font-size:18px;line-height:1.2}
+ .visual-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .visual-category-card{height:132px;border-radius:13px}
+ .home-products-grid,.tb-deal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .home-product-card,.tb-deal-card{border-radius:13px}
+ .home-product-image,.tb-deal-photo{aspect-ratio:1/1}
+ .home-product-info,.tb-deal-copy{padding:9px;gap:5px}
+ .home-product-info>strong,.tb-deal-copy strong{font-size:11px;min-height:30px}
+ .home-product-info>b,.tb-deal-copy>b{font-size:14px}
+ .home-product-info>em,.tb-deal-copy em{font-size:9px}
+ .tb-feature-heading{gap:8px;margin-bottom:12px}
+ .tb-feature-heading h2{font-size:20px}
+ .tb-feature-heading p{font-size:10px}
+ .tb-town-actions{margin:14px 0;gap:10px}
+ .tb-request-card,.tb-rewards-card{padding:19px;border-radius:17px}
+ .tb-request-card h2,.tb-rewards-card h2{font-size:22px}
+ .tb-trending-strip{margin:14px 0;padding:17px;border-radius:16px}
+ .basket-deals-strip{margin:14px 0;padding:20px;border-radius:18px}
+ .basket-deals-copy h2{font-size:27px}
+ .seller-showcase-grid{gap:9px}
+ .seller-feature-image{height:105px}
+ .seller-feature-info{padding:10px}
+ .explore-panel{margin-top:15px;padding:13px;border-radius:18px}
+ .town-map{border-radius:13px}
+ .join-banner{margin-top:15px;padding:19px;border-radius:17px}
+ .market-footer{margin-top:15px;border-radius:17px}
+ .mobile-bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));left:7px;right:7px;bottom:7px;gap:1px;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+ .mobile-bottom-nav a{font-size:8px;gap:3px}
+ .mobile-bottom-nav a svg{width:17px;height:17px}
+}
+@media(max-width:390px){
+ .header-pill{display:none}
+ .welcome-section{display:block}
+ .shop-count{display:inline-flex;margin-top:13px}
+ .visual-category-card{height:118px}
+ .visual-card-copy strong{font-size:10px}
+ .seller-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-product-card,.tb-deal-card,.seller-feature-card,.visual-category-card{transition:none}
+}

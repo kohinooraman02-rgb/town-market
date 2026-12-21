@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Store } from "lucide-react";
 
-const benchersPrideLogo = "/benchers-pride-logo.svg";
 
 const slides = [
   {
@@ -66,8 +65,26 @@ const slides = [
 export default function HeroBannerCarousel() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [benchersPrideLogo, setBenchersPrideLogo] = useState("");
   const touchStart = useRef<number | null>(null);
   const slide = slides[active];
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/shops", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Partner shops unavailable");
+        return response.json();
+      })
+      .then((result) => {
+        const partner = (result.shops || []).find((shop: { name?: string; logo_url?: string }) =>
+          (shop.name || "").toLowerCase().includes("benchers pride") && Boolean(shop.logo_url)
+        );
+        if (!cancelled && partner?.logo_url) setBenchersPrideLogo(partner.logo_url);
+      })
+      .catch(() => { /* Keep the intentional text fallback if the partner logo cannot load. */ });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     if (paused) return;
@@ -105,7 +122,7 @@ export default function HeroBannerCarousel() {
         {slide.id === "fashion" ? (
           <div className="tb-partner-logo-wrap" aria-label="Benchers Pride official vendor logo">
             <span className="tb-partner-small">OFFICIAL FASHION PARTNER</span>
-            <img className="tb-partner-logo" src={benchersPrideLogo} alt="Benchers Pride logo" />
+            {benchersPrideLogo ? <img className="tb-partner-logo" src={benchersPrideLogo} alt="Benchers Pride logo" onError={() => setBenchersPrideLogo("")} /> : <span className="tb-partner-logo-fallback" aria-label="Benchers Pride">BP</span>}
           </div>
         ) : <h2>{slide.title}</h2>}
         {slide.id === "fashion" ? <h3 className="tb-fashion-headline">Style that speaks.</h3> : null}
@@ -117,7 +134,7 @@ export default function HeroBannerCarousel() {
         <div className="tb-hero-thumbnails" aria-label="Choose banner">
           {slides.map((item, index) => (
             <button key={item.id} type="button" className={index === active ? "tb-hero-thumb active" : "tb-hero-thumb"} onClick={() => setActive(index)} aria-label={`Show ${item.id === "fashion" ? "Benchers Pride fashion partner" : item.title} banner`} aria-current={index === active ? "true" : undefined}>
-              <span>{item.id === "fashion" ? <img src={benchersPrideLogo} alt="" /> : item.id === "town" ? "TB" : item.id === "vendors" ? <Store size={17} /> : item.id === "everyday" ? "SHOP" : "LOCAL"}</span>
+              <span>{item.id === "fashion" ? (benchersPrideLogo ? <img src={benchersPrideLogo} alt="" onError={() => setBenchersPrideLogo("")} /> : <b className="tb-partner-thumb-fallback">BP</b>) : item.id === "town" ? "TB" : item.id === "vendors" ? <Store size={17} /> : item.id === "everyday" ? "SHOP" : "LOCAL"}</span>
               <small>{item.id === "fashion" ? "Fashion" : item.id === "town" ? "Town Basket" : item.id === "vendors" ? "For sellers" : item.id === "everyday" ? "Daily needs" : "Local shops"}</small>
             </button>
           ))}

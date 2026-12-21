@@ -10,7 +10,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
   const [status,setStatus] = useState("3D world loading…");
   const [nearby,setNearby] = useState<WorldShop|null>(null);
   const [help,setHelp] = useState(true);
-  const sceneRef = useRef<any>(null);
+  const nearbyRef = useRef<WorldShop|null>(null);
 
   useEffect(()=>{
     let alive=true, frame=0;
@@ -84,7 +84,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           const rect=renderer.domElement.getBoundingClientRect();pointer.x=((ev.clientX-rect.left)/rect.width)*2-1;pointer.y=-((ev.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
           const hit=raycaster.intersectObjects(shopMeshes)[0];if(hit?.object.userData.shop)onEnterShop(hit.object.userData.shop);
         });
-        const onKey=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e"&&sceneRef.current?.nearby)onEnterShop(sceneRef.current.nearby);if(k==="escape")onExit();};
+        const onKey=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="e"&&nearbyRef.current)onEnterShop(nearbyRef.current);if(k==="escape")onExit();};
         const onUp=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());
         window.addEventListener("keydown",onKey);window.addEventListener("keyup",onUp);
         const resize=()=>{if(!host.current)return;camera.aspect=host.current.clientWidth/host.current.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.current.clientWidth,host.current.clientHeight);};
@@ -99,10 +99,10 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+6.4,player.position.z+10.5),.075);camera.lookAt(player.position.x,1.2,player.position.z-1.8);
           let nearest:WorldShop|null=null, best=Infinity;
           shopMeshes.forEach(mesh=>{const s=mesh.userData.shop;const idx=shopsSorted.findIndex(a=>a.id===s.id);const pos=mesh.position;const dist=Math.hypot(player.position.x-pos.x,player.position.z-pos.z);if(dist<best){best=dist;nearest=s;}});
-          const found=best<8?nearest:null;if(sceneRef.current?.nearby?.id!==found?.id){sceneRef.current.nearby=found;setNearby(found);}
+          const found=best<8?nearest:null;if(nearbyRef.current?.id!==found?.id){nearbyRef.current=found;setNearby(found);}
           renderer.render(scene,camera);
         };
-        sceneRef.current={nearby:null};setStatus("Kherli 3D bazaar · Walk with WASD / touch pad · E to enter shop");loop();
+        nearbyRef.current=null;setStatus("Kherli 3D bazaar · Walk with WASD / touch pad · E to enter shop");loop();
         return ()=>{window.removeEventListener("keydown",onKey);window.removeEventListener("keyup",onUp);window.removeEventListener("resize",resize);cancelAnimationFrame(animation);renderer.dispose();renderer.domElement.remove();};
       } catch(e){if(alive)setStatus("3D engine load nahi hua. Internet connection check karein.");console.error(e);}
     };

@@ -128,13 +128,38 @@ export default function VirtualKherliPreview() {
               source: "kherli-osm-geometry",
               filter: ["==", ["get", "kind"], "building"],
               paint: {
-                "fill-extrusion-color": ["match", ["%", ["to-number", ["get", "id"]], 6], 0, "#d9a66e", 1, "#e7c99a", 2, "#c6a77d", 3, "#ead7ad", 4, "#b88e68", "#cdb28b"],
-                "fill-extrusion-opacity": 1,
-                "fill-extrusion-height": ["max", 5.5, ["coalesce", ["get", "height"], 5.5]],
+                "fill-extrusion-color": [
+                  "match", ["get", "building"],
+                  "commercial", "#d99b69",
+                  "retail", "#e6b477",
+                  "house", "#e8cda0",
+                  "apartments", "#c7a98b",
+                  "industrial", "#b9a58d",
+                  "yes", ["match", ["%", ["to-number", ["get", "id"]], 5], 0, "#e4bd8d", 1, "#d8a879", 2, "#ead7b4", 3, "#c9a47e", "#dfc49b"],
+                  "#dfc49b"
+                ],
+                "fill-extrusion-opacity": 0.98,
+                "fill-extrusion-height": ["max", 4.2, ["coalesce", ["get", "height"], 4.2]],
                 "fill-extrusion-base": 0,
+                "fill-extrusion-vertical-gradient": true,
               },
             });
           }
+          // Fine roofline edges give the mapped footprints a more illustrated miniature-town feel.
+          if (!instance.getLayer("kherli-osm-building-edges")) {
+            instance.addLayer({
+              id: "kherli-osm-building-edges",
+              type: "line",
+              source: "kherli-osm-geometry",
+              filter: ["==", ["get", "kind"], "building"],
+              paint: {
+                "line-color": "#8f684c",
+                "line-width": ["interpolate", ["linear"], ["zoom"], 14, 0.25, 19, 0.85],
+                "line-opacity": 0.62,
+              },
+            });
+          }
+          // Emphasize larger streets while keeping narrow local lanes delicate.
           if (!instance.getLayer("kherli-osm-roads-casing")) {
             instance.addLayer({
               id: "kherli-osm-roads-casing",
@@ -143,7 +168,7 @@ export default function VirtualKherliPreview() {
               filter: ["==", ["get", "kind"], "road"],
               paint: {
                 "line-color": "#fff4d9",
-                "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.2, 18, 5],
+                "line-width": ["interpolate", ["linear"], ["zoom"], 13, ["match", ["get", "highway"], "primary", 2.2, "secondary", 1.8, "tertiary", 1.45, 0.85], 18, ["match", ["get", "highway"], "primary", 7, "secondary", 5.8, "tertiary", 4.2, 2.5]],
                 "line-opacity": 0.9,
               },
             });
@@ -156,7 +181,7 @@ export default function VirtualKherliPreview() {
               filter: ["==", ["get", "kind"], "road"],
               paint: {
                 "line-color": "#d59a59",
-                "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.35, 18, 1.8],
+                "line-width": ["interpolate", ["linear"], ["zoom"], 13, ["match", ["get", "highway"], "primary", 0.9, "secondary", 0.7, "tertiary", 0.5, 0.22], 18, ["match", ["get", "highway"], "primary", 2.4, "secondary", 1.9, "tertiary", 1.45, 0.75]],
                 "line-opacity": 0.95,
               },
             });

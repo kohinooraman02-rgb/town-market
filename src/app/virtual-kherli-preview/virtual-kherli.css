@@ -87,3 +87,19 @@
 .vk-mini-product strong{font-size:10px;color:#16804a}
 .vk-products-empty{font-size:10px;color:#7b806f;margin:5px 0 1px}
 @media(max-width:420px){.vk-mini-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vk-mini-product>span{height:76px}}
+
+/* Fully rendered, walkable 3D bazaar scene. */
+.vk-3d-world{position:absolute;z-index:20;inset:0;background:#9bd3ec;overflow:hidden}
+.vk-3d-canvas,.vk-3d-canvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vk-3d-head{position:absolute;z-index:3;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border:1px solid #f0dfc2;border-radius:15px;background:#fffdf2ed;box-shadow:0 6px 24px #392b1c33;backdrop-filter:blur(12px)}
+.vk-3d-head b,.vk-3d-head small{display:block}.vk-3d-head b{font-size:13px;color:#214b32}.vk-3d-head small{font-size:9px;color:#68786b;margin-top:4px}
+.vk-3d-head button,.vk-3d-hud button,.vk-3d-help button{border:0;border-radius:10px;background:#176b43;color:#fff;padding:10px 13px;font-size:11px;font-weight:900}
+.vk-3d-hud{position:absolute;z-index:3;left:12px;right:12px;bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vk-3d-hud>span{padding:9px 11px;border-radius:10px;background:#fffdf0e8;color:#31543b;font-size:10px;font-weight:800}
+.vk-3d-hud button{max-width:60%;box-shadow:0 5px 18px #38281755}
+.vk-3d-pad{position:absolute;z-index:3;left:14px;bottom:78px;display:grid;gap:5px}
+.vk-3d-pad>button,.vk-3d-pad>div button{width:42px;height:39px;border:1px solid #e7d1a9;border-radius:10px;background:#fff9e8eF;color:#24583a;font-weight:1000;font-size:16px;box-shadow:0 3px 10px #36281830;touch-action:none}
+.vk-3d-pad>button{margin-left:43px}.vk-3d-pad>div{display:flex;gap:5px}
+.vk-3d-help{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 34px));padding:22px;border:1px solid #f0dfc2;border-radius:19px;background:#fffdf4f2;box-shadow:0 16px 50px #2e271d66;text-align:center;color:#244b32}
+.vk-3d-help b{font-size:20px}.vk-3d-help p{font-size:12px;line-height:1.6;color:#68786b}
+@media(max-width:600px){.vk-3d-head{top:8px;left:8px;right:8px;padding:9px}.vk-3d-head b{font-size:11px}.vk-3d-head small{max-width:190px;font-size:8px}.vk-3d-head button{padding:9px;font-size:10px}.vk-3d-hud{bottom:10px}.vk-3d-hud>span{font-size:9px}.vk-3d-pad{bottom:72px;left:10px}}

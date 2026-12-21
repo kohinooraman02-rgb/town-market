@@ -128,8 +128,8 @@ export default function VirtualKherliPreview() {
               source: "kherli-osm-geometry",
               filter: ["==", ["get", "kind"], "building"],
               paint: {
-                "fill-extrusion-color": ["match", ["%", ["to-number", ["get", "id"]], 5], 0, "#d9a66e", 1, "#e7c99a", 2, "#c6a77d", 3, "#ead7ad", "#cdb28b"],
-                "fill-extrusion-opacity": 0.99,
+                "fill-extrusion-color": ["match", ["%", ["to-number", ["get", "id"]], 6], 0, "#d9a66e", 1, "#e7c99a", 2, "#c6a77d", 3, "#ead7ad", 4, "#b88e68", "#cdb28b"],
+                "fill-extrusion-opacity": 1,
                 "fill-extrusion-height": ["max", 5.5, ["coalesce", ["get", "height"], 5.5]],
                 "fill-extrusion-base": 0,
               },
@@ -189,7 +189,7 @@ export default function VirtualKherliPreview() {
         el.textContent = shop.emoji || "🏪";
         el.addEventListener("click", () => {
           setSelected(shop);
-          map.current?.flyTo({ center: shop.position, zoom: 18.8, pitch: 65, duration: 900 });
+          map.current?.flyTo({ center: shop.position, zoom: 19, pitch: 65, duration: 900 });
         });
         return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(shop.position).addTo(map.current!);
       });
@@ -197,7 +197,7 @@ export default function VirtualKherliPreview() {
 
   const focus = (shop: Shop) => {
     setSelected(shop);
-    if (shop.position) map.current?.flyTo({ center: shop.position, zoom: 19.5, pitch: 70, duration: 900 });
+    if (shop.position) map.current?.flyTo({ center: shop.position, zoom: 19, pitch: 65, duration: 900 });
   };
 
   const locate = () => {

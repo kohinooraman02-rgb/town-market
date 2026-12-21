@@ -153,7 +153,7 @@ export default function MapExperience() {
           },
         ],
       },
-      center: [77.0331, 27.2027],
+      center: [77.0338, 27.2065],
       zoom: 15.3,
       pitch: 58,
       bearing: -18,
@@ -293,7 +293,7 @@ export default function MapExperience() {
     } catch { /* User cancelled the share sheet. */ }
   };
 
-  const goToMarket = () => mapRef.current?.flyTo({ center: [77.0331, 27.2027], zoom: 15.3, pitch: is3D ? 58 : 0, bearing: is3D ? -18 : 0, duration: 1200 });
+  const goToMarket = () => mapRef.current?.flyTo({ center: [77.0338, 27.2065], zoom: 15.3, pitch: is3D ? 58 : 0, bearing: is3D ? -18 : 0, duration: 1200 });
 
   const focusShop = (shop: Shop) => {
     setSelectedShop(shop);
@@ -373,7 +373,7 @@ export default function MapExperience() {
             <button type="button" className="locate-button" onClick={goToMarket}><Compass size={17} />Market center</button>
             <button type="button" className="locate-button" aria-pressed={isSatellite} onClick={() => setIsSatellite((value) => !value)}><Layers size={17} />{isSatellite ? "Map View" : "Satellite View"}</button>
             <button type="button" className="locate-button" aria-pressed={is3D} onClick={() => setIs3D((value) => !value)}><Box size={17} />{is3D ? "Flat View" : "Tilt View"}</button>
-            <button type="button" className="locate-button street-view-button" onClick={() => window.open("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.2027%2C77.0331", "_blank", "noopener,noreferrer")}><Camera size={17} />Street View</button>
+            <button type="button" className="locate-button street-view-button" onClick={() => window.open("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.2065%2C77.0338", "_blank", "noopener,noreferrer")}><Camera size={17} />Street View</button>
             <button type="button" className="locate-button" onClick={locateMe} disabled={locating}><LocateFixed size={17} />{locating ? "Locating..." : "My location"}</button>
           </div>
         </div>

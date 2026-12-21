@@ -978,3 +978,86 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
  .brand-logo{width:120px}
 }
 @media(prefers-reduced-motion:reduce){.visual-category-card img,.home-product-card,.tb-deal-card{transition:none}}
+
+
+/* ===== Screenshot-led mobile polish: December 2026 ===== */
+.market-shell{overflow-x:clip}
+.market-header{z-index:80;min-height:70px}
+.tb-hero-carousel{isolation:isolate}
+.tb-hero-image,.tb-hero-shade{position:absolute;inset:0}
+.tb-hero-content{max-width:620px}
+.visual-discovery{background:linear-gradient(135deg,#fff 0%,#f8fbf7 100%)}
+.visual-category-card{height:clamp(132px,17vw,205px);border-radius:18px}
+.home-products-showcase,.tb-daily-deals{background:#fff}
+.seller-showcase{background:linear-gradient(145deg,#fff,#f8fbf8)}
+.seller-showcase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.seller-feature-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid #e5ece6;border-radius:18px;background:#fff;box-shadow:0 6px 20px #173d250b;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.seller-feature-card:hover{transform:translateY(-3px);box-shadow:0 13px 27px #173d2518}
+.seller-feature-image{position:relative;display:grid;height:175px;place-items:center;overflow:hidden;background:#edf4ed}
+.seller-feature-image>img{width:100%;height:100%;object-fit:cover}
+.seller-image-label{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #ffffff55;border-radius:999px;background:#0b382ac9;color:#fff;font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.06em}
+.seller-feature-info{display:flex;min-width:0;flex:1;flex-direction:column;gap:7px;padding:14px}
+.seller-feature-info>small{color:#df8127;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.seller-feature-info>strong{overflow:hidden;color:#173b2b;font-size:14px;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+.seller-feature-info>span{display:-webkit-box;overflow:hidden;color:#7a887e;font-size:11px;line-height:1.45;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.seller-feature-info>em{display:inline-flex;align-items:center;gap:6px;margin-top:auto;color:#147849;font-size:11px;font-style:normal;font-weight:900}
+.town-basket-promo{position:relative;overflow:hidden;background:#0c603d!important;background-image:radial-gradient(circle at 90% 0,#ffffff16,transparent 35%),linear-gradient(120deg,#0b4b33,#08774a)!important}
+.town-basket-promo:before{display:none!important}
+.town-basket-promo:after{content:"";position:absolute;right:-65px;bottom:-115px;width:230px;height:230px;border:24px solid #ffffff12;border-radius:50%;pointer-events:none}
+.town-basket-promo>*{position:relative;z-index:1}
+.tb-trending-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #e4ebe5;border-radius:20px;background:linear-gradient(120deg,#fffdf7,#f1f8f1)}
+.tb-trending-strip h2{margin:8px 0;color:#173b2b;font-size:clamp(21px,3vw,30px);font-weight:950;letter-spacing:-.8px}
+.tb-trending-strip p{margin:0;color:#718176;font-size:13px;line-height:1.6}
+.basket-deals-strip{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:24px;border-radius:24px;background:linear-gradient(125deg,#0b4b34,#0c7650)!important}
+.basket-deals-copy h2{font-size:clamp(27px,3.3vw,42px);line-height:1.08}
+.basket-benefits{display:grid;gap:10px}
+.basket-benefits>div{display:flex;align-items:center;gap:14px;border:1px solid #ffffff24;border-radius:15px;background:#ffffff12}
+.basket-benefits>div>span{display:grid;width:44px;height:44px;flex:0 0 44px;place-items:center;border-radius:13px;background:#ffffff18;color:#ffbd60;font-size:13px;font-weight:950}
+.map-frame{background:#eaf1eb}
+.town-map{height:430px;background:#eaf1eb}
+.map-loading{background:linear-gradient(135deg,#eef5ee,#e2eee5);color:#42634e}
+.map-caption{z-index:2}
+.shop-list{min-width:0}
+.shop-emoji img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+@media(max-width:760px){
+ .market-shell{padding:0 13px calc(105px + env(safe-area-inset-bottom))}
+ .market-header{height:66px;min-height:66px}
+ .tb-hero-carousel{min-height:430px;margin:13px 0 15px}
+ .welcome-section{margin:12px 0 14px}
+ .visual-discovery,.home-products-showcase,.tb-daily-deals,.seller-showcase,.explore-panel{margin:14px 0;padding:16px}
+ .visual-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .visual-category-card{height:132px;border-radius:13px}
+ .home-products-grid,.tb-deal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tb-town-actions{display:grid;grid-template-columns:1fr;gap:10px}
+ .tb-request-card,.tb-rewards-card{padding:17px}
+ .tb-trending-strip{display:block;margin:13px 0;padding:17px}
+ .tb-trending-strip>a{display:inline-flex;margin-top:13px}
+ .basket-deals-strip{grid-template-columns:1fr;gap:17px;margin:14px 0;padding:20px}
+ .basket-deals-copy h2{font-size:27px}
+ .basket-benefits{gap:8px}
+ .basket-benefits>div{padding:11px 12px}
+ .seller-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .seller-feature-card{border-radius:14px}
+ .seller-feature-image{height:125px}
+ .seller-feature-info{gap:6px;padding:10px}
+ .seller-feature-info>strong{font-size:12px}
+ .seller-feature-info>span{font-size:10px}
+ .explore-panel{padding:14px}
+ .explore-top{display:block}
+ .map-actions{display:flex;gap:7px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+ .map-actions .locate-button{flex:0 0 auto}
+ .search-box{margin-top:9px}
+ .explorer-progress{gap:9px;padding:11px}
+ .map-layout{grid-template-columns:1fr;gap:12px}
+ .town-map{height:330px}
+ .shop-list{padding:12px}
+ .town-basket-promo{margin:14px 0!important;padding:20px!important;border-radius:18px!important}
+ .town-basket-promo h2{font-size:21px!important;line-height:1.2!important}
+ .mobile-bottom-nav{z-index:90}
+}
+@media(max-width:390px){
+ .seller-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .seller-feature-image{height:112px}
+ .visual-category-card{height:120px}
+ .town-map{height:300px}
+}

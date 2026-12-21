@@ -1,152 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Store } from "lucide-react";
-
+import { useEffect, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, ShoppingBasket, Shirt, Smartphone, Pill, Store, Pause, Play, Sparkles } from "lucide-react";
 
 const slides = [
-  {
-    id: "town",
-    eyebrow: "WELCOME TO YOUR LOCAL MARKET",
-    title: "Your Town. Your Basket.",
-    description: "Apne shehar ki dukaano, products aur better deals ko ek hi jagah explore karein.",
-    action: "Explore local market",
-    href: "/shops",
-    image: "/town-basket-cover.svg",
-    imageAlt: "Town Basket local marketplace",
-    theme: "town",
-  },
-  {
-    id: "fashion",
-    eyebrow: "OUR FASHION BRAND PARTNER",
-    title: "BENCHERS PRIDE",
-    description: "Everyday fashion. Confident style. Discover the collection from our fashion partner.",
-    action: "Explore fashion",
-    href: "/products?category=Clothing",
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=88",
-    imageAlt: "Fashion collection editorial",
-    theme: "fashion",
-  },
-  {
-    id: "shops",
-    eyebrow: "SUPPORT YOUR LOCAL SHOPS",
-    title: "Shop Local. Grow Together.",
-    description: "Kherli ke local sellers aur unki khaas variety ko discover karein.",
-    action: "Find nearby shops",
-    href: "/shops",
-    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=88",
-    imageAlt: "Modern local retail store",
-    theme: "shops",
-  },
-  {
-    id: "vendors",
-    eyebrow: "KHERLI SHOP OWNERS — JOIN TOWN BASKET",
-    title: "Your Shop Deserves to Be Seen.",
-    description: "Apni dukaan online laayein, products showcase karein aur local customers tak pahunch banayein.",
-    action: "Register your shop",
-    href: "/vendor/register",
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=88",
-    imageAlt: "Small business owner serving a customer",
-    theme: "vendors",
-  },
-  {
-    id: "everyday",
-    eyebrow: "EVERYDAY NEEDS, LOCAL CHOICES",
-    title: "Find More Around You.",
-    description: "Grocery, Medical, Electronics aur Clothing — local options ko ek hi jagah explore karein.",
-    action: "Browse products",
-    href: "/products",
-    image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=88",
-    imageAlt: "Fresh grocery market produce",
-    theme: "everyday",
-  },
+  { id:"welcome", eyebrow:"WELCOME TO TOWN BASKET", title:"Your town.\nYour basket.", description:"Kherli ki local dukaano se shopping — ab ek hi jagah, aasani se.", action:"Explore marketplace", href:"/shops", theme:"welcome" },
+  { id:"discover", eyebrow:"MORE CHOICES, CLOSE TO HOME", title:"Everything you need,\nright around you.", description:"Grocery se fashion tak, apne aas-paas ke products discover karein.", action:"Explore products", href:"/products", theme:"discover" },
+  { id:"seller", eyebrow:"FOR LOCAL SHOP OWNERS", title:"Bring your shop\nonline with us.", description:"Apni dukaan ko Kherli ke customers tak pahunchayein.", action:"Register your shop", href:"/vendor/register", theme:"seller" },
 ];
 
+function Artwork({ type }: { type:string }) {
+  if (type === "seller") return <div className="tb-artwork tb-art-seller"><div className="tb-art-orbit" /><div className="tb-art-store"><Store size={54}/><b>YOUR SHOP</b><small>LOCAL • ONLINE • GROWING</small></div><span className="tb-art-float tb-art-float-a"><Sparkles size={19}/></span><span className="tb-art-float tb-art-float-b">0%<small>commission</small></span></div>;
+  return <div className="tb-artwork"><div className="tb-art-orbit" /><div className="tb-art-basket"><ShoppingBasket size={62} strokeWidth={1.35}/></div><div className="tb-art-tile tb-art-grocery"><span>🥬</span><small>Grocery</small></div><div className="tb-art-tile tb-art-fashion"><Shirt size={27}/><small>Fashion</small></div><div className="tb-art-tile tb-art-tech"><Smartphone size={25}/><small>Electronics</small></div><div className="tb-art-tile tb-art-medical"><Pill size={25}/><small>Medical</small></div></div>;
+}
+
 export default function HeroBannerCarousel() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [benchersPrideLogo, setBenchersPrideLogo] = useState("");
-  const touchStart = useRef<number | null>(null);
-  const slide = slides[active];
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/shops", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Partner shops unavailable");
-        return response.json();
-      })
-      .then((result) => {
-        const partner = (result.shops || []).find((shop: { name?: string; logo_url?: string }) =>
-          (shop.name || "").toLowerCase().includes("benchers pride") && Boolean(shop.logo_url)
-        );
-        if (!cancelled && partner?.logo_url) setBenchersPrideLogo(partner.logo_url);
-      })
-      .catch(() => { /* Keep the intentional text fallback if the partner logo cannot load. */ });
-    return () => { cancelled = true; };
-  }, []);
-
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => setActive((current) => (current + 1) % slides.length), 5200);
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
-  const previous = () => setActive((current) => (current - 1 + slides.length) % slides.length);
-  const next = () => setActive((current) => (current + 1) % slides.length);
-
-  return (
-    <section
-      className={`tb-hero-carousel tb-hero-${slide.theme}`}
-      aria-label="Town Basket featured banners"
-      aria-roledescription="carousel"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
-      }}
-      onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }}
-      onTouchEnd={(event) => {
-        if (touchStart.current === null) return;
-        const delta = event.changedTouches[0]?.clientX - touchStart.current;
-        if (Math.abs(delta) > 45) (delta < 0 ? next : previous)();
-        touchStart.current = null;
-      }}
-    >
-      <div className="tb-hero-image" style={{ backgroundImage: slide.id === "town" ? "none" : `url("${slide.image}")` }} />
-      {slide.id === "town" ? <img className="tb-hero-town-art" src={slide.image} alt={slide.imageAlt} /> : null}
-      <div className="tb-hero-shade" />
-      <div className="tb-hero-content" key={slide.id}>
-        <span className="tb-hero-eyebrow">{slide.eyebrow}</span>
-        {slide.id === "fashion" ? (
-          <div className="tb-partner-logo-wrap" aria-label="Benchers Pride official vendor logo">
-            <span className="tb-partner-small">OFFICIAL FASHION PARTNER</span>
-            {benchersPrideLogo ? <img className="tb-partner-logo" src={benchersPrideLogo} alt="Benchers Pride logo" onError={() => setBenchersPrideLogo("")} /> : <span className="tb-partner-logo-fallback" aria-label="Benchers Pride">BP</span>}
-          </div>
-        ) : <h2>{slide.title}</h2>}
-        {slide.id === "fashion" ? <h3 className="tb-fashion-headline">Style that speaks.</h3> : null}
-        {slide.id === "vendors" ? <span className="tb-vendor-offer">STARTING OFFER · 0% COMMISSION</span> : null}
-        <p>{slide.description}</p>
-        <a href={slide.href} className="tb-hero-cta">{slide.action}<ArrowRight size={17} /></a>
-      </div>
-      <div className="tb-hero-controls">
-        <div className="tb-hero-thumbnails" aria-label="Choose banner">
-          {slides.map((item, index) => (
-            <button key={item.id} type="button" className={index === active ? "tb-hero-thumb active" : "tb-hero-thumb"} onClick={() => setActive(index)} aria-label={`Show ${item.id === "fashion" ? "Benchers Pride fashion partner" : item.title} banner`} aria-current={index === active ? "true" : undefined}>
-              <span>{item.id === "fashion" ? (benchersPrideLogo ? <img src={benchersPrideLogo} alt="" onError={() => setBenchersPrideLogo("")} /> : <b className="tb-partner-thumb-fallback">BP</b>) : item.id === "town" ? "TB" : item.id === "vendors" ? <Store size={17} /> : item.id === "everyday" ? "SHOP" : "LOCAL"}</span>
-              <small>{item.id === "fashion" ? "Fashion" : item.id === "town" ? "Town Basket" : item.id === "vendors" ? "For sellers" : item.id === "everyday" ? "Daily needs" : "Local shops"}</small>
-            </button>
-          ))}
-        </div>
-        <div className="tb-hero-buttons">
-          <button type="button" onClick={previous} aria-label="Previous banner"><ChevronLeft size={18} /></button>
-          <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play banners" : "Pause banners"}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>
-          <button type="button" onClick={next} aria-label="Next banner"><ChevronRight size={18} /></button>
-        </div>
-      </div>
-      <div className="tb-hero-progress" aria-hidden="true"><span key={active} className={paused ? "paused" : ""} /></div>
-      <span className="sr-only" aria-live="polite">Banner {active + 1} of {slides.length}: {slide.eyebrow}</span>
-    </section>
-  );
+  const [active,setActive]=useState(0);
+  const [paused,setPaused]=useState(false);
+  const slide=slides[active];
+  useEffect(()=>{if(paused)return;const timer=window.setInterval(()=>setActive(v=>(v+1)%slides.length),6000);return()=>window.clearInterval(timer)},[paused]);
+  const previous=()=>setActive(v=>(v+slides.length-1)%slides.length);
+  const next=()=>setActive(v=>(v+1)%slides.length);
+  return <section className={`tb-modern-hero tb-modern-${slide.theme}`} aria-label="Town Basket highlights" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}>
+    <div className="tb-modern-copy" key={slide.id}><span className="tb-modern-eyebrow"><i/> {slide.eyebrow}</span><h2>{slide.title.split("\n").map((line,i)=><span key={i}>{line}</span>)}</h2><p>{slide.description}</p><a href={slide.href} className="tb-modern-cta">{slide.action}<ArrowRight size={17}/></a></div>
+    <Artwork type={slide.id}/>
+    <div className="tb-modern-controls"><div className="tb-modern-dots">{slides.map((item,i)=><button key={item.id} onClick={()=>setActive(i)} className={i===active?"active":""} aria-label={`Show banner ${i+1}`} />)}</div><div className="tb-modern-arrows"><button onClick={previous} aria-label="Previous banner"><ChevronLeft size={17}/></button><button onClick={()=>setPaused(v=>!v)} aria-label={paused?"Play banners":"Pause banners"}>{paused?<Play size={14}/>:<Pause size={14}/>}</button><button onClick={next} aria-label="Next banner"><ChevronRight size={17}/></button></div></div>
+  </section>;
 }

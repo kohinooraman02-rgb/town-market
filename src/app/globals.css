@@ -1087,3 +1087,64 @@ button:disabled{cursor:not-allowed;filter:saturate(.65)}
  .visual-card-copy small{font-size:8px!important}
 }
 @media(max-width:380px){.visual-category-card{height:94px!important}}
+
+
+/* ===== Town Basket: compact premium page-wide banner system ===== */
+.tb-hero-carousel{
+  min-height:clamp(270px,25vw,340px)!important;
+  height:clamp(270px,25vw,340px)!important;
+  margin:12px 0 18px!important;
+  border-radius:22px!important;
+  box-shadow:0 14px 38px #123d2818!important;
+}
+.tb-hero-content{top:50%!important;transform:translateY(-50%)!important;left:clamp(22px,4vw,56px)!important;width:min(56%,620px)!important;max-width:620px!important}
+.tb-hero-content h2{font-size:clamp(29px,3.8vw,48px)!important;line-height:1.02!important;letter-spacing:-1.8px!important;margin:10px 0!important}
+.tb-hero-content p{font-size:13px!important;line-height:1.55!important;max-width:460px!important;margin:9px 0 14px!important}
+.tb-hero-eyebrow{font-size:9px!important;letter-spacing:.15em!important}
+.tb-hero-cta{min-height:39px!important;padding:9px 14px!important;border-radius:10px!important;font-size:11px!important}
+.tb-hero-town-art{object-fit:cover!important;object-position:center!important}
+.tb-hero-controls{left:16px!important;right:16px!important;bottom:12px!important}
+.tb-hero-thumb{min-height:36px!important;padding:5px 9px!important;border-radius:10px!important}
+.tb-hero-thumb>span{width:24px!important;height:24px!important}
+.tb-hero-thumb small{font-size:9px!important}
+.tb-hero-buttons button{width:32px!important;height:32px!important}
+.tb-partner-logo-wrap{width:210px!important;min-height:0!important;padding:7px 10px!important;margin:6px 0!important}
+.tb-partner-logo,.tb-partner-logo-fallback{width:62px!important;height:62px!important;flex-basis:62px!important}
+.tb-hero-content .tb-fashion-headline{font-size:clamp(24px,3vw,34px)!important;margin:5px 0!important}
+.tb-vendor-offer{font-size:9px!important;padding:6px 9px!important}
+.tb-hero-progress{height:3px!important}
+.visual-discovery,.home-products-showcase,.tb-daily-deals,.seller-showcase,.explore-panel{box-shadow:0 8px 26px #173d2508!important;border:1px solid #e8eee8!important}
+@media(max-width:760px){
+ .tb-hero-carousel{height:225px!important;min-height:225px!important;margin:9px 0 13px!important;border-radius:16px!important}
+ .tb-hero-content{top:43%!important;left:15px!important;transform:translateY(-50%)!important;width:calc(100% - 30px)!important;max-width:360px!important}
+ .tb-hero-content h2{font-size:clamp(23px,6.7vw,31px)!important;line-height:1.03!important;letter-spacing:-.8px!important;margin:6px 0!important}
+ .tb-hero-content p{max-width:270px!important;font-size:10px!important;line-height:1.35!important;margin:5px 0 8px!important}
+ .tb-hero-eyebrow{font-size:7px!important;letter-spacing:.12em!important}
+ .tb-hero-cta{min-height:32px!important;padding:7px 10px!important;font-size:9px!important;gap:6px!important}
+ .tb-hero-controls{left:7px!important;right:7px!important;bottom:6px!important;gap:4px!important}
+ .tb-hero-thumbnails{gap:4px!important}
+ .tb-hero-thumb{min-height:29px!important;padding:3px 5px!important;border-radius:8px!important;gap:4px!important}
+ .tb-hero-thumb>span{width:19px!important;height:19px!important;font-size:8px!important}
+ .tb-hero-thumb small{font-size:7px!important}
+ .tb-hero-buttons{gap:3px!important}
+ .tb-hero-buttons button{width:27px!important;height:27px!important}
+ .tb-partner-logo-wrap{width:158px!important;padding:5px 7px!important;margin:4px 0!important;gap:6px!important}
+ .tb-partner-small{max-width:76px!important;font-size:7px!important}
+ .tb-partner-logo,.tb-partner-logo-fallback{width:43px!important;height:43px!important;flex-basis:43px!important}
+ .tb-partner-logo-fallback{font-size:17px!important}
+ .tb-hero-content .tb-fashion-headline{font-size:21px!important;margin:3px 0!important}
+ .tb-hero-fashion .tb-hero-content{top:43%!important}
+ .visual-discovery,.home-products-showcase,.tb-daily-deals,.seller-showcase,.explore-panel{margin:10px 0!important;padding:13px!important;border-radius:15px!important}
+ .seller-feature-image{height:108px!important}
+ .seller-feature-info{padding:9px!important}
+ .basket-deals-strip{padding:16px!important;border-radius:16px!important}
+ .tb-trending-strip{padding:14px!important;border-radius:15px!important}
+}
+@media(max-width:390px){
+ .tb-hero-carousel{height:208px!important;min-height:208px!important}
+ .tb-hero-content{top:42%!important}
+ .tb-hero-content h2{font-size:23px!important}
+ .tb-hero-content p{font-size:9px!important;max-width:245px!important}
+ .tb-hero-thumb small{font-size:6px!important}
+ .tb-hero-fashion .tb-hero-content{top:42%!important}
+}

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, LocateFixed, MapPin, MessageCircle, Search, Store, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, LocateFixed, MapPin, Search, Store, X, Footprints } from "lucide-react";
 
 type Shop = {
   id: string;
@@ -37,7 +37,7 @@ export default function VirtualKherliPreview() {
   const [geometryCount, setGeometryCount] = useState(0);
   const [google3D, setGoogle3D] = useState(false);
   const [google3DStatus, setGoogle3DStatus] = useState("");
-  const google3DRef = useRef<HTMLElement | null>(null);
+  const google3DRef = useRef<HTMLElement | null>(null);\n  const avatarMarker = useRef<maplibregl.Marker | null>(null);\n  const [walking, setWalking] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -235,7 +235,48 @@ export default function VirtualKherliPreview() {
     };
   }, []);
 
-  const visibleShops = useMemo(() => shops.filter((shop) =>
+
+  // A lightweight walk mode: the avatar is placed on the real Kherli map and can
+  // be moved with keyboard arrows/WASD or the on-screen directional pad.
+  useEffect(() => {
+    if (!map.current || !mapReady || avatarMarker.current) return;
+    const el = document.createElement("div");
+    el.className = "vk-walker";
+    el.textContent = "🧑";
+    el.setAttribute("aria-label", "Your walking avatar");
+    avatarMarker.current = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(KHERLI).addTo(map.current);
+    const move = (dx: number, dy: number) => {
+      const current = avatarMarker.current?.getLngLat();
+      if (!current) return;
+      const next: [number, number] = [Math.max(KHERLI_BOUNDS[0][0], Math.min(KHERLI_BOUNDS[1][0], current.lng + dx)), Math.max(KHERLI_BOUNDS[0][1], Math.min(KHERLI_BOUNDS[1][1], current.lat + dy))];
+      avatarMarker.current?.setLngLat(next);
+      map.current?.easeTo({ center: next, duration: 260, pitch: 62 });
+      setWalking(true);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (["INPUT", "TEXTAREA"].includes((event.target as HTMLElement)?.tagName)) return;
+      const step = 0.00012;
+      const key = event.key.toLowerCase();
+      if (["arrowup", "w"].includes(key)) { event.preventDefault(); move(0, step); }
+      else if (["arrowdown", "s"].includes(key)) { event.preventDefault(); move(0, -step); }
+      else if (["arrowleft", "a"].includes(key)) { event.preventDefault(); move(-step, 0); }
+      else if (["arrowright", "d"].includes(key)) { event.preventDefault(); move(step, 0); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); avatarMarker.current?.remove(); avatarMarker.current = null; };
+  }, [mapReady]);
+
+  const walk = (direction: "up" | "down" | "left" | "right") => {
+    const step = 0.00012;
+    const delta = direction === "up" ? [0, step] : direction === "down" ? [0, -step] : direction === "left" ? [-step, 0] : [step, 0];
+    const current = avatarMarker.current?.getLngLat();
+    if (!current) return;
+    const next: [number, number] = [Math.max(KHERLI_BOUNDS[0][0], Math.min(KHERLI_BOUNDS[1][0], current.lng + delta[0])), Math.max(KHERLI_BOUNDS[0][1], Math.min(KHERLI_BOUNDS[1][1], current.lat + delta[1]))];
+    avatarMarker.current?.setLngLat(next);
+    map.current?.easeTo({ center: next, duration: 260, pitch: 62 });
+    setWalking(true);
+  };
+\n  const visibleShops = useMemo(() => shops.filter((shop) =>
     `${shop.name} ${shop.category} ${shop.address}`.toLowerCase().includes(query.toLowerCase().trim())
   ), [shops, query]);
 
@@ -372,7 +413,7 @@ export default function VirtualKherliPreview() {
     <main className="vk-shell">
       <div className="vk-map" ref={container} />
       <header className="vk-topbar">
-        <Link href="/" className="vk-brand"><span className="vk-brand-icon">🧺</span><span><b>Town Basket</b><small>Kherli World · Real map, anime-inspired</small></span></Link>
+        <Link href="/" className="vk-brand"><span className="vk-brand-icon">🧺</span><span><b>Town Basket</b><small>Kherli World · Explore local streets</small></span></Link>
         <div className="vk-live"><i /> Kherli Market</div>
       </header>
       <section className="vk-search">
@@ -385,6 +426,7 @@ export default function VirtualKherliPreview() {
         <button onClick={locate}><LocateFixed size={16}/> My location</button>
         <button onClick={() => { map.current?.flyTo({ center: KHERLI, zoom: 13.8, pitch: 58, bearing: -12, duration: 900 }); setSelected(null); }}>Kherli centre</button>
       </div>
+      <div className="vk-walk-panel"><div className="vk-walk-heading"><Footprints size={15}/> Walk around Kherli <small>{walking ? "Moving" : "Ready"}</small></div><div className="vk-dpad"><button aria-label="Move forward" onClick={() => walk("up")}>▲</button><button aria-label="Move left" onClick={() => walk("left")}>◀</button><button aria-label="Move back" onClick={() => walk("down")}>▼</button><button aria-label="Move right" onClick={() => walk("right")}>▶</button></div><small className="vk-walk-help">Keyboard: W A S D / arrow keys</small></div>
       <button className="vk-list-toggle" onClick={() => setShowList((v) => !v)}><Store size={17}/> {showList ? "Hide shops" : `Shops (${visibleShops.length})`}</button>
       {showList && <aside className="vk-shop-list"><div className="vk-list-head"><b>Approved local shops</b><button onClick={() => setShowList(false)}><X size={17}/></button></div>{loading ? <p>Shops load ho rahi hain…</p> : error ? <p>{error}</p> : visibleShops.length ? visibleShops.map((shop) => <button className="vk-shop-row" key={shop.id} onClick={() => focus(shop)}><span>{shop.logo_url ? <img src={shop.logo_url} alt=""/> : shop.emoji}</span><span><b>{shop.name}</b><small>{shop.category} · {shop.address}</small></span><ArrowRight size={16}/></button>) : <p>Abhi approved shops nahi mili.</p>}</aside>}
       {selected && <aside className="vk-shop-card">
@@ -396,7 +438,7 @@ export default function VirtualKherliPreview() {
         <Link className="vk-enter" href={`/shops/${encodeURIComponent(selected.id)}?from=virtual-kherli`}>Enter shop <ArrowRight size={17}/></Link>
         <a className="vk-directions" href={selected.position ? `https://www.google.com/maps/dir/?api=1&destination=${selected.position[1]},${selected.position[0]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions to shop</a>
       </aside>}
-      <div className="vk-footer"><span>●</span> {google3DStatus || (geometryStatus === "loading" ? "Kherli map · loading mapped 3D details…" : geometryStatus === "ready" ? "Kherli map · " + geometryCount.toLocaleString() + " mapped building and road features" : geometryStatus === "empty" ? "Kherli map · detailed 3D map data is limited here" : "Kherli map · detailed 3D map data temporarily unavailable")}</div>
+      <div className="vk-footer"><span>●</span> {google3DStatus || (geometryStatus === "loading" ? "Kherli map · loading mapped 3D details…" : geometryStatus === "ready" ? "Kherli map · " + geometryCount.toLocaleString() + " mapped building and road features" : geometryStatus === "empty" ? "Kherli map · mapped detail varies by street" : "Kherli map · detailed 3D map data temporarily unavailable")}</div>
       <Link className="vk-back" href="/"><ArrowLeft size={16}/> Main Town Basket</Link>
     </main>
   );

@@ -211,7 +211,14 @@ export default function VirtualKherliPreview() {
         el.className = "vk-shop-pin";
         el.type = "button";
         el.title = shop.name;
-        el.textContent = shop.emoji || "🏪";
+        const icon = document.createElement("span");
+        icon.className = "vk-pin-icon";
+        icon.textContent = shop.emoji || "🏪";
+        const label = document.createElement("span");
+        label.className = "vk-pin-label";
+        label.textContent = shop.name;
+        el.append(icon, label);
+        el.setAttribute("aria-label", shop.name);
         el.addEventListener("click", () => {
           setSelected(shop);
           map.current?.flyTo({ center: shop.position, zoom: 19, pitch: 65, duration: 900 });

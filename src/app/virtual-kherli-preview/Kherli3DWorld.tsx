@@ -33,6 +33,42 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
         scene.add(new THREE.HemisphereLight("#e9f6ff","#8b694e",2.1));
         const sun=new THREE.DirectionalLight("#fff0d2",3.1); sun.position.set(-38,65,25); sun.castShadow=true; sun.shadow.mapSize.set(1536,1536); scene.add(sun);
         const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),mat("#c9b58e")); ground.rotation.x=-Math.PI/2; ground.position.y=-.16; ground.receiveShadow=true; scene.add(ground);
+        // Real Kherli aerial image, posterised into a soft anime/cel-shaded map texture.
+        // The aerial layer preserves actual roofs, plots and street geometry visible in imagery.
+        try {
+          const aerial = new Image();
+          aerial.onload = () => {
+            if (!alive) return;
+            const canvas = document.createElement("canvas");
+            canvas.width = 1024; canvas.height = 884;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+            ctx.drawImage(aerial, 0, 0, canvas.width, canvas.height);
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            for (let p = 0; p < pixels.data.length; p += 4) {
+              for (let channel = 0; channel < 3; channel++) {
+                const value = pixels.data[p + channel];
+                const boosted = Math.min(255, Math.max(0, (value - 112) * 1.12 + 128));
+                pixels.data[p + channel] = Math.round(boosted / 36) * 36;
+              }
+            }
+            ctx.putImageData(pixels, 0, 0);
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            const aerialGround = new THREE.Mesh(
+              new THREE.PlaneGeometry(182, 157),
+              new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+            );
+            aerialGround.rotation.x = -Math.PI / 2;
+            aerialGround.position.set(0, -0.105, 0);
+            aerialGround.renderOrder = 1;
+            scene.add(aerialGround);
+          };
+          aerial.onerror = () => setStatus("Anime bazaar ready · aerial map layer is temporarily unavailable");
+          aerial.src = "/api/kherli-aerial";
+        } catch (e) { console.warn("Kherli aerial texture unavailable", e); }
+
         const road=new THREE.Mesh(new THREE.PlaneGeometry(15,230),mat("#5e625f")); road.rotation.x=-Math.PI/2; road.position.y=-.02; road.receiveShadow=true; scene.add(road);
         const pavement=mat("#d8c39b"), curb=mat("#eee0bd"), lane=mat("#f5dfaa");
         [-8.1,8.1].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(1.2,.22,230),pavement);p.position.set(x,.02,0);p.receiveShadow=true;scene.add(p);const c=new THREE.Mesh(new THREE.BoxGeometry(.22,.34,230),curb);c.position.set(x+(x<0?.62:-.62),.12,0);scene.add(c);});
@@ -172,7 +208,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
   const release=(key:string)=>window.dispatchEvent(new KeyboardEvent("keyup",{key,bubbles:true}));
   return <section className="vk-3d-world"><div className="vk-3d-canvas" ref={host}/>
     <header className="vk-3d-head"><div><b>🧺 Town Basket · Kherli Anime Bazaar</b><small>{status}</small></div><button onClick={onExit}>✕ Exit</button></header>
-    <div className="vk-3d-hud"><span>▲▼ Walk · ◀▶ Turn · Tap shop to enter</span>{nearby&&<button onClick={()=>onEnterShop(nearby)}>ENTER {nearby.name}</button>}</div>
+    <div className="vk-3d-hud"><span>▲▼ Walk · ◀▶ Turn · Tap shop to enter · Anime aerial map: Esri</span>{nearby&&<button onClick={()=>onEnterShop(nearby)}>ENTER {nearby.name}</button>}</div>
     <div className="vk-3d-pad"><button onTouchStart={()=>press("w")} onTouchEnd={()=>release("w")} onTouchCancel={()=>release("w")} onMouseDown={()=>press("w")} onMouseUp={()=>release("w")}>▲</button><div><button onTouchStart={()=>press("a")} onTouchEnd={()=>release("a")} onTouchCancel={()=>release("a")} onMouseDown={()=>press("a")} onMouseUp={()=>release("a")}>◀</button><button onTouchStart={()=>press("s")} onTouchEnd={()=>release("s")} onTouchCancel={()=>release("s")} onMouseDown={()=>press("s")} onMouseUp={()=>release("s")}>▼</button><button onTouchStart={()=>press("d")} onTouchEnd={()=>release("d")} onTouchCancel={()=>release("d")} onMouseDown={()=>press("d")} onMouseUp={()=>release("d")}>▶</button></div></div>
     {help&&<div className="vk-3d-help"><b>Welcome to Kherli Bazaar</b><p>Explore the market street. Walk near a green shop sign, then tap the shop or press E to browse its real Town Basket products.</p><button onClick={()=>setHelp(false)}>Start exploring</button></div>}
   </section>;

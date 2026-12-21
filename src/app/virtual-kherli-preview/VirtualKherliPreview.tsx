@@ -29,7 +29,7 @@ export default function VirtualKherliPreview() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Shop | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  const [satellite, setSatellite] = useState(true);
+  const [satellite, setSatellite] = useState(false);
   const [showList, setShowList] = useState(false);
 
   useEffect(() => {
@@ -77,8 +77,8 @@ export default function VirtualKherliPreview() {
             type: "fill-extrusion",
             minzoom: 14,
             paint: {
-              "fill-extrusion-color": "#c9c5b8",
-              "fill-extrusion-opacity": 0.78,
+              "fill-extrusion-color": "#d8c7a7",
+              "fill-extrusion-opacity": 0.88,
               "fill-extrusion-height": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], ["get", "height"], 7], 0, 3, 60, 60],
               "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], ["get", "min_height"], 0],
             },
@@ -131,21 +131,23 @@ export default function VirtualKherliPreview() {
   };
 
   const toggleSatellite = () => {
-    if (!map.current) return;
-    const current = !satellite;
-    setSatellite(current);
-    // Liberty is the vector street/building layer; satellite is an optional imagery overlay.
-    if (current && !map.current.getSource("vk-imagery")) {
-      map.current.addSource("vk-imagery", {
+    const instance = map.current;
+    if (!instance) return;
+    const enable = !satellite;
+    setSatellite(enable);
+    // Keep the real vector roads/buildings; place imagery beneath labels and 3D building overlays.
+    if (enable && !instance.getSource("vk-imagery")) {
+      instance.addSource("vk-imagery", {
         type: "raster",
         tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
         attribution: "Imagery © Esri and its imagery providers",
         maxzoom: 19,
       });
-      map.current.addLayer({ id: "vk-imagery-layer", type: "raster", source: "vk-imagery", paint: { "raster-opacity": 1 } }, map.current.getStyle().layers?.find((l) => l.type === "symbol")?.id);
-    } else if (map.current.getLayer("vk-imagery-layer")) {
-      map.current.setLayoutProperty("vk-imagery-layer", "visibility", current ? "visible" : "none");
+      const firstSymbol = instance.getStyle().layers?.find((layer) => layer.type === "symbol")?.id;
+      instance.addLayer({ id: "vk-imagery-layer", type: "raster", source: "vk-imagery", paint: { "raster-opacity": 1 } }, firstSymbol);
+    } else if (instance.getLayer("vk-imagery-layer")) {
+      instance.setLayoutProperty("vk-imagery-layer", "visibility", enable ? "visible" : "none");
     }
   };
 
@@ -153,7 +155,7 @@ export default function VirtualKherliPreview() {
     <main className="vk-shell">
       <div className="vk-map" ref={container} />
       <header className="vk-topbar">
-        <Link href="/" className="vk-brand"><span className="vk-brand-icon">🧺</span><span><b>Town Basket</b><small>Virtual Kherli · Preview</small></span></Link>
+        <Link href="/" className="vk-brand"><span className="vk-brand-icon">🧺</span><span><b>Town Basket</b><small>Kherli World · Real map, anime-inspired</small></span></Link>
         <div className="vk-live"><i /> Kherli Market</div>
       </header>
       <section className="vk-search">
@@ -161,7 +163,7 @@ export default function VirtualKherliPreview() {
         <div className="vk-chips"><span>Bajaja Bazaar</span><span>Jawahar Chowk</span><span>Railway Station Road</span></div>
       </section>
       <div className="vk-map-actions">
-        <button onClick={toggleSatellite}>{satellite ? "Satellite view" : "Street view"}</button>
+        <button onClick={toggleSatellite}>{satellite ? "3D map view" : "Satellite imagery"}</button>
         <button onClick={locate}><LocateFixed size={16}/> My location</button>
         <button onClick={() => { map.current?.flyTo({ center: KHERLI, zoom: 16.2, pitch: 62, bearing: -16, duration: 900 }); setSelected(null); }}>Kherli centre</button>
       </div>
@@ -176,7 +178,7 @@ export default function VirtualKherliPreview() {
         <Link className="vk-enter" href={`/shops/${encodeURIComponent(selected.id)}?from=virtual-kherli`}>Enter shop <ArrowRight size={17}/></Link>
         <a className="vk-directions" href={selected.position ? `https://www.google.com/maps/dir/?api=1&destination=${selected.position[1]},${selected.position[0]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions to shop</a>
       </aside>}
-      <div className="vk-footer"><span>●</span> Real approved shop locations only · Building shapes depend on available map data</div>
+      <div className="vk-footer"><span>●</span> Real map geometry · 3D building detail depends on available OpenStreetMap data</div>
       <Link className="vk-back" href="/"><ArrowLeft size={16}/> Main Town Basket</Link>
     </main>
   );

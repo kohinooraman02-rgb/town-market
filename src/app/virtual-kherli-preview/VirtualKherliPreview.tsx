@@ -165,6 +165,31 @@ export default function VirtualKherliPreview() {
               },
             });
           }
+          // Label mapped named buildings so the miniature town has recognizable real-world landmarks.
+          if (!instance.getLayer("kherli-osm-building-labels")) {
+            instance.addLayer({
+              id: "kherli-osm-building-labels",
+              type: "symbol",
+              source: "kherli-osm-geometry",
+              filter: ["all", ["==", ["get", "kind"], "building"], ["!=", ["get", "name"], ""]],
+              minzoom: 15,
+              layout: {
+                "text-field": ["get", "name"],
+                "text-font": ["Open Sans Semibold", "Arial Unicode MS Regular"],
+                "text-size": ["interpolate", ["linear"], ["zoom"], 15, 9, 19, 12],
+                "text-max-width": 10,
+                "text-anchor": "center",
+                "text-allow-overlap": false,
+                "text-ignore-placement": false
+              },
+              paint: {
+                "text-color": "#59422f",
+                "text-halo-color": "#fff8e9",
+                "text-halo-width": 1.5,
+                "text-halo-blur": 0.4
+              }
+            });
+          }
           // Emphasize larger streets while keeping narrow local lanes delicate.
           if (!instance.getLayer("kherli-osm-roads-casing")) {
             instance.addLayer({

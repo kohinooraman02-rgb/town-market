@@ -107,15 +107,29 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           if(response.ok){
             const data=await response.json();
             const centerLon=77.0338,centerLat=27.2065,scale=.035;
-            for(const feature of (data.features||[]).filter((f:any)=>f.properties?.kind==="building").slice(0,1800)){
-              const ring=feature.geometry?.coordinates?.[0];if(!ring||ring.length<4)continue;
-              const pts=ring.map((p:number[])=>[(p[0]-centerLon)*111320*Math.cos(centerLat*Math.PI/180)*scale,-(p[1]-centerLat)*111320*scale]);
-              const shape=new THREE.Shape();shape.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<pts.length;j++)shape.lineTo(pts[j][0],pts[j][1]);shape.closePath();
+            let extrudedCount=0;
+            for(const feature of (data.features||[]).filter((f:any)=>f.properties?.kind==="building").slice(0,2600)){
+              const polygons=feature.geometry?.type==="MultiPolygon"
+                ? feature.geometry.coordinates
+                : [feature.geometry?.coordinates];
               const height=Math.max(2.8,Math.min(16,Number(feature.properties?.height)||4.2));
-              const geometry=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});
-              geometry.rotateX(-Math.PI/2);
-              const mesh=new THREE.Mesh(geometry,mat("#c9a77f"));mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+              for(const polygon of (polygons||[])){
+                const ring=polygon?.[0];if(!ring||ring.length<4)continue;
+                const pts=ring.map((p:number[])=>[(p[0]-centerLon)*111320*Math.cos(centerLat*Math.PI/180)*scale,-(p[1]-centerLat)*111320*scale]);
+                const shape=new THREE.Shape();shape.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<pts.length;j++)shape.lineTo(pts[j][0],pts[j][1]);shape.closePath();
+                // Interior rings are courtyards/voids in OSM multipolygons.
+                for(const hole of (polygon||[]).slice(1)){
+                  if(!Array.isArray(hole)||hole.length<4)continue;
+                  const path=new THREE.Path();const hp=hole.map((p:number[])=>[(p[0]-centerLon)*111320*Math.cos(centerLat*Math.PI/180)*scale,-(p[1]-centerLat)*111320*scale]);
+                  path.moveTo(hp[0][0],hp[0][1]);for(let j=1;j<hp.length;j++)path.lineTo(hp[j][0],hp[j][1]);path.closePath();shape.holes.push(path);
+                }
+                const geometry=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});
+                geometry.rotateX(-Math.PI/2);
+                const mesh=new THREE.Mesh(geometry,mat("#c9a77f"));mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);extrudedCount++;
+              }
             }
+            if(extrudedCount>0)setStatus(`Kherli mapped buildings loaded · ${extrudedCount} 3D footprints`);
+            else setStatus("Aerial map ready · OSM has no building footprints in this area yet");
           }
         }catch(e){console.warn("Mapped building footprints unavailable",e);}
         // Street life: market stalls, hanging lights, signboards, carts and parked scooters.

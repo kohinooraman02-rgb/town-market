@@ -102,8 +102,8 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
             }
             // Warm hanging street lanterns.
             if(i%2===0){
-              const pole=box(.12,3.8,.12,metal,side*9.1,1.9,z+3.5);
-              const arm=box(.85,.1,.1,metal,side*8.75,3.65,z+3.5);
+              box(.12,3.8,.12,metal,side*9.1,1.9,z+3.5);
+              box(.85,.1,.1,metal,side*8.75,3.65,z+3.5);
               const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:"#ffce75",emissive:"#ff9b32",emissiveIntensity:1.1}));
               glow.position.set(side*8.35,3.45,z+3.5);scene.add(glow);
             }
@@ -126,7 +126,7 @@ export default function Kherli3DWorld({shops,onEnterShop,onExit}:Props) {
           box(.18,3.45,.18,"#f4d8a6",side*7.98,1.72,z-1.28);
           box(.18,3.45,.18,"#f4d8a6",side*7.98,1.72,z+1.28);
           box(.2,.18,2.75,"#f4d8a6",side*7.98,3.42,z);
-          const threshold=box(.8,.12,2.7,"#e8b45b",side*7.72,.12,z);
+          box(.8,.12,2.7,"#e8b45b",side*7.72,.12,z);
           const hit=new THREE.Mesh(new THREE.BoxGeometry(1.8,5.8,6.3),new THREE.MeshBasicMaterial({transparent:true,opacity:0}));hit.position.set(side*8.2,2.9,z);hit.userData.shop=shop;scene.add(hit);shopHits.push(hit);
         });
         // Detailed stylised human avatar with head, face, hair, torso, arms, hands and feet.

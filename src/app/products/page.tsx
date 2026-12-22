@@ -28,6 +28,7 @@ export default function ProductsPage() {
   const [error, setError] = useState("");
   const [wishlist, setWishlist] = useState<string[]>([]);
   useEffect(() => { try { const saved = JSON.parse(localStorage.getItem("townmarket-wishlist-v1") || "[]"); if (Array.isArray(saved)) setWishlist(saved.filter((id): id is string => typeof id === "string")); } catch { setWishlist([]); } }, []);
+  useEffect(() => { const query = new URLSearchParams(window.location.search).get("q"); if (query) setSearch(query); }, []);
 
   useEffect(() => {
     let active = true;

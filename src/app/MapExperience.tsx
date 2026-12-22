@@ -4,7 +4,7 @@ import HeroBannerCarousel from "./HeroBannerCarousel";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type RasterLayerSpecification } from "maplibre-gl";
-import { LocateFixed, MapPin, Search, Store, X, Box, Layers, MessageCircle, ShieldCheck, ArrowRight, Share2, Compass, Trophy, Home, Map as MapIcon, List, UserPlus, Camera, ShoppingBag, ShoppingCart, LogIn, Gift, Flame, Send, Sparkles } from "lucide-react";
+import { LocateFixed, MapPin, Search, Store, X, Box, Layers, ShieldCheck, ArrowRight, Share2, Compass, Home, Map as MapIcon, List, UserPlus, Camera, ShoppingBag, ShoppingCart, LogIn,  } from "lucide-react";
 
 type HomeProduct = {
   id: string;
@@ -329,7 +329,6 @@ export default function MapExperience() {
         <div className="category-row" aria-label="Shop categories">
           {categories.map((category) => <button key={category} onClick={() => { setActiveCategory(category); }} className={activeCategory === category ? "category-chip active" : "category-chip"}>{category}</button>)}
         </div>
-        <div className="explorer-progress"><div className="explorer-badge"><Trophy size={18} /></div><div className="explorer-copy"><strong>Kherli Explorer Challenge</strong><span>{visitedCategories.length} / {categories.length - 1} categories explored · Nayi local categories discover karein!</span><div className="progress-track"><i style={{ width: `${visitedCategories.length / (categories.length - 1) * 100}%` }} /></div></div><button onClick={shareTown}><Share2 size={16} />Share</button></div>
         {locationMessage && <p className="location-message">{locationMessage}</p>}
         <div className="map-layout">
           <div className="map-frame" id="map">
